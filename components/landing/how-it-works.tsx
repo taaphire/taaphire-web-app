@@ -1,0 +1,138 @@
+'use client';
+
+import { motion } from 'framer-motion';
+
+interface HowItWorksProps {
+  audience: 'talent' | 'hiring';
+}
+
+export function HowItWorks({ audience }: HowItWorksProps) {
+  const content = {
+    talent: {
+      title: 'How it works',
+      subtitle: 'From signup to hired in 48 hours',
+      steps: [
+        {
+          number: '01',
+          title: 'Create your profile',
+          description: 'Add your skills, experience, and portfolio. Takes less than 5 minutes.',
+          icon: '👤',
+        },
+        {
+          number: '02',
+          title: 'Swipe through opportunities',
+          description: 'Discover verified remote jobs from top companies. Swipe right on ones you love.',
+          icon: '👉',
+        },
+        {
+          number: '03',
+          title: 'Get matched instantly',
+          description: 'When a company swipes right on you too, it\'s a match. We notify both of you.',
+          icon: '🎯',
+        },
+        {
+          number: '04',
+          title: 'Start working',
+          description: 'Chat directly, agree on terms, and start earning. We handle the compliance.',
+          icon: '💼',
+        },
+      ],
+    },
+    hiring: {
+      title: 'How it works',
+      subtitle: 'Find and hire verified talent in 48 hours',
+      steps: [
+        {
+          number: '01',
+          title: 'Post your job',
+          description: 'Describe the role, skills needed, and budget. Takes less than 5 minutes.',
+          icon: '📝',
+        },
+        {
+          number: '02',
+          title: 'Swipe through talent',
+          description: 'Browse pre-vetted African professionals. Swipe right on candidates you want to hire.',
+          icon: '👉',
+        },
+        {
+          number: '03',
+          title: 'Get matched instantly',
+          description: 'When talent swipes right on you too, it\'s a match. We notify both of you.',
+          icon: '🎯',
+        },
+        {
+          number: '04',
+          title: 'Hire compliantly',
+          description: 'Chat directly, agree on terms, and onboard. We handle cross-border compliance.',
+          icon: '✅',
+        },
+      ],
+    },
+  };
+
+  const current = content[audience];
+
+  return (
+    <section className="py-20 px-6 bg-[#F3F4F6]">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-16">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] mb-4">
+              {current.title}
+            </h2>
+            <p className="text-lg text-[#374151]">
+              {current.subtitle}
+            </p>
+          </motion.div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {current.steps.map((step, index) => (
+            <motion.div
+              key={step.number}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-xl border border-gray-200 p-6 hover:border-[#0D9488]/50 transition-all"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-3xl">{step.icon}</span>
+                <span className="text-4xl font-display font-bold text-[#0D9488]/20">
+                  {step.number}
+                </span>
+              </div>
+              <h3 className="text-xl font-display font-bold text-[#111827] mb-3">
+                {step.title}
+              </h3>
+              <p className="text-[#6B7280] text-sm leading-relaxed">
+                {step.description}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          viewport={{ once: true }}
+          className="text-center mt-12"
+        >
+          <button
+            onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
+            className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-[#0D9488]/20"
+          >
+            {audience === 'talent' ? 'Get started now →' : 'Post your first job →'}
+          </button>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
