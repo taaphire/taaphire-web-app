@@ -1,70 +1,70 @@
-// 'use client';
+'use client';
 
-// import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-// type Theme = 'dark' | 'light';
+type Theme = 'dark' | 'light';
 
-// interface ThemeProviderProps {
-//   children: React.ReactNode;
-//   defaultTheme?: Theme;
-//   storageKey?: string;
-// }
+interface ThemeProviderProps {
+  children: React.ReactNode;
+  defaultTheme?: Theme;
+  storageKey?: string;
+}
 
-// interface ThemeProviderState {
-//   theme: Theme;
-//   setTheme: (theme: Theme) => void;
-// }
+interface ThemeProviderState {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+}
 
-// const initialState: ThemeProviderState = {
-//   theme: 'dark',
-//   setTheme: () => null,
-// };
+const initialState: ThemeProviderState = {
+  theme: 'dark',
+  setTheme: () => null,
+};
 
-// const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
+const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
-// export function ThemeProvider({
-//   children,
-//   defaultTheme = 'dark',
-//   storageKey = 'taphire-theme',
-//   ...props
-// }: ThemeProviderProps) {
-//   const [theme, setTheme] = useState<Theme>(defaultTheme);
+export function ThemeProvider({
+  children,
+  defaultTheme = 'dark',
+  storageKey = 'taphire-theme',
+  ...props
+}: ThemeProviderProps) {
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
 
-//   useEffect(() => {
-//     const stored = localStorage.getItem(storageKey) as Theme;
-//     if (stored) {
-//       setTheme(stored);
-//     }
-//   }, [storageKey]);
+  useEffect(() => {
+    const stored = localStorage.getItem(storageKey) as Theme;
+    if (stored) {
+      setTheme(stored);
+    }
+  }, [storageKey]);
 
-//   useEffect(() => {
-//     const root = window.document.documentElement;
+  useEffect(() => {
+    const root = window.document.documentElement;
     
-//     root.classList.remove('light', 'dark');
-//     root.classList.add(theme);
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
     
-//     localStorage.setItem(storageKey, theme);
-//   }, [theme, storageKey]);
+    localStorage.setItem(storageKey, theme);
+  }, [theme, storageKey]);
 
-//   const value = {
-//     theme,
-//     setTheme: (theme: Theme) => {
-//       setTheme(theme);
-//     },
-//   };
+  const value = {
+    theme,
+    setTheme: (theme: Theme) => {
+      setTheme(theme);
+    },
+  };
 
-//   return (
-//     <ThemeProviderContext.Provider {...props} value={value}>
-//       {children}
-//     </ThemeProviderContext.Provider>
-//   );
-// }
+  return (
+    <ThemeProviderContext.Provider {...props} value={value}>
+      {children}
+    </ThemeProviderContext.Provider>
+  );
+}
 
-// export const useTheme = () => {
-//   const context = useContext(ThemeProviderContext);
+export const useTheme = () => {
+  const context = useContext(ThemeProviderContext);
 
-//   if (context === undefined)
-//     throw new Error('useTheme must be used within a ThemeProvider');
+  if (context === undefined)
+    throw new Error('useTheme must be used within a ThemeProvider');
 
-//   return context;
-// };
+  return context;
+};

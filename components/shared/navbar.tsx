@@ -33,8 +33,8 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
             <Image
-              src="/Taap_Hire_Logo-NobG.png"
-              alt="TapHire - Tap into talent"
+              src="/TaapHire_New_Logo.png"
+              alt="TaapHire - Tap into talent"
               width={120}
               height={40}
               className="transition-transform group-hover:scale-105"

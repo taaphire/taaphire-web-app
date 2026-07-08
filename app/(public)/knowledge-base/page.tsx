@@ -41,7 +41,7 @@ const categories = [
     title: 'Payroll & Payments',
     slug: 'payroll',
     description: 'Getting paid internationally, currencies, and payment methods',
-    icon: '',
+    icon: '💳',
     articles: [
       { title: 'Receiving International Payments', slug: 'international-payments', excerpt: 'Best methods for cross-border payments', readTime: '6 min' },
       { title: 'Currency Exchange Guide', slug: 'currency-exchange', excerpt: 'Minimize fees on currency conversion', readTime: '5 min' },
@@ -66,7 +66,8 @@ const categories = [
     icon: '📈',
     articles: [
       { title: 'Building a Strong Portfolio', slug: 'portfolio-building', excerpt: 'Showcase your best work', readTime: '8 min' },
-      { title: 'Negotiating Your Rate', slug: 'rate-negotiation', excerpt: 'Get paid what you are worth', readTime: '6 min' },
+      // FIX IS HERE: Changed single quotes to double quotes to handle the apostrophe in "you're"
+      { title: 'Negotiating Your Rate', slug: 'rate-negotiation', excerpt: "Get paid what you're worth", readTime: '6 min' },
       { title: 'Continuous Learning Resources', slug: 'learning-resources', excerpt: 'Stay ahead in your field', readTime: '5 min' },
     ],
   },
@@ -74,16 +75,16 @@ const categories = [
 
 export default function KnowledgeBasePage() {
   return (
-    <main className="min-h-screen bg-navy-950">
-      <Navbar />
+    <main className="min-h-screen bg-white">
+      <Navbar audience="talent" setAudience={() => {}} />
       
       <section className="pt-32 pb-20 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold text-white mb-6">
+            <h1 className="text-5xl font-display font-bold text-[#111827] mb-6">
               Knowledge Base
             </h1>
-            <p className="text-xl text-gray-400 max-w-3xl mx-auto">
+            <p className="text-xl text-[#374151] max-w-3xl mx-auto">
               Resources, guides, and templates to help you succeed in remote work — whether you're talent or hiring
             </p>
           </div>
@@ -93,21 +94,21 @@ export default function KnowledgeBasePage() {
               <Link 
                 href={`/knowledge-base/${category.slug}`} 
                 key={category.slug}
-                className="group"
+                className="group block"
               >
-                <div className="bg-navy-900/50 border border-gray-800 rounded-2xl p-6 hover:border-teal-600/50 transition-all hover:transform hover:-translate-y-1">
+                <div className="bg-[#F3F4F6] border border-gray-200 rounded-xl p-6 hover:border-[#0D9488]/50 transition-all hover:-translate-y-1 h-full">
                   <div className="text-4xl mb-4">{category.icon}</div>
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-teal-500 transition-colors">
+                  <h3 className="text-xl font-display font-bold text-[#111827] mb-2 group-hover:text-[#0D9488] transition-colors">
                     {category.title}
                   </h3>
-                  <p className="text-gray-400 text-sm mb-6">
+                  <p className="text-[#6B7280] text-sm mb-6">
                     {category.description}
                   </p>
                   <div className="space-y-3">
                     {category.articles.map((article) => (
                       <div key={article.slug} className="flex items-center justify-between text-sm">
-                        <span className="text-gray-300">{article.title}</span>
-                        <span className="text-gray-500">{article.readTime}</span>
+                        <span className="text-[#374151]">{article.title}</span>
+                        <span className="text-[#6B7280]">{article.readTime}</span>
                       </div>
                     ))}
                   </div>
@@ -117,14 +118,14 @@ export default function KnowledgeBasePage() {
           </div>
 
           {/* CTA */}
-          <div className="mt-16 text-center bg-gradient-to-r from-teal-950/50 to-orange-950/50 rounded-2xl p-12 border border-gray-800">
-            <h2 className="text-2xl font-bold text-white mb-4">
-              Can't find what you're looking for?
+          <div className="mt-16 text-center bg-[#F3F4F6] rounded-xl p-12 border border-gray-200">
+            <h2 className="text-2xl font-display font-bold text-[#111827] mb-4">
+              Can&apos;t find what you&apos;re looking for?
             </h2>
-            <p className="text-gray-400 mb-6">
+            <p className="text-[#374151] mb-6">
               Suggest a topic or request a custom guide for your specific needs
             </p>
-            <Button className="bg-teal-600 hover:bg-teal-700 text-white">
+            <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
               Suggest an Article
             </Button>
           </div>
