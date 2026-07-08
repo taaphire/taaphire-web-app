@@ -66,7 +66,7 @@ const categories = [
     icon: '📈',
     articles: [
       { title: 'Building a Strong Portfolio', slug: 'portfolio-building', excerpt: 'Showcase your best work', readTime: '8 min' },
-      { title: 'Negotiating Your Rate', slug: 'rate-negotiation', excerpt: 'Get paid what you're worth', readTime: '6 min' },
+      { title: 'Negotiating Your Rate', slug: 'rate-negotiation', excerpt: 'Get paid what you are worth', readTime: '6 min' },
       { title: 'Continuous Learning Resources', slug: 'learning-resources', excerpt: 'Stay ahead in your field', readTime: '5 min' },
     ],
   },
