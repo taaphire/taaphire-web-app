@@ -17,7 +17,7 @@ export default function HomePage() {
       <Hero audience={audience} />
       <HowItWorks audience={audience} />
       <Features audience={audience} />
-      <SkillsShowcase audience={audience} />
+      <SkillsShowcase />
       <WaitlistForm audience={audience} />
     </main>
   );
