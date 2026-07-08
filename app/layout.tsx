@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'TapHire | Tap Into Talent',
+  title: 'TaapHire | Tap Into Talent',
   description: "Africa's #1 platform for remote and creative talent.",
   keywords: ['remote work', 'African talent', 'hiring', 'jobs'],
 };
