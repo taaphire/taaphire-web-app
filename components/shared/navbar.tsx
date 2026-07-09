@@ -6,11 +6,14 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 interface NavbarProps {
-  audience: 'talent' | 'hiring';
-  setAudience: (audience: 'talent' | 'hiring') => void;
+  audience?: 'talent' | 'hiring';
+  setAudience?: (audience: 'talent' | 'hiring') => void;
 }
 
-export function Navbar({ audience, setAudience }: NavbarProps) {
+export function Navbar({
+  audience = 'talent',
+  setAudience,
+}: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -18,21 +21,33 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
+
     window.addEventListener('scroll', handleScroll);
+
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToHowItWorks = () => {
+    if (window.location.pathname !== '/') {
+      window.location.href = '/#how-it-works';
+      return;
+    }
+
     const element = document.getElementById('how-it-works');
+
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({
+        behavior: 'smooth',
+      });
     }
   };
 
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm' : 'bg-white'
+        isScrolled
+          ? 'bg-white/95 backdrop-blur-md shadow-sm'
+          : 'bg-white'
       }`}
     >
       <div className="max-w-7xl mx-auto px-6">
@@ -51,69 +66,89 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-8">
-            <Link 
-              href="/about" 
+            <Link
+              href="/about"
               className="text-gray-800 hover:text-teal-600 transition-colors font-medium text-sm"
             >
               About
             </Link>
+
             <button
               onClick={scrollToHowItWorks}
               className="text-gray-600 hover:text-teal-800 transition-colors font-medium text-sm"
             >
               How it works
             </button>
-            <Link 
-              href="/knowledge-base" 
+
+            <Link
+              href="/knowledge-base"
               className="text-gray-600 hover:text-teal-600 transition-colors font-medium text-sm"
             >
               Knowledge Base
             </Link>
           </div>
 
-          {/* Audience Toggle & CTA */}
+          {/* Audience Toggle + CTA */}
           <div className="hidden md:flex items-center gap-4">
-            <div className="flex items-center bg-gray-100 rounded-full p-1">
-              <button
-                onClick={() => setAudience('talent')}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                  audience === 'talent' 
-                    ? 'bg-teal-500 text-white shadow-md' 
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                I'm talent
-              </button>
-              <button
-                onClick={() => setAudience('hiring')}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                  audience === 'hiring' 
-                    ? 'bg-teal-500 text-white shadow-md' 
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                I'm hiring
-              </button>
-            </div>
+            {setAudience && (
+              <div className="flex items-center bg-gray-100 rounded-full p-1">
+                <button
+                  onClick={() => setAudience('talent')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    audience === 'talent'
+                      ? 'bg-teal-500 text-white shadow-md'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  I'm talent
+                </button>
 
-            <Link 
-              href="#waitlist" 
+                <button
+                  onClick={() => setAudience('hiring')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    audience === 'hiring'
+                      ? 'bg-teal-500 text-white shadow-md'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  I'm hiring
+                </button>
+              </div>
+            )}
+
+            <Link
+              href="#waitlist"
               className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm transition-all hover:shadow-lg hover:shadow-teal-500/25"
             >
               Join waitlist
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile menu button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="md:hidden p-2 text-gray-600 hover:text-gray-900"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               {isMobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>
@@ -127,13 +162,14 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
             className="md:hidden py-4 border-t border-gray-200"
           >
             <div className="flex flex-col gap-4">
-              <Link 
-                href="/about" 
+              <Link
+                href="/about"
                 className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 About
               </Link>
+
               <button
                 onClick={() => {
                   scrollToHowItWorks();
@@ -143,45 +179,49 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
               >
                 How it works
               </button>
-              <Link 
-                href="/knowledge-base" 
+
+              <Link
+                href="/knowledge-base"
                 className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Knowledge Base
               </Link>
-              
-              <div className="flex items-center bg-gray-100 rounded-full p-1 mt-2">
-                <button
-                  onClick={() => {
-                    setAudience('talent');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                    audience === 'talent' 
-                      ? 'bg-teal-500 text-white' 
-                      : 'text-gray-600'
-                  }`}
-                >
-                  I'm talent
-                </button>
-                <button
-                  onClick={() => {
-                    setAudience('hiring');
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                    audience === 'hiring' 
-                      ? 'bg-teal-500 text-white' 
-                      : 'text-gray-600'
-                  }`}
-                >
-                  I'm hiring
-                </button>
-              </div>
 
-              <Link 
-                href="#waitlist" 
+              {setAudience && (
+                <div className="flex items-center bg-gray-100 rounded-full p-1 mt-2">
+                  <button
+                    onClick={() => {
+                      setAudience('talent');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                      audience === 'talent'
+                        ? 'bg-teal-500 text-white'
+                        : 'text-gray-600'
+                    }`}
+                  >
+                    I'm talent
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setAudience('hiring');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                      audience === 'hiring'
+                        ? 'bg-teal-500 text-white'
+                        : 'text-gray-600'
+                    }`}
+                  >
+                    I'm hiring
+                  </button>
+                </div>
+              )}
+
+              <Link
+                href="#waitlist"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold text-center transition-all"
               >

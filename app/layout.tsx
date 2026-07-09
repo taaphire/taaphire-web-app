@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -27,6 +27,10 @@ export const metadata: Metadata = {
   title: 'TaapHire | Tap Into Talent',
   description: "Africa's #1 platform for remote and creative talent.",
   keywords: ['remote work', 'African talent', 'hiring', 'jobs'],
+};
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 export default function RootLayout({
