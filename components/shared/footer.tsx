@@ -15,7 +15,7 @@ export function Footer() {
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full border-2 border-navy-950"></div>
               </div>
               <div>
-                <div className="text-white font-display font-bold text-xl">TapHire</div>
+                <div className="text-black font-display font-bold text-xl">TaapHire</div>
                 <div className="text-gray-500 text-xs -mt-1">tap into talent.</div>
               </div>
             </Link>
@@ -24,7 +24,7 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-4">
               <a 
-                href="https://twitter.com/taphire" 
+                href="https://twitter.com/taaphire" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-navy-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-teal-500 transition-all"
@@ -34,7 +34,7 @@ export function Footer() {
                 </svg>
               </a>
               <a 
-                href="https://linkedin.com/company/taphire" 
+                href="https://linkedin.com/company/taaphire" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-navy-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-teal-500 transition-all"
@@ -44,7 +44,7 @@ export function Footer() {
                 </svg>
               </a>
               <a 
-                href="https://instagram.com/taphire" 
+                href="https://instagram.com/taaphire" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-navy-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-teal-500 transition-all"
@@ -136,7 +136,7 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-gray-500 text-sm">
-            © {currentYear} TapHire. Android first, Africa first.
+            © {currentYear} TaapHire. Remote First, Africa Built.
           </p>
           <div className="flex items-center gap-2 text-gray-500 text-sm">
             <span className="w-2 h-2 bg-teal-500 rounded-full"></span>

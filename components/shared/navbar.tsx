@@ -22,6 +22,13 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const scrollToHowItWorks = () => {
+    const element = document.getElementById('how-it-works');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -46,10 +53,16 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
           <div className="hidden lg:flex items-center gap-8">
             <Link 
               href="/about" 
-              className="text-gray-600 hover:text-teal-600 transition-colors font-medium text-sm"
+              className="text-gray-800 hover:text-teal-600 transition-colors font-medium text-sm"
             >
               About
             </Link>
+            <button
+              onClick={scrollToHowItWorks}
+              className="text-gray-600 hover:text-teal-800 transition-colors font-medium text-sm"
+            >
+              How it works
+            </button>
             <Link 
               href="/knowledge-base" 
               className="text-gray-600 hover:text-teal-600 transition-colors font-medium text-sm"
@@ -121,6 +134,15 @@ export function Navbar({ audience, setAudience }: NavbarProps) {
               >
                 About
               </Link>
+              <button
+                onClick={() => {
+                  scrollToHowItWorks();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="text-gray-600 hover:text-gray-900 transition-colors font-medium text-left"
+              >
+                How it works
+              </button>
               <Link 
                 href="/knowledge-base" 
                 className="text-gray-600 hover:text-gray-900 transition-colors font-medium"

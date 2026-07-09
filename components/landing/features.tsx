@@ -61,9 +61,9 @@ export function Features({ audience }: FeaturesProps) {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
           <div className="text-teal-500 text-sm font-semibold uppercase tracking-wider mb-3">
-            Why TapHire
+            Why TaapHire
           </div>
-          <h2 className="text-4xl md:text-5xl font-display font-bold text-white mb-4">
+          <h2 className="text-4xl md:text-5xl font-display font-bold text-black mb-4">
             {audience === 'talent' ? 'Built for African talent' : 'Built for smart hiring'}
           </h2>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto">
@@ -84,7 +84,7 @@ export function Features({ audience }: FeaturesProps) {
               className="bg-navy-950 border border-gray-800 rounded-xl p-6 hover:border-teal-900/50 transition-all"
             >
               <div className="text-4xl mb-4">{feature.icon}</div>
-              <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
+              <h3 className="text-lg font-semibold text-black mb-2">{feature.title}</h3>
               <p className="text-gray-400 text-sm">{feature.description}</p>
             </motion.div>
           ))}
