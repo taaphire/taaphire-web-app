@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import { ThemeProvider } from '@/components/shared/theme-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
   description: "Africa's #1 platform for remote and creative talent.",
   keywords: ['remote work', 'African talent', 'hiring', 'jobs'],
 };
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -41,10 +43,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased bg-white text-[#111827]`}
+        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
-        {children}
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

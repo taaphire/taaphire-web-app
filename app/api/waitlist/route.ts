@@ -19,7 +19,20 @@ export async function POST(request: Request) {
     const body = await request.json();
     console.log('📋 API: Parsed body:', body);
     
-    const { fullName, email, phone, countryCode, audience, skills, company, role } = body;
+    // ✅ ADD THE NEW FIELDS HERE
+    const { 
+      fullName, 
+      email, 
+      phone, 
+      countryCode, 
+      audience, 
+      skills, 
+      company, 
+      role,
+      yearsOfExperience,  // ← NEW
+      linkedinUrl,        // ← NEW
+      dribbbleUrl         // ← NEW
+    } = body;
 
     // Validation
     if (!fullName || !email || !phone || !audience || !skills || skills.length === 0) {
@@ -56,10 +69,19 @@ export async function POST(request: Request) {
         skills,
         company: company || null,
         role: role || null,
+        // ✅ ADD THE NEW FIELDS HERE
+        yearsOfExperience: yearsOfExperience || null,  // ← NEW
+        linkedinUrl: linkedinUrl || null,              // ← NEW
+        dribbbleUrl: dribbbleUrl || null,              // ← NEW
       },
     });
 
     console.log('✅ API: Successfully created entry:', waitlistEntry.id);
+    console.log('📊 API: Saved data:', {
+      yearsOfExperience,
+      linkedinUrl,
+      dribbbleUrl
+    });
 
     return NextResponse.json({
       success: true,

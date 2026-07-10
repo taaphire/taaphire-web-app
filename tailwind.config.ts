@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class', // Enable class-based dark mode
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -34,10 +35,6 @@ const config: Config = {
         navy: {
           900: '#111827', // Dark Navy
           950: '#0B0F19', // Darker Navy
-        },
-        gray: {
-          700: '#374151',
-          800: '#1F2937',
         },
       },
       fontFamily: {

@@ -42,9 +42,9 @@ export function Hero({ audience }: HeroProps) {
   const current = content[audience];
 
   return (
-    <section className="relative pt-32 pb-20 px-6 overflow-hidden bg-white">
+    <section className="relative pt-24 pb-12 px-6 overflow-hidden bg-white dark:bg-[#0B1121]">
       {/* Subtle radial accent */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#0D9488]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#0D9488]/5 dark:bg-[#0D9488]/10 rounded-full blur-3xl pointer-events-none" />
       
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -55,15 +55,15 @@ export function Hero({ audience }: HeroProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFBF1] border border-[#0D9488]/20 text-[#0F766E] text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFBF1] dark:bg-[#0D9488]/10 border border-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm font-medium mb-6">
               <span>{current.badge}</span>
             </div>
 
-            <h1 className="text-5xl lg:text-6xl font-display font-extrabold text-[#111827] leading-[1.1] mb-6">
+            <h1 className="text-5xl lg:text-6xl font-display font-extrabold text-[#111827] dark:text-white leading-[1.1] mb-6">
               {current.headline}
             </h1>
 
-            <p className="text-lg text-[#374151] mb-8 max-w-xl leading-relaxed">
+            <p className="text-lg text-[#374151] dark:text-gray-400 mb-8 max-w-xl leading-relaxed">
               {current.subhead}
             </p>
 
@@ -78,7 +78,7 @@ export function Hero({ audience }: HeroProps) {
               <Button 
                 size="lg" 
                 variant="outline"
-                className="border-gray-300 text-[#111827] hover:bg-gray-50"
+                className="border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800"
                 onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
               >
                 {current.ctaSecondary}
@@ -86,7 +86,7 @@ export function Hero({ audience }: HeroProps) {
             </div>
 
             {/* Trust signals */}
-            <div className="flex flex-wrap items-center gap-6 text-sm text-[#6B7280]">
+            <div className="flex flex-wrap items-center gap-6 text-sm text-[#6B7280] dark:text-gray-500">
               {[
                 { label: 'Verified profiles', color: '#10B981' },
                 { label: 'No fees for talent', color: '#10B981' },

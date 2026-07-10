@@ -73,19 +73,19 @@ export function HowItWorks({ audience }: HowItWorksProps) {
   const current = content[audience];
 
   return (
-    <section className="py-20 px-6 bg-[#F3F4F6]">
+    <section id="how-it-works" className="py-8 px-6 bg-white dark:bg-[#0B1121]">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
+        <div className="text-center mb-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] mb-4">
+            <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-white mb-4">
               {current.title}
             </h2>
-            <p className="text-lg text-[#374151]">
+            <p className="text-lg text-[#6B7280] dark:text-gray-400">
               {current.subtitle}
             </p>
           </motion.div>
@@ -99,18 +99,18 @@ export function HowItWorks({ audience }: HowItWorksProps) {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl border border-gray-200 p-6 hover:border-[#0D9488]/50 transition-all"
+              className="bg-[#F3F4F6] dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-[#0D9488]/50 dark:hover:border-[#0D9488]/50 transition-all"
             >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-3xl">{step.icon}</span>
-                <span className="text-4xl font-display font-bold text-[#0D9488]/20">
+                <span className="text-4xl font-display font-bold text-[#0D9488]/20 dark:text-[#0D9488]/30">
                   {step.number}
                 </span>
               </div>
-              <h3 className="text-xl font-display font-bold text-[#111827] mb-3">
+              <h3 className="text-xl font-display font-bold text-[#111827] dark:text-white mb-3">
                 {step.title}
               </h3>
-              <p className="text-[#6B7280] text-sm leading-relaxed">
+              <p className="text-[#6B7280] dark:text-gray-400 text-sm leading-relaxed">
                 {step.description}
               </p>
             </motion.div>

@@ -20,7 +20,7 @@ export function Features({ audience }: FeaturesProps) {
         description: 'Every company verified. No scams, no fake jobs, just real opportunities.',
       },
       {
-        icon: '💰',
+        icon: '',
         title: 'Earn in Dollars',
         description: 'Access global rates. Our talent earns 3-10x local salaries on average.',
       },
@@ -57,16 +57,16 @@ export function Features({ audience }: FeaturesProps) {
   const currentFeatures = features[audience];
 
   return (
-    <section id="features" className="py-20 px-6 bg-navy-900/30">
+    <section id="features" className="py-8 px-6 bg-white dark:bg-[#0B1121]">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <div className="text-teal-500 text-sm font-semibold uppercase tracking-wider mb-3">
+        <div className="text-center mb-10">
+          <div className="text-[#0D9488] dark:text-[#2DD4BF] text-sm font-semibold uppercase tracking-wider mb-3">
             Why TaapHire
           </div>
-          <h2 className="text-4xl md:text-5xl font-display font-bold text-black mb-4">
+          <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-white mb-4">
             {audience === 'talent' ? 'Built for African talent' : 'Built for smart hiring'}
           </h2>
-          <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+          <p className="text-xl text-[#6B7280] dark:text-gray-400 max-w-2xl mx-auto">
             {audience === 'talent' 
               ? 'Everything you need to access global opportunities, designed for how you actually work.'
               : 'Everything you need to discover and hire exceptional African talent, compliantly.'}
@@ -81,11 +81,11 @@ export function Features({ audience }: FeaturesProps) {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               viewport={{ once: true }}
-              className="bg-navy-950 border border-gray-800 rounded-xl p-6 hover:border-teal-900/50 transition-all"
+              className="bg-[#F3F4F6] dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-xl p-6 hover:border-[#0D9488]/50 dark:hover:border-[#0D9488]/50 transition-all"
             >
               <div className="text-4xl mb-4">{feature.icon}</div>
-              <h3 className="text-lg font-semibold text-black mb-2">{feature.title}</h3>
-              <p className="text-gray-400 text-sm">{feature.description}</p>
+              <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">{feature.title}</h3>
+              <p className="text-[#6B7280] dark:text-gray-400 text-sm">{feature.description}</p>
             </motion.div>
           ))}
         </div>

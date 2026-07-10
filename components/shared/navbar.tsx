@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { useTheme } from '@/components/shared/theme-provider';
 
 interface NavbarProps {
   audience?: 'talent' | 'hiring';
@@ -16,6 +17,7 @@ export function Navbar({
 }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { resolvedTheme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -46,8 +48,8 @@ export function Navbar({
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-sm'
-          : 'bg-white'
+          ? 'bg-white/95 dark:bg-[#0B1121]/95 backdrop-blur-md shadow-sm'
+          : 'bg-white dark:bg-[#0B1121]'
       }`}
     >
       <div className="max-w-7xl mx-auto px-6">
@@ -55,10 +57,10 @@ export function Navbar({
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
             <Image
-              src="/TaapHire_New_Logo.png"
+              src={resolvedTheme === 'dark' ? '/TaapHire-Logo-Dark-Mode.png' : '/TaapHire_New_Logo.png'}
               alt="TaapHire - Tap into talent"
-              width={120}
-              height={40}
+              width={180}
+              height={100}
               className="transition-transform group-hover:scale-105"
               priority
             />
@@ -68,36 +70,53 @@ export function Navbar({
           <div className="hidden lg:flex items-center gap-8">
             <Link
               href="/about"
-              className="text-gray-800 hover:text-teal-600 transition-colors font-medium text-sm"
+              className="text-gray-800 dark:text-gray-200 hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium text-sm"
             >
               About
             </Link>
 
             <button
               onClick={scrollToHowItWorks}
-              className="text-gray-600 hover:text-teal-800 transition-colors font-medium text-sm"
+              className="text-gray-600 dark:text-gray-300 hover:text-teal-800 dark:hover:text-teal-400 transition-colors font-medium text-sm"
             >
               How it works
             </button>
 
             <Link
               href="/knowledge-base"
-              className="text-gray-600 hover:text-teal-600 transition-colors font-medium text-sm"
+              className="text-gray-600 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium text-sm"
             >
               Knowledge Base
             </Link>
+
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+              aria-label="Toggle theme"
+            >
+              {resolvedTheme === 'dark' ? (
+                <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clipRule="evenodd" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                </svg>
+              )}
+            </button>
           </div>
 
           {/* Audience Toggle + CTA */}
           <div className="hidden md:flex items-center gap-4">
             {setAudience && (
-              <div className="flex items-center bg-gray-100 rounded-full p-1">
+              <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full p-1">
                 <button
                   onClick={() => setAudience('talent')}
                   className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                     audience === 'talent'
                       ? 'bg-teal-500 text-white shadow-md'
-                      : 'text-gray-600 hover:text-gray-900'
+                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
                   I'm talent
@@ -108,7 +127,7 @@ export function Navbar({
                   className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                     audience === 'hiring'
                       ? 'bg-teal-500 text-white shadow-md'
-                      : 'text-gray-600 hover:text-gray-900'
+                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
                   I'm hiring
@@ -127,7 +146,7 @@ export function Navbar({
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-gray-600 hover:text-gray-900"
+            className="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
           >
             <svg
               className="w-6 h-6"
@@ -159,12 +178,12 @@ export function Navbar({
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="md:hidden py-4 border-t border-gray-200"
+            className="md:hidden py-4 border-t border-gray-200 dark:border-gray-700"
           >
             <div className="flex flex-col gap-4">
               <Link
                 href="/about"
-                className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
+                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 About
@@ -175,21 +194,46 @@ export function Navbar({
                   scrollToHowItWorks();
                   setIsMobileMenuOpen(false);
                 }}
-                className="text-gray-600 hover:text-gray-900 transition-colors font-medium text-left"
+                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-left"
               >
                 How it works
               </button>
 
               <Link
                 href="/knowledge-base"
-                className="text-gray-600 hover:text-gray-900 transition-colors font-medium"
+                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Knowledge Base
               </Link>
 
+              {/* Theme Toggle Mobile */}
+              <button
+                onClick={() => {
+                  toggleTheme();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-left py-2"
+              >
+                {resolvedTheme === 'dark' ? (
+                  <>
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clipRule="evenodd" />
+                    </svg>
+                    <span>Light Mode</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                    </svg>
+                    <span>Dark Mode</span>
+                  </>
+                )}
+              </button>
+
               {setAudience && (
-                <div className="flex items-center bg-gray-100 rounded-full p-1 mt-2">
+                <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full p-1 mt-2">
                   <button
                     onClick={() => {
                       setAudience('talent');
@@ -198,7 +242,7 @@ export function Navbar({
                     className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                       audience === 'talent'
                         ? 'bg-teal-500 text-white'
-                        : 'text-gray-600'
+                        : 'text-gray-600 dark:text-gray-300'
                     }`}
                   >
                     I'm talent
@@ -212,7 +256,7 @@ export function Navbar({
                     className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                       audience === 'hiring'
                         ? 'bg-teal-500 text-white'
-                        : 'text-gray-600'
+                        : 'text-gray-600 dark:text-gray-300'
                     }`}
                   >
                     I'm hiring

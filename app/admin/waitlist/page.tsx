@@ -11,14 +11,30 @@ interface WaitlistEntry {
   audience: string;
   skills: string[];
   company?: string;
+  role?: string;
+  yearsOfExperience?: string;
+  linkedinUrl?: string;
+  dribbbleUrl?: string;
   createdAt: string;
 }
+
+const experienceOptions = [
+  { value: 'all', label: 'All Experience Levels' },
+  { value: '0-1', label: '0-1 years' },
+  { value: '1-2', label: '1-2 years' },
+  { value: '2-3', label: '2-3 years' },
+  { value: '3-5', label: '3-5 years' },
+  { value: '5-7', label: '5-7 years' },
+  { value: '7-10', label: '7-10 years' },
+  { value: '10+', label: '10+ years' },
+];
 
 export default function WaitlistPage() {
   const [entries, setEntries] = useState<WaitlistEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [audienceFilter, setAudienceFilter] = useState('all');
+  const [experienceFilter, setExperienceFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -29,6 +45,7 @@ export default function WaitlistPage() {
         page: page.toString(),
         limit: '50',
         audience: audienceFilter,
+        experience: experienceFilter,
         search,
       });
 
@@ -45,7 +62,7 @@ export default function WaitlistPage() {
 
   useEffect(() => {
     fetchData();
-  }, [page, audienceFilter]);
+  }, [page, audienceFilter, experienceFilter]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,7 +86,20 @@ export default function WaitlistPage() {
   };
 
   const handleExportCSV = () => {
-    const headers = ['Name', 'Email', 'Phone', 'Country', 'Audience', 'Skills', 'Company', 'Date'];
+    const headers = [
+      'Name',
+      'Email',
+      'Phone',
+      'Country',
+      'Audience',
+      'Skills',
+      'Company',
+      'Role',
+      'Years of Experience',
+      'LinkedIn',
+      'Dribbble',
+      'Date',
+    ];
     const rows = entries.map((e) => [
       e.fullName,
       e.email,
@@ -78,6 +108,10 @@ export default function WaitlistPage() {
       e.audience,
       e.skills.join('; '),
       e.company || '',
+      e.role || '',
+      e.yearsOfExperience || '',
+      e.linkedinUrl || '',
+      e.dribbbleUrl || '',
       new Date(e.createdAt).toLocaleDateString(),
     ]);
 
@@ -97,19 +131,19 @@ export default function WaitlistPage() {
     <div>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-[#111827]">Waitlist Management</h1>
-          <p className="text-[#6B7280] mt-2">Manage and export waitlist entries</p>
+          <h1 className="text-3xl font-bold text-[#6B7280]">Waitlist Management</h1>
+          <p className="text-[#6B7280] dark:text-gray-400 mt-2">Manage and export waitlist entries</p>
         </div>
         <button
           onClick={handleExportCSV}
           className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
         >
-          <span>📥</span> Export CSV
+          <span></span> Export CSV
         </button>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
         <div className="flex flex-col md:flex-row gap-4">
           <form onSubmit={handleSearch} className="flex-1">
             <input
@@ -117,54 +151,80 @@ export default function WaitlistPage() {
               placeholder="Search by name or email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
+              className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
             />
           </form>
           <select
             value={audienceFilter}
-            onChange={(e) => setAudienceFilter(e.target.value)}
-            className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
+            onChange={(e) => {
+              setAudienceFilter(e.target.value);
+              setPage(1);
+            }}
+            className="px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
           >
-            <option value="all">All Audiences</option>
-            <option value="TALENT">Talent Only</option>
-            <option value="HIRING">Hiring Only</option>
+            <option value="all" className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white">All Audiences</option>
+            <option value="TALENT" className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white">Talent Only</option>
+            <option value="HIRING" className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white">Hiring Only</option>
+          </select>
+          <select
+            value={experienceFilter}
+            onChange={(e) => {
+              setExperienceFilter(e.target.value);
+              setPage(1);
+            }}
+            className="px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
+          >
+            {experienceOptions.map((option) => (
+              <option
+                key={option.value}
+                value={option.value}
+                className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white"
+              >
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
           </div>
         ) : entries.length === 0 ? (
-          <div className="text-center py-12 text-[#6B7280]">No entries found</div>
+          <div className="text-center py-12 text-[#6B7280] dark:text-gray-400">No entries found</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-[#F3F4F6]">
+              <thead className="bg-[#F3F4F6] dark:bg-[#0B1121]">
                 <tr>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Name</th>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Email</th>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Phone</th>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Audience</th>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Skills</th>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Date</th>
-                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151]">Actions</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Name</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Email</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Phone</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Audience</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Experience</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Skills</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Social</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Date</th>
+                  <th className="text-left py-4 px-6 text-sm font-semibold text-[#374151] dark:text-gray-300">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {entries.map((entry) => (
-                  <tr key={entry.id} className="border-t border-gray-100 hover:bg-[#F9FAFB]">
+                  <tr key={entry.id} className="border-t border-gray-100 dark:border-gray-800 hover:bg-[#F9FAFB] dark:hover:bg-[#0B1121]">
                     <td className="py-4 px-6">
-                      <div className="font-medium text-[#111827]">{entry.fullName}</div>
+                      <div className="font-medium text-[#111827] dark:text-white">{entry.fullName}</div>
                       {entry.company && (
-                        <div className="text-xs text-[#6B7280]">{entry.company}</div>
+                        <div className="text-xs text-[#6B7280] dark:text-gray-400">{entry.company}</div>
+                      )}
+                      {entry.role && (
+                        <div className="text-xs text-[#6B7280] dark:text-gray-400">{entry.role}</div>
                       )}
                     </td>
-                    <td className="py-4 px-6 text-sm text-[#374151]">{entry.email}</td>
-                    <td className="py-4 px-6 text-sm text-[#374151]">
+                    <td className="py-4 px-6 text-sm text-[#374151] dark:text-gray-300">{entry.email}</td>
+                    <td className="py-4 px-6 text-sm text-[#374151] dark:text-gray-300">
                       {entry.countryCode} {entry.phone}
                     </td>
                     <td className="py-4 px-6">
@@ -175,6 +235,15 @@ export default function WaitlistPage() {
                       }`}>
                         {entry.audience}
                       </span>
+                    </td>
+                    <td className="py-4 px-6 text-sm text-[#374151] dark:text-gray-300">
+                      {entry.yearsOfExperience ? (
+                        <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs rounded-full font-semibold">
+                          {entry.yearsOfExperience} yrs
+                        </span>
+                      ) : (
+                        <span className="text-[#6B7280] dark:text-gray-500 text-xs">N/A</span>
+                      )}
                     </td>
                     <td className="py-4 px-6">
                       <div className="flex flex-wrap gap-1 max-w-xs">
@@ -187,13 +256,48 @@ export default function WaitlistPage() {
                           </span>
                         ))}
                         {entry.skills.length > 3 && (
-                          <span className="px-2 py-1 bg-gray-100 text-[#6B7280] text-xs rounded-full">
+                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-[#6B7280] dark:text-gray-400 text-xs rounded-full">
                             +{entry.skills.length - 3}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-6 text-sm text-[#6B7280]">
+                    <td className="py-4 px-6">
+                      <div className="flex flex-col gap-1">
+                        {entry.linkedinUrl && (
+                          <a
+                            href={entry.linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 hover:underline"
+                            title={entry.linkedinUrl}
+                          >
+                            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                            </svg>
+                            LinkedIn
+                          </a>
+                        )}
+                        {entry.dribbbleUrl && (
+                          <a
+                            href={entry.dribbbleUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 text-xs text-pink-600 hover:text-pink-700 hover:underline"
+                            title={entry.dribbbleUrl}
+                          >
+                            <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm8.167 5.833c1.077 1.391 1.769 3.068 1.958 4.885-2.417-.49-4.71-.575-6.83-.279-.26-.603-.535-1.193-.827-1.77 2.26-.922 4.062-2.072 5.699-3.436zM12 2.167c2.355 0 4.54.805 6.275 2.153-1.478 1.22-3.13 2.285-5.243 3.113-1.28-2.35-2.728-4.28-4.28-5.733.995-.343 2.063-.533 3.248-.533zM6.717 3.238c1.513 1.423 2.926 3.298 4.18 5.585-3.05.81-6.21.94-8.64.47.74-2.57 2.41-4.73 4.46-6.055zM2.167 12c0-.07.003-.14.005-.21 2.77.58 6.29.49 9.72-.44.24.47.47.95.69 1.44-3.39 1.07-6.24 3.24-8.4 6.37C2.91 17.44 2.167 14.81 2.167 12zm4.26 8.23c1.98-2.93 4.58-4.96 7.71-5.93.79 2.06 1.4 4.21 1.8 6.42-1.16.5-2.44.78-3.77.78-2.23 0-4.29-.73-5.94-1.97zm11.37.38c-.41-2.07-.98-4.08-1.72-6.01 1.93-.24 3.99-.11 6.18.43-.56 2.36-2.11 4.34-4.26 5.58z"/>
+                            </svg>
+                            Dribbble
+                          </a>
+                        )}
+                        {!entry.linkedinUrl && !entry.dribbbleUrl && (
+                          <span className="text-xs text-[#6B7280] dark:text-gray-500">None</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="py-4 px-6 text-sm text-[#6B7280] dark:text-gray-400">
                       {new Date(entry.createdAt).toLocaleDateString()}
                     </td>
                     <td className="py-4 px-6">
@@ -218,17 +322,17 @@ export default function WaitlistPage() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+            className="px-4 py-2 bg-white dark:bg-[#111827] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800"
           >
             Previous
           </button>
-          <span className="px-4 py-2 text-sm text-[#6B7280]">
+          <span className="px-4 py-2 text-sm text-[#6B7280] dark:text-gray-400">
             Page {page} of {totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="px-4 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+            className="px-4 py-2 bg-white dark:bg-[#111827] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800"
           >
             Next
           </button>
