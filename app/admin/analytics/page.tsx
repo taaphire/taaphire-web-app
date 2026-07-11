@@ -27,14 +27,14 @@ interface CountryInfo {
 const countryData: Record<string, CountryInfo> = {
   '+234': { name: 'Nigeria', flag: '🇳🇬' },
   '+254': { name: 'Kenya', flag: '🇰🇪' },
-  '+233': { name: 'Ghana', flag: '🇬🇭' },
+  '+233': { name: 'Ghana', flag: '🇬' },
   '+27': { name: 'South Africa', flag: '🇿' },
   '+256': { name: 'Uganda', flag: '🇺🇬' },
   '+250': { name: 'Rwanda', flag: '🇷🇼' },
   '+255': { name: 'Tanzania', flag: '🇹🇿' },
   '+20': { name: 'Egypt', flag: '🇪🇬' },
   '+212': { name: 'Morocco', flag: '🇲' },
-  '+237': { name: 'Cameroon', flag: '🇲' },
+  '+237': { name: 'Cameroon', flag: '🇨🇲' },
   '+225': { name: "Côte d'Ivoire", flag: '🇨🇮' },
   '+221': { name: 'Senegal', flag: '🇸🇳' },
   '+251': { name: 'Ethiopia', flag: '🇪🇹' }
@@ -214,22 +214,22 @@ export default function AnalyticsPage() {
   };
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#111827] dark:text-black">Analytics</h1>
-        <p className="text-[#6B7280] dark:text-gray-400 mt-2">Insights and trends from your waitlist</p>
+    <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] dark:text-black">Analytics</h1>
+        <p className="text-[#6B7280] dark:text-gray-400 mt-2 text-sm sm:text-base">Insights and trends from your waitlist</p>
       </div>
 
       {/* Date Range Filter */}
       <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 mb-6">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3">
           <span className="text-sm font-medium text-[#374151] dark:text-gray-300">Date Range:</span>
           <div className="flex flex-wrap gap-2">
             {filterOptions.map((option) => (
               <button
                 key={option.value}
                 onClick={() => setDateRangeFilter(option.value)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   dateRangeFilter === option.value
                     ? 'bg-[#0D9488] text-white'
                     : 'bg-gray-100 dark:bg-gray-800 text-[#374151] dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
@@ -242,25 +242,25 @@ export default function AnalyticsPage() {
         </div>
         
         {dateRangeFilter === 'custom' && (
-          <div className="flex items-center gap-3 mt-4 pt-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mt-4 pt-4 border-t border-gray-200 dark:border-gray-800">
             <input
               type="date"
               value={customDateRange.start}
               onChange={(e) => setCustomDateRange({ ...customDateRange, start: e.target.value })}
-              className="px-3 py-2 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg text-sm"
+              className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg text-sm"
             />
             <span className="text-[#6B7280]">to</span>
             <input
               type="date"
               value={customDateRange.end}
               onChange={(e) => setCustomDateRange({ ...customDateRange, end: e.target.value })}
-              className="px-3 py-2 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg text-sm"
+              className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg text-sm"
             />
             <button
               onClick={() => {
                 console.log('Custom range:', customDateRange);
               }}
-              className="px-4 py-2 bg-[#0D9488] text-white rounded-lg text-sm font-medium hover:bg-[#0F766E]"
+              className="w-full sm:w-auto px-4 py-2 bg-[#0D9488] text-white rounded-lg text-sm font-medium hover:bg-[#0F766E]"
             >
               Apply
             </button>
@@ -269,10 +269,10 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Audience Split + Signups Over Time */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+      <div className="grid grid-cols-1 gap-6 mb-6">
+        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6">
           <h2 className="text-lg font-bold text-[#111827] dark:text-white mb-4">Audience Split</h2>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
                 data={audienceData}
@@ -293,21 +293,21 @@ export default function AnalyticsPage() {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6">
           <h2 className="text-lg font-bold text-[#111827] dark:text-white mb-4">Signups Over Time</h2>
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250}>
             <LineChart data={aggregatedSignups}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
               <XAxis 
                 dataKey="date" 
                 stroke="#6B7280" 
-                fontSize={11}
+                fontSize={10}
                 angle={-45}
                 textAnchor="end"
                 height={60}
                 interval="preserveStartEnd"
               />
-              <YAxis stroke="#6B7280" fontSize={12} />
+              <YAxis stroke="#6B7280" fontSize={11} />
               <Tooltip 
                 contentStyle={{ 
                   backgroundColor: 'white', 
@@ -319,31 +319,31 @@ export default function AnalyticsPage() {
                 type="monotone" 
                 dataKey="count" 
                 stroke="#0D9488" 
-                strokeWidth={3} 
-                dot={{ fill: '#0D9488', r: 4 }}
-                activeDot={{ r: 6 }}
+                strokeWidth={2} 
+                dot={{ fill: '#0D9488', r: 3 }}
+                activeDot={{ r: 5 }}
               />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Top Skills + Years of Experience Distribution (side by side) */}
+      {/* Top Skills + Years of Experience Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Top Skills */}
-        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6">
           <h2 className="text-lg font-bold text-[#111827] dark:text-white mb-4">Top Skills Demand</h2>
-          <ResponsiveContainer width="100%" height={350}>
+          <ResponsiveContainer width="100%" height={300}>
             <BarChart data={stats.topSkills} layout="vertical" margin={{ left: 20 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-              <XAxis type="number" stroke="#6B7280" fontSize={12} />
+              <XAxis type="number" stroke="#6B7280" fontSize={11} />
               <YAxis 
                 type="category" 
                 dataKey="name" 
                 stroke="#6B7280" 
-                fontSize={12} 
-                width={100}
-                tick={{ fontSize: 11 }}
+                fontSize={11} 
+                width={80}
+                tick={{ fontSize: 10 }}
               />
               <Tooltip 
                 contentStyle={{ 
@@ -357,7 +357,7 @@ export default function AnalyticsPage() {
                   dataKey="count" 
                   position="right" 
                   fill="#374151" 
-                  fontSize={11}
+                  fontSize={10}
                 />
               </Bar>
             </BarChart>
@@ -365,7 +365,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Years of Experience Distribution */}
-        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+        <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-[#111827] dark:text-white">
               Years of Experience
@@ -376,26 +376,26 @@ export default function AnalyticsPage() {
           </div>
           
           {experienceData.length === 0 ? (
-            <div className="flex items-center justify-center h-[350px] text-[#6B7280] dark:text-gray-400">
+            <div className="flex items-center justify-center h-[300px] text-[#6B7280] dark:text-gray-400">
               No experience data available yet
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height={350}>
+            <ResponsiveContainer width="100%" height={300}>
               <BarChart data={experienceData} layout="vertical" margin={{ left: 10, right: 40 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                 <XAxis 
                   type="number" 
                   stroke="#6B7280" 
-                  fontSize={12}
+                  fontSize={11}
                   domain={[0, 'dataMax + 1']}
                 />
                 <YAxis 
                   type="category" 
                   dataKey="name" 
                   stroke="#6B7280" 
-                  fontSize={12} 
-                  width={50}
-                  tick={{ fontSize: 11 }}
+                  fontSize={11} 
+                  width={40}
+                  tick={{ fontSize: 10 }}
                   tickFormatter={(value) => `${value} yrs`}
                 />
                 <Tooltip 
@@ -414,7 +414,7 @@ export default function AnalyticsPage() {
                     dataKey="percentage" 
                     position="right" 
                     fill="#374151" 
-                    fontSize={11}
+                    fontSize={10}
                   />
                 </Bar>
               </BarChart>
@@ -443,7 +443,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Geographic Distribution */}
-      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-[#111827] dark:text-white">Geographic Distribution</h2>
           {hasMoreCountries && (
@@ -460,30 +460,30 @@ export default function AnalyticsPage() {
         </div>
         
         {topCountries.length === 0 ? (
-          <div className="flex items-center justify-center h-[300px] text-[#6B7280] dark:text-gray-400">
+          <div className="flex items-center justify-center h-[250px] text-[#6B7280] dark:text-gray-400">
             No geographic data available yet
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={250}>
             <BarChart data={topCountries}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
               <XAxis 
                 dataKey="displayName" 
                 stroke="#6B7280" 
-                fontSize={11}
+                fontSize={10}
                 angle={-45}
                 textAnchor="end"
                 height={80}
                 interval={0}
               />
-              <YAxis stroke="#6B7280" fontSize={12} />
+              <YAxis stroke="#6B7280" fontSize={11} />
               <Tooltip content={<CountryTooltip />} />
               <Bar dataKey="count" fill="#F97316" radius={[4, 4, 0, 0]}>
                 <LabelList 
                   dataKey="count" 
                   position="top" 
                   fill="#374151" 
-                  fontSize={11}
+                  fontSize={10}
                 />
               </Bar>
             </BarChart>

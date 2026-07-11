@@ -128,67 +128,69 @@ export default function WaitlistPage() {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-8">
+    <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-[#6B7280]">Waitlist Management</h1>
-          <p className="text-[#6B7280] dark:text-gray-400 mt-2">Manage and export waitlist entries</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#6B7280]">Waitlist Management</h1>
+          <p className="text-[#6B7280] dark:text-gray-400 mt-1 text-sm sm:text-base">Manage and export waitlist entries</p>
         </div>
         <button
           onClick={handleExportCSV}
-          className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center gap-2"
+          className="w-full sm:w-auto bg-[#0D9488] hover:bg-[#0F766E] text-white px-4 sm:px-6 py-3 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
         >
-          <span></span> Export CSV
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Export CSV
         </button>
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
-        <div className="flex flex-col md:flex-row gap-4">
-          <form onSubmit={handleSearch} className="flex-1">
+      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:p-6 mb-6">
+        <div className="flex flex-col gap-4">
+          <form onSubmit={handleSearch} className="w-full">
             <input
               type="text"
               placeholder="Search by name or email..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
+              className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white placeholder-gray-400 dark:placeholder-gray-500 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-sm sm:text-base"
             />
           </form>
-          <select
-            value={audienceFilter}
-            onChange={(e) => {
-              setAudienceFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
-          >
-            <option value="all" className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white">All Audiences</option>
-            <option value="TALENT" className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white">Talent Only</option>
-            <option value="HIRING" className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white">Hiring Only</option>
-          </select>
-          <select
-            value={experienceFilter}
-            onChange={(e) => {
-              setExperienceFilter(e.target.value);
-              setPage(1);
-            }}
-            className="px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
-          >
-            {experienceOptions.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-                className="bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white"
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <select
+              value={audienceFilter}
+              onChange={(e) => {
+                setAudienceFilter(e.target.value);
+                setPage(1);
+              }}
+              className="flex-1 px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-sm sm:text-base"
+            >
+              <option value="all">All Audiences</option>
+              <option value="TALENT">Talent Only</option>
+              <option value="HIRING">Hiring Only</option>
+            </select>
+            <select
+              value={experienceFilter}
+              onChange={(e) => {
+                setExperienceFilter(e.target.value);
+                setPage(1);
+              }}
+              className="flex-1 px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-sm sm:text-base"
+            >
+              {experienceOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+      {/* Table - Desktop */}
+      <div className="hidden md:block bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
@@ -316,23 +318,101 @@ export default function WaitlistPage() {
         )}
       </div>
 
+      {/* Mobile Card View */}
+      <div className="md:hidden space-y-4">
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="text-center py-12 text-[#6B7280] dark:text-gray-400">No entries found</div>
+        ) : (
+          entries.map((entry) => (
+            <div key={entry.id} className="bg-white dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-4 space-y-3">
+              <div className="flex items-start justify-between">
+                <div>
+                  <h3 className="font-semibold text-[#111827] dark:text-white">{entry.fullName}</h3>
+                  {entry.company && <p className="text-xs text-[#6B7280]">{entry.company}</p>}
+                  {entry.role && <p className="text-xs text-[#6B7280]">{entry.role}</p>}
+                </div>
+                <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                  entry.audience === 'TALENT'
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'bg-orange-100 text-orange-700'
+                }`}>
+                  {entry.audience}
+                </span>
+              </div>
+              
+              <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-2 text-[#374151] dark:text-gray-300">
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  <span className="truncate">{entry.email}</span>
+                </div>
+                <div className="flex items-center gap-2 text-[#374151] dark:text-gray-300">
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  <span>{entry.countryCode} {entry.phone}</span>
+                </div>
+                {entry.yearsOfExperience && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-gray-400">Experience:</span>
+                    <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full font-semibold">
+                      {entry.yearsOfExperience} yrs
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-1">
+                {entry.skills.slice(0, 3).map((skill) => (
+                  <span key={skill} className="px-2 py-1 bg-[#CCFBF1] text-[#0F766E] text-xs rounded-full">
+                    {skill}
+                  </span>
+                ))}
+                {entry.skills.length > 3 && (
+                  <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-[#6B7280] dark:text-gray-400 text-xs rounded-full">
+                    +{entry.skills.length - 3}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
+                <span className="text-xs text-[#6B7280] dark:text-gray-400">
+                  {new Date(entry.createdAt).toLocaleDateString()}
+                </span>
+                <button
+                  onClick={() => handleDelete(entry.id)}
+                  className="text-red-600 hover:text-red-700 text-sm font-medium px-3 py-1"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 mt-6">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-4 py-2 bg-white dark:bg-[#111827] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800"
+            className="px-3 sm:px-4 py-2 bg-white dark:bg-[#111827] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800 text-sm sm:text-base"
           >
             Previous
           </button>
-          <span className="px-4 py-2 text-sm text-[#6B7280] dark:text-gray-400">
+          <span className="px-3 sm:px-4 py-2 text-sm text-[#6B7280] dark:text-gray-400">
             Page {page} of {totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="px-4 py-2 bg-white dark:bg-[#111827] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800"
+            className="px-3 sm:px-4 py-2 bg-white dark:bg-[#111827] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 dark:hover:bg-gray-800 text-sm sm:text-base"
           >
             Next
           </button>
