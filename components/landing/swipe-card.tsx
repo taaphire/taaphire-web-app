@@ -48,11 +48,11 @@ export function SwipeCard({
   const matchOpacity = useTransform(x, [0, 100], [0, 1]);
 
   // Slanted stack effect: cards offset sideways with rotation
-  const stackOffsetX = index * 15; // Horizontal offset for slanted effect
-  const stackOffsetY = index * 10; // Vertical offset
-  const stackScale = 1 - index * 0.05; // Scale down for back cards
-  const stackRotate = index * 18; // Slight rotation for each back card
-  const stackOpacity = 1 - index * 0.15; // Fade back cards
+  const stackOffsetX = index * 13;
+  const stackOffsetY = index * 10;
+  const stackScale = 1 - index * 0.05;
+  const stackRotate = index * 18;
+  const stackOpacity = 1 - index * 0.15;
 
   const handleDragEnd = (_: any, info: PanInfo) => {
     const threshold = 100;
@@ -88,8 +88,6 @@ export function SwipeCard({
         opacity: isExiting ? 1 : stackOpacity,
         scale: isExiting ? 1 : stackScale,
         y: isExiting ? 0 : stackOffsetY,
-        x: isExiting ? exitX : isTop ? x : stackOffsetX,
-        rotate: isExiting ? exitRotate : isTop ? rotate : stackRotate,
       }}
       exit={{
         x: exitX,
