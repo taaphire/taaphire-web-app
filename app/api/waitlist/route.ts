@@ -30,6 +30,7 @@ export async function POST(request: Request) {
       company, 
       role,
       yearsOfExperience,  // ← NEW
+      seniorityLevel,     // ← NEW
       linkedinUrl,        // ← NEW
       dribbbleUrl         // ← NEW
     } = body;
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
         role: role || null,
         // ✅ ADD THE NEW FIELDS HERE
         yearsOfExperience: yearsOfExperience || null,  // ← NEW
+        seniorityLevel: seniorityLevel || null,        // ← NEW
         linkedinUrl: linkedinUrl || null,              // ← NEW
         dribbbleUrl: dribbbleUrl || null,              // ← NEW
       },
@@ -79,6 +81,7 @@ export async function POST(request: Request) {
     console.log('✅ API: Successfully created entry:', waitlistEntry.id);
     console.log('📊 API: Saved data:', {
       yearsOfExperience,
+      seniorityLevel,
       linkedinUrl,
       dribbbleUrl
     });

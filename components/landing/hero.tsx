@@ -21,7 +21,7 @@ export function Hero({ audience }: HeroProps) {
       ),
       subhead:
         'Build a profile once. Get matched with companies hiring for your exact skills — worldwide, remote, and paid in your currency of choice.',
-      ctaPrimary: 'Reserve my spot →',
+      ctaPrimary: 'Join the Waitlist →',
       ctaSecondary: 'See how it works',
     },
     hiring: {

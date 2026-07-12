@@ -13,7 +13,7 @@ const talentDeck = [
   {
     id: 'job-1',
     type: 'job' as const,
-    image: '/images/best-platform-for-remote-work-africa-talent-1.PNG', // REPLACE: e.g. team working in Lagos office
+    image: '/images/best-platform-for-remote-work-africa-talent-1.PNG',
     name: 'Product Designer',
     subtitle: 'Paystack · Lagos · Remote OK',
     location: 'Lagos · Remote',
@@ -26,7 +26,7 @@ const talentDeck = [
   {
     id: 'job-2',
     type: 'job' as const,
-    image: '/images/hire-remote-work-africa.PNG', // REPLACE: e.g. team working in Lagos office.',
+    image: '/images/hire-remote-work-africa.PNG',
     name: 'Senior React Developer',
     subtitle: 'Flutterwave · Remote · Worldwide',
     location: 'Fully Remote',
@@ -39,7 +39,7 @@ const talentDeck = [
   {
     id: 'job-3',
     type: 'job' as const,
-    image: '/images/remote-work-talent-1.PNG', // REPLACE: e.g. team working in Lagos office
+    image: '/images/remote-work-talent-1.PNG',
     name: 'Content Strategist',
     subtitle: 'Andela · Accra · Hybrid',
     location: 'Accra · Hybrid',
@@ -52,7 +52,7 @@ const talentDeck = [
   {
     id: 'job-4',
     type: 'job' as const,
-    image: '/images/software-engineer-remote-work-africa.PNG', // REPLACE: e.g. team working in Lagos office
+    image: '/images/software-engineer-remote-work-africa.PNG',
     name: 'Motion Designer',
     subtitle: 'Jumia · Lagos · On-site',
     location: 'Lagos · On-site',
@@ -69,7 +69,7 @@ const hiringDeck = [
   {
     id: 'talent-1',
     type: 'talent' as const,
-    image: '/images/best-platform-for-remote-work-africa-talent-1.PNG', // REPLACE: professional African designer portrait
+    image: '/images/best-platform-for-remote-work-africa-talent-1.PNG',
     name: 'Amara O.',
     subtitle: 'Senior UI Designer',
     location: 'Lagos · Remote',
@@ -124,11 +124,13 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
   const deck = audience === 'talent' ? talentDeck : hiringDeck;
   const [cards, setCards] = useState(deck);
   const [exitDirection, setExitDirection] = useState<'left' | 'right' | null>(null);
+  const [swipeCount, setSwipeCount] = useState(0);
 
   // Reset deck when audience changes
   useEffect(() => {
     setCards(audience === 'talent' ? talentDeck : hiringDeck);
     setExitDirection(null);
+    setSwipeCount(0);
   }, [audience]);
 
   // Reshuffle when deck is empty
@@ -137,6 +139,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
       const timer = setTimeout(() => {
         setCards(audience === 'talent' ? talentDeck : hiringDeck);
         setExitDirection(null);
+        setSwipeCount(0);
       }, 600);
       return () => clearTimeout(timer);
     }
@@ -144,6 +147,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
 
   const handleSwipe = useCallback((direction: 'left' | 'right') => {
     setExitDirection(direction);
+    setSwipeCount(prev => prev + 1);
     setTimeout(() => {
       setCards((prev) => prev.slice(1));
       setExitDirection(null);
@@ -155,13 +159,16 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
     handleSwipe(direction);
   };
 
+  // Show swipe hint only for first 3 swipes
+  const showSwipeHint = swipeCount < 3;
+
   return (
     <div className="flex flex-col items-center gap-6">
       {/* Card Stack */}
-      <div className="relative w-full max-w-[380px] h-[520px]">
+      <div className="relative w-full max-w-[360px] h-[600px]">
         <AnimatePresence>
           {cards.map((card, index) => {
-            // Only render top 3 cards for performance
+            // Only render top 3 cards for the slanted stack effect
             if (index > 2) return null;
 
             const isTop = index === 0;
@@ -177,6 +184,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
                 exitDirection={exitDirection}
                 onSwipe={handleSwipe}
                 audience={audience}
+                showSwipeHint={showSwipeHint && isTop}
               />
             );
           })}
@@ -184,13 +192,13 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
 
         {/* Empty state */}
         {cards.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#F3F4F6] rounded-2xl border-2 border-dashed border-gray-300">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#F3F4F6] dark:bg-[#111827] rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-700">
             <div className="text-center px-6">
               <div className="text-5xl mb-3">🎉</div>
-              <p className="font-display font-bold text-[#111827] text-lg">
+              <p className="font-display font-bold text-[#111827] dark:text-white text-lg">
                 All caught up!
               </p>
-              <p className="text-sm text-[#6B7280] mt-1">
+              <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">
                 New {audience === 'talent' ? 'jobs' : 'talent'} coming soon
               </p>
             </div>
@@ -203,7 +211,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
         <button
           onClick={() => handleManualSwipe('left')}
           disabled={cards.length === 0}
-          className="w-14 h-14 rounded-full bg-white border-2 border-gray-200 flex items-center justify-center text-[#EF4444] hover:border-[#EF4444] hover:bg-red-50 transition-all shadow-sm hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-14 h-14 rounded-full bg-white dark:bg-[#111827] border-2 border-gray-200 dark:border-gray-700 flex items-center justify-center text-[#EF4444] hover:border-[#EF4444] hover:bg-red-50 dark:hover:bg-red-950/20 transition-all shadow-sm hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
           aria-label="Skip"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,7 +224,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
             /* Super-like — Phase 2 feature */
           }}
           disabled={cards.length === 0}
-          className="w-11 h-11 rounded-full bg-white border-2 border-gray-200 flex items-center justify-center text-[#FBBF24] hover:border-[#FBBF24] hover:bg-amber-50 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-11 h-11 rounded-full bg-white dark:bg-[#111827] border-2 border-gray-200 dark:border-gray-700 flex items-center justify-center text-[#FBBF24] hover:border-[#FBBF24] hover:bg-amber-50 dark:hover:bg-amber-950/20 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
           aria-label="Super like"
         >
           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -227,7 +235,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
         <button
           onClick={() => handleManualSwipe('right')}
           disabled={cards.length === 0}
-          className="w-14 h-14 rounded-full bg-white border-2 border-gray-200 flex items-center justify-center text-[#10B981] hover:border-[#10B981] hover:bg-green-50 transition-all shadow-sm hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
+          className="w-14 h-14 rounded-full bg-white dark:bg-[#111827] border-2 border-gray-200 dark:border-gray-700 flex items-center justify-center text-[#10B981] hover:border-[#10B981] hover:bg-green-50 dark:hover:bg-green-950/20 transition-all shadow-sm hover:shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
           aria-label="Interested"
         >
           <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
@@ -237,7 +245,7 @@ export function SwipeCardStack({ audience }: SwipeCardStackProps) {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-6 text-xs text-[#6B7280]">
+      <div className="flex items-center gap-6 text-xs text-[#6B7280] dark:text-gray-400">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-[#EF4444]"></span>
           <span>Skip</span>

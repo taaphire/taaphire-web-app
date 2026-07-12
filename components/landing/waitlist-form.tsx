@@ -21,6 +21,13 @@ const experienceOptions = [
   { value: '10+', label: '10+ years' },
 ];
 
+const seniorityOptions = [
+  { value: 'junior', label: 'Junior' },
+  { value: 'mid', label: 'Mid-Level' },
+  { value: 'senior', label: 'Senior' },
+  { value: 'lead', label: 'Lead / Principal' },
+];
+
 // Email validation regex
 const isValidEmail = (email: string) => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,6 +42,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
     countryCode: '+234',
     skills: [] as string[],
     yearsOfExperience: '',
+    seniorityLevel: '',
     linkedinUrl: '',
     dribbbleUrl: '',
     company: '',
@@ -48,6 +56,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
     email: false,
     skills: false,
     yearsOfExperience: false,
+    seniorityLevel: false,
   });
 
   // Reset form and return to landing page
@@ -60,6 +69,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
       countryCode: '+234',
       skills: [] as string[],
       yearsOfExperience: '',
+      seniorityLevel: '',
       linkedinUrl: '',
       dribbbleUrl: '',
       company: '',
@@ -71,6 +81,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
       email: false,
       skills: false,
       yearsOfExperience: false,
+      seniorityLevel: false,
     });
   }, []);
 
@@ -116,7 +127,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
       formData.skills.length > 0;
 
     if (audience === 'talent') {
-      return baseValid && formData.yearsOfExperience !== '';
+      return baseValid && formData.yearsOfExperience !== '' && formData.seniorityLevel !== '';
     } else {
       return baseValid && formData.company.trim() !== '' && formData.role.trim() !== '';
     }
@@ -130,6 +141,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
       email: true,
       skills: true,
       yearsOfExperience: true,
+      seniorityLevel: true,
     });
 
     // Validate email
@@ -154,6 +166,12 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
       return;
     }
 
+    // Validate seniority level for talent
+    if (audience === 'talent' && !formData.seniorityLevel) {
+      setError('Please select your seniority level');
+      return;
+    }
+
     // Validate company and role for hiring
     if (audience === 'hiring' && (!formData.company || !formData.role)) {
       setError('Please fill in all required fields');
@@ -175,6 +193,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
           audience: audience.toUpperCase(),
           skills: formData.skills,
           yearsOfExperience: formData.yearsOfExperience || undefined,
+          seniorityLevel: formData.seniorityLevel || undefined,
           linkedinUrl: formData.linkedinUrl || undefined,
           dribbbleUrl: formData.dribbbleUrl || undefined,
           company: formData.company || undefined,
@@ -252,23 +271,8 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
                 ? "Get ready to discover opportunities that match your skills."
                 : "Get ready to discover verified African talent."}
             </p>
-            
-            {/* <div className="bg-white/10 border border-white/20 rounded-xl p-6 max-w-md mx-auto backdrop-blur-sm mb-6">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div className="text-left flex-1">
-                  <p className="text-sm font-semibold text-white mb-1">Check your inbox</p>
-                  <p className="text-sm text-white/80">We've sent a confirmation to {formData.email}</p>
-                </div>
-              </div>
-            </div> */}
 
-            {/* WhatsApp Community CTA - Highly Visible */}
-                        {/* WhatsApp Community CTA - Only for Talent */}
+            {/* WhatsApp Community CTA - Only for Talent */}
             {audience === 'talent' && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -523,30 +527,58 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
           {/* Talent-specific fields */}
           {audience === 'talent' && (
             <>
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-                  Years of Experience <span className="text-red-500">*</span>
-                </label>
-                <select
-                  value={formData.yearsOfExperience}
-                  onChange={(e) => {
-                    setFormData({ ...formData, yearsOfExperience: e.target.value });
-                    setTouched({ ...touched, yearsOfExperience: true });
-                  }}
-                  onBlur={() => setTouched({ ...touched, yearsOfExperience: true })}
-                  required
-                  className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-                >
-                  <option value="">Select your experience level</option>
-                  {experienceOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                {touched.yearsOfExperience && !formData.yearsOfExperience && (
-                  <p className="mt-1 text-sm text-red-500">Please select your experience level</p>
-                )}
+              <div className="grid md:grid-cols-2 gap-6 mb-6">
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
+                    Years of Experience <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={formData.yearsOfExperience}
+                    onChange={(e) => {
+                      setFormData({ ...formData, yearsOfExperience: e.target.value });
+                      setTouched({ ...touched, yearsOfExperience: true });
+                    }}
+                    onBlur={() => setTouched({ ...touched, yearsOfExperience: true })}
+                    required
+                    className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  >
+                    <option value="">Select experience level</option>
+                    {experienceOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  {touched.yearsOfExperience && !formData.yearsOfExperience && (
+                    <p className="mt-1 text-sm text-red-500">Please select your experience level</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
+                    Seniority Level <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    value={formData.seniorityLevel}
+                    onChange={(e) => {
+                      setFormData({ ...formData, seniorityLevel: e.target.value });
+                      setTouched({ ...touched, seniorityLevel: true });
+                    }}
+                    onBlur={() => setTouched({ ...touched, seniorityLevel: true })}
+                    required
+                    className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                  >
+                    <option value="">Select seniority level</option>
+                    {seniorityOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  {touched.seniorityLevel && !formData.seniorityLevel && (
+                    <p className="mt-1 text-sm text-red-500">Please select your seniority level</p>
+                  )}
+                </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-6 mb-8">

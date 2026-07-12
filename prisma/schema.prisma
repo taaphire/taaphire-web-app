@@ -23,6 +23,7 @@ model Waitlist {
   dribbbleUrl       String?
   linkedinUrl       String?
   yearsOfExperience String?
+  seniorityLevel    String?
 
   @@index([audience])
   @@index([createdAt])
