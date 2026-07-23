@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { SwipeCardStack } from './swipe-card-stack';
 
@@ -21,7 +22,7 @@ export function Hero({ audience }: HeroProps) {
       ),
       subhead:
         'Build a profile once. Get matched with companies hiring for your exact skills — worldwide, remote, and paid in your currency of choice.',
-      ctaPrimary: 'Join the Waitlist →',
+      ctaPrimary: 'Sign Up Today →',
       ctaSecondary: 'See how it works',
     },
     hiring: {
@@ -34,8 +35,8 @@ export function Hero({ audience }: HeroProps) {
       ),
       subhead:
         'Post a job once. Swipe through pre-vetted African professionals. Hire compliantly with built-in Employer of Record infrastructure.',
-      ctaPrimary: 'Get early access →',
-      ctaSecondary: 'View talent pool',
+      ctaPrimary: 'Sign Up Today →', // Updated for consistency
+      ctaSecondary: 'Talent Package',
     },
   };
 
@@ -68,13 +69,16 @@ export function Hero({ audience }: HeroProps) {
             </p>
 
             <div className="flex flex-wrap gap-4 mb-10">
-              <Button 
-                size="lg" 
-                className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 shadow-lg shadow-[#0D9488]/20"
-                onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                {current.ctaPrimary}
-              </Button>
+              {/* FIXED: Wrapped in Link to route to /signup instead of scrolling */}
+              <Link href="/signup">
+                <Button 
+                  size="lg" 
+                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 shadow-lg shadow-[#0D9488]/20"
+                >
+                  {current.ctaPrimary}
+                </Button>
+              </Link>
+              
               <Button 
                 size="lg" 
                 variant="outline"

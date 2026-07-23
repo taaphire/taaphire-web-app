@@ -48,7 +48,7 @@ function LoginForm() {
             </svg>
           </div>
           <h1 className="text-2xl font-bold text-[#111827]">Admin Access</h1>
-          <p className="text-[#6B7280] mt-2">TapHire Dashboard</p>
+          <p className="text-[#6B7280] mt-2">TaapHire Dashboard</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">

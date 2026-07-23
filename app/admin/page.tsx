@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Logo } from '@/components/shared/Logo';
+import { Button } from '@/components/ui/button';
 
 interface Stats {
   totalSignups: number;

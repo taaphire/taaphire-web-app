@@ -136,10 +136,10 @@ export function Navbar({
             )}
 
             <Link
-              href="#waitlist"
+              href="/signup"
               className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm transition-all hover:shadow-lg hover:shadow-teal-500/25"
             >
-              Join waitlist
+              Sign Up 
             </Link>
           </div>
 
@@ -265,11 +265,11 @@ export function Navbar({
               )}
 
               <Link
-                href="#waitlist"
+                href="/signup"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold text-center transition-all"
               >
-                Join waitlist
+                 Sign Up
               </Link>
             </div>
           </motion.div>

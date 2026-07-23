@@ -1,6 +1,8 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 interface HowItWorksProps {
   audience: 'talent' | 'hiring';
@@ -117,7 +119,7 @@ export function HowItWorks({ audience }: HowItWorksProps) {
           ))}
         </div>
 
-        {/* CTA */}
+        {/* FIXED: CTA Button - Now links to /signup instead of scrolling to non-existent waitlist */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -125,12 +127,13 @@ export function HowItWorks({ audience }: HowItWorksProps) {
           viewport={{ once: true }}
           className="text-center mt-12"
         >
-          <button
-            onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
-            className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-[#0D9488]/20"
-          >
-            {audience === 'talent' ? 'Get started now →' : 'Post your first job →'}
-          </button>
+          <Link href="/signup">
+            <Button
+              className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-[#0D9488]/20"
+            >
+              {audience === 'talent' ? 'Get started now →' : 'Post your first job →'}
+            </Button>
+          </Link>
         </motion.div>
       </div>
     </section>

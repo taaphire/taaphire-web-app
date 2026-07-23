@@ -15,8 +15,13 @@ export default function AdminLayout({
 
   const navItems = [
     { href: '/admin', label: 'Dashboard', icon: '📊' },
+    { href: '/admin/matching', label: 'Job Matching', icon: '🎯' },
+    { href: '/admin/talent', label: 'Verification', icon: '✓' },
     { href: '/admin/waitlist', label: 'Waitlist', icon: '📋' },
-    { href: '/admin/analytics', label: 'Analytics', icon: '📈' },
+    { href: '/admin/contracts', label: 'Contracts', icon: '📄' },
+    { href: '/admin/worksheets', label: 'Worksheets', icon: '📝' },
+    { href: '/admin/payments', label: 'Payments', icon: '💰' },
+    { href: '/admin/analytics', label: 'Analytics', icon: '' },
   ];
 
   return (
@@ -61,22 +66,21 @@ export default function AdminLayout({
         className={`
           fixed left-0 top-0 h-full bg-white border-r border-gray-200 z-50 
           transition-all duration-300
-          lg:top-0 lg:h-full
           ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           ${isCollapsed ? 'lg:w-20' : 'lg:w-64'}
           w-64
         `}
       >
-        {/* Desktop Logo - Hidden on mobile */}
-        <div className={`hidden lg:flex items-center gap-3 p-6 border-b border-gray-200 transition-all duration-300 ${
-          isCollapsed ? 'px-4' : 'p-6'
+        {/* Desktop Logo */}
+        <div className={`hidden lg:flex items-center border-b border-gray-200 transition-all duration-300 ${
+          isCollapsed ? 'px-4 h-20 justify-center' : 'p-6 h-20'
         }`}>
           <Link href="/" className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#0D9488] rounded-lg flex items-center justify-center flex-shrink-0">
               <span className="text-white font-bold text-xl">T</span>
             </div>
             {!isCollapsed && (
-              <div className="transition-opacity duration-300">
+              <div className="transition-opacity duration-300 whitespace-nowrap">
                 <div className="font-bold text-[#111827]">TaapHire</div>
                 <div className="text-xs text-[#6B7280]">Admin Panel</div>
               </div>
@@ -84,7 +88,7 @@ export default function AdminLayout({
           </Link>
         </div>
 
-        {/* Toggle Button - Desktop Only */}
+        {/* Toggle Button */}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-white border border-gray-200 rounded-full items-center justify-center shadow-sm hover:bg-gray-50 transition-colors z-50"
@@ -102,9 +106,10 @@ export default function AdminLayout({
           </svg>
         </button>
 
-        <nav className="p-4 space-y-1 pt-20 lg:pt-4">
+        {/* Navigation */}
+        <nav className="p-4 space-y-1 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 180px)' }}>
           {navItems.map((item) => {
-            const isActive = pathname === item.href;
+            const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
             return (
               <Link
                 key={item.href}
@@ -122,13 +127,14 @@ export default function AdminLayout({
               >
                 <span className="text-xl flex-shrink-0">{item.icon}</span>
                 {!isCollapsed && (
-                  <span className="font-medium transition-opacity duration-300">{item.label}</span>
+                  <span className="font-medium transition-opacity duration-300 whitespace-nowrap">{item.label}</span>
                 )}
               </Link>
             );
           })}
         </nav>
 
+        {/* Logout */}
         <div className={`absolute bottom-0 left-0 right-0 border-t border-gray-200 transition-all duration-300 ${
           isCollapsed ? 'p-2' : 'p-4'
         }`}>
@@ -140,7 +146,7 @@ export default function AdminLayout({
             `}
             title={isCollapsed ? 'Logout' : undefined}
           >
-            <span className="text-xl flex-shrink-0"></span>
+            <span className="text-xl flex-shrink-0">🚪</span>
             {!isCollapsed && (
               <span className="font-medium transition-opacity duration-300">Logout</span>
             )}
@@ -148,18 +154,18 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Content - Fixed to properly stretch */}
       <main 
         className={`
           transition-all duration-300
-          ${isMobileMenuOpen ? 'ml-0' : 'ml-0 lg:ml-64'}
-          ${!isMobileMenuOpen && !isCollapsed ? 'lg:ml-64' : ''}
-          ${!isMobileMenuOpen && isCollapsed ? 'lg:ml-20' : ''}
           pt-16 lg:pt-0
-          p-4 lg:p-8
+          min-h-screen
+          ${isCollapsed ? 'lg:ml-20' : 'lg:ml-64'}
         `}
       >
-        {children}
+        <div className="p-4 lg:p-8">
+          {children}
+        </div>
       </main>
     </div>
   );
