@@ -30,7 +30,7 @@ export function Hero({ audience }: HeroProps) {
       headline: (
         <>
           Hire <span className="text-[#0D9488]">Africa&apos;s best</span>{' '}
-          <span className="text-[#F97316]">remote talent</span>
+          <span className="text-[#F97316]">remote talent without hassle</span>
         </>
       ),
       subhead:
