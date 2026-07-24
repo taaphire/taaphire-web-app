@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useTheme } from '@/components/shared/theme-provider';
+import { Button } from '@/components/ui/button';
 
 interface NavbarProps {
   audience?: 'talent' | 'hiring';
@@ -135,12 +136,18 @@ export function Navbar({
               </div>
             )}
 
-            <Link
-              href="/signup"
-              className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-2.5 rounded-lg font-semibold text-sm transition-all hover:shadow-lg hover:shadow-teal-500/25"
-            >
-              Sign Up 
-            </Link>
+            <div className="hidden md:flex items-center gap-4">
+              <Link href="/auth/login">
+                <Button variant="outline" className="border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10">
+                  Log In
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
+                  Sign Up
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {/* Mobile menu button */}
@@ -263,6 +270,15 @@ export function Navbar({
                   </button>
                 </div>
               )}
+
+              {/* ADDED: Log In Button for Mobile */}
+              <Link
+                href="/auth/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="border border-teal-500 text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/20 px-6 py-3 rounded-lg font-semibold text-center transition-all"
+              >
+                 Log In
+              </Link>
 
               <Link
                 href="/signup"

@@ -14,13 +14,10 @@ interface SignupData {
   email: string;
   phone: string;
   countryCode: string;
-  country: string;
   fullName: string;
   skills: string[];
   experience: string;
-  yearsOfExperience: string;
   bio: string;
-  hourlyRate: string;
   availability: string;
   projects: Array<{
     title: string;
@@ -49,23 +46,18 @@ export function TalentSignupFlow() {
     email: '',
     phone: '',
     countryCode: '+234',
-    country: '',
     fullName: '',
     skills: [],
     experience: '',
-    yearsOfExperience: '',
     bio: '',
-    hourlyRate: '',
     availability: 'AVAILABLE',
     projects: [],
   });
 
-  // Pre-fill from waitlist if exists
   useEffect(() => {
     const waitlistEmail = searchParams.get('email');
     if (waitlistEmail) {
       setFormData(prev => ({ ...prev, email: waitlistEmail }));
-      // Fetch waitlist data and pre-fill
       fetchWaitlistData(waitlistEmail);
     }
   }, [searchParams]);
@@ -73,12 +65,6 @@ export function TalentSignupFlow() {
   const fetchWaitlistData = async (email: string) => {
     try {
       const response = await fetch(`/api/waitlist/check?email=${email}`);
-      // Inside handleSubmit, after successful API response:
-if (typeof window !== 'undefined') {
-  localStorage.setItem('taaphire_pending_email', formData.email);
-}
-// Redirect to credential setup, NOT dashboard
-router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
       const data = await response.json();
       if (data.exists) {
         setFormData(prev => ({
@@ -87,17 +73,15 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
           phone: data.phone || '',
           countryCode: data.countryCode || '+234',
           skills: data.skills || [],
-          yearsOfExperience: data.yearsOfExperience || '',
         }));
       }
     } catch (error) {
       console.error('Error fetching waitlist data:', error);
     }
   };
-
   
   const updateField = (field: string, value: any) => {
-  setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const nextStep = () => {
@@ -111,7 +95,8 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
       setCurrentStep(prev => prev - 1);
     }
   };
-      const handleSubmit = async () => {
+
+  const handleSubmit = async () => {
     setIsLoading(true);
     setError(null);
 
@@ -128,19 +113,14 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
         throw new Error(data.error || 'Failed to create profile');
       }
 
-      // 1. CRITICAL: Clear any old sessions to prevent accidental dashboard access
       if (typeof window !== 'undefined') {
         localStorage.removeItem('taaphire_user_email');
         localStorage.removeItem('taaphire_profile_id');
         localStorage.removeItem('taaphire_session');
-        
-        // 2. Store ONLY the pending email for the next step
         localStorage.setItem('taaphire_pending_email', formData.email);
       }
 
       console.log('✅ Profile created. Redirecting to credential setup...');
-      
-      // 3. FORCE hard redirect to the registration page to set up username/password
       window.location.href = `/auth/register?email=${encodeURIComponent(formData.email)}`;
       
     } catch (err) {
@@ -150,48 +130,22 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
       setIsLoading(false);
     }
   };
-      const renderStep = () => {
+
+  const renderStep = () => {
     switch (currentStep) {
       case 1:
-        return (
-          <BasicInfoStep
-            data={formData}
-            onChange={updateField}
-            onNext={nextStep}
-          />
-        );
+        return <BasicInfoStep data={formData} onChange={updateField} onNext={nextStep} />;
       case 2:
-        return (
-          <SkillsStep
-            data={formData}
-            onChange={updateField}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
+        return <SkillsStep data={formData} onChange={updateField} onNext={nextStep} onBack={prevStep} />;
       case 3:
-        return (
-          <ExperienceStep
-            data={formData}
-            onChange={updateField}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
+        return <ExperienceStep data={formData} onChange={updateField} onNext={nextStep} onBack={prevStep} />;
       case 4:
-        return (
-          <PortfolioStep
-            data={formData}
-            onChange={updateField}
-            onNext={nextStep}
-            onBack={prevStep}
-          />
-        );
+        return <PortfolioStep data={formData} onChange={updateField} onNext={nextStep} onBack={prevStep} />;
       case 5:
         return (
           <CompleteStep
             data={formData}
-            onChange={updateField} // <--- ADD THIS LINE
+            onChange={updateField}
             onSubmit={handleSubmit}
             onBack={prevStep}
             isLoading={isLoading}
@@ -206,13 +160,11 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-3xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFBF1] dark:bg-[#0D9488]/10 border border-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-md font-medium mb-6">
             <span className="w-2 h-2 bg-[#0D9488] rounded-full animate-pulse"></span>
             <span>Early Access · Sign Up Today</span>
           </div>
-          
           <h1 className="text-3xl md:text-4xl font-display font-bold text-[#111827] dark:text-white mb-2">
             Join TaapHire Talent
           </h1>
@@ -221,16 +173,10 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
           </p>
         </div>
 
-        {/* Progress Bar */}
         <div className="mb-8">
-          <ProgressBar
-            currentStep={currentStep}
-            totalSteps={steps.length}
-            steps={steps}
-          />
+          <ProgressBar currentStep={currentStep} totalSteps={steps.length} steps={steps} />
         </div>
 
-        {/* Step Content */}
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStep}
@@ -243,7 +189,6 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
           </motion.div>
         </AnimatePresence>
 
-        {/* Profile Level Indicator */}
         <div className="mt-8 flex items-center justify-center gap-4">
           <ProfileLevelBadge 
             level={currentStep === 1 ? 'WAITLIST' : currentStep <= 2 ? 'REGISTERED' : 'PROFILE_BASIC'} 
@@ -254,7 +199,6 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
           </span>
         </div>
 
-        {/* Trust Badges */}
         <div className="mt-10 flex items-center justify-center gap-6 text-sm text-[#6B7280] dark:text-gray-400">
           <div className="flex items-center gap-2">
             <svg className="w-5 h-5 text-[#0D9488]" fill="currentColor" viewBox="0 0 20 20">
@@ -280,7 +224,8 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
   );
 }
 
-// Step Components
+// --- STEP COMPONENTS ---
+
 function BasicInfoStep({ 
   data, 
   onChange, 
@@ -290,7 +235,34 @@ function BasicInfoStep({
   onChange: (field: string, value: any) => void; 
   onNext: () => void;
 }) {
-  const isValid = data.email && data.phone && data.countryCode;
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [emailExists, setEmailExists] = useState(false);
+
+  // Debounced email check (triggers 800ms after user stops typing)
+  useEffect(() => {
+    if (!data.email || data.email.length < 5) {
+      setEmailExists(false);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setIsCheckingEmail(true);
+      try {
+        const response = await fetch(`/api/auth/check-email?email=${encodeURIComponent(data.email)}`);
+        const result = await response.json();
+        setEmailExists(result.exists);
+      } catch (error) {
+        console.error('Error checking email:', error);
+      } finally {
+        setIsCheckingEmail(false);
+      }
+    }, 800);
+
+    return () => clearTimeout(timer);
+  }, [data.email]);
+
+  // Prevent proceeding if email exists
+  const isValid = data.email && data.phone && data.countryCode && !emailExists;
 
   return (
     <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-xl p-6 md:p-8">
@@ -308,13 +280,37 @@ function BasicInfoStep({
           <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
             Email Address <span className="text-red-500">*</span>
           </label>
-          <Input
-            type="email"
-            value={data.email}
-            onChange={(e) => onChange('email', e.target.value)}
-            placeholder="you@example.com"
-            className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
-          />
+          <div className="relative">
+            <Input
+              type="email"
+              value={data.email}
+              onChange={(e) => onChange('email', e.target.value)}
+              placeholder="you@example.com"
+              className={`w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white ${
+                emailExists ? 'border-red-500 focus:ring-red-500' : ''
+              }`}
+            />
+            {isCheckingEmail && (
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <div className="animate-spin h-4 w-4 border-2 border-[#0D9488] border-t-transparent rounded-full"></div>
+              </div>
+            )}
+          </div>
+          
+          {/* Alert if email already exists */}
+          {emailExists && (
+            <div className="mt-2 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
+              <p className="text-sm text-red-600 dark:text-red-400 font-medium mb-2">
+                An account with this email already exists.
+              </p>
+              <a 
+                href="/auth/login" 
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#0D9488] hover:underline"
+              >
+                Go to Login instead →
+              </a>
+            </div>
+          )}
         </div>
 
         <div>
@@ -349,26 +345,13 @@ function BasicInfoStep({
             className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
           />
         </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Country
-          </label>
-          <Input
-            type="text"
-            value={data.country}
-            onChange={(e) => onChange('country', e.target.value)}
-            placeholder="Nigeria"
-            className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
-          />
-        </div>
       </div>
 
       <div className="mt-10 flex justify-end">
         <Button
           onClick={onNext}
           disabled={!isValid}
-          className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-6 text-base font-semibold"
+          className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-6 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Continue to Skills
         </Button>
@@ -376,7 +359,6 @@ function BasicInfoStep({
     </div>
   );
 }
-
 function SkillsStep({ 
   data, 
   onChange, 
@@ -404,7 +386,7 @@ function SkillsStep({
           <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
             Your Skills <span className="text-red-500">*</span>
           </label>
-                    <SkillsMultiSelect
+          <SkillsMultiSelect
             value={data.skills}
             onChange={(skills) => onChange('skills', skills)}
             audience="talent"
@@ -466,7 +448,7 @@ function ExperienceStep({
       <div className="space-y-6">
         <div>
           <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Experience Level
+            Experience Level <span className="text-red-500">*</span>
           </label>
           <select
             value={data.experience}
@@ -481,19 +463,6 @@ function ExperienceStep({
             ))}
           </select>
         </div>
-        
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Years of Experience
-          </label>
-          <input
-            type="text"
-            value={data.yearsOfExperience}
-            onChange={(e) => onChange('yearsOfExperience', e.target.value)}
-            placeholder="e.g. 3-5 years"
-            className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
-          />
-        </div>
       </div>
 
       <div className="mt-10 flex justify-between">
@@ -506,7 +475,7 @@ function ExperienceStep({
         </Button>
         <Button
           onClick={onNext}
-          disabled={!data.experience && !data.yearsOfExperience}
+          disabled={!data.experience}
           className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-6 text-base font-semibold"
         >
           Continue to Portfolio
@@ -541,13 +510,7 @@ function PortfolioStep({
         skills: newProject.skills.length > 0 ? newProject.skills : ['Other'],
       };
       onChange('projects', [...data.projects, project]);
-      
-      setNewProject({
-        title: '',
-        description: '',
-        projectUrl: '',
-        skills: [],
-      });
+      setNewProject({ title: '', description: '', projectUrl: '', skills: [] });
     }
   };
 
@@ -582,21 +545,12 @@ function PortfolioStep({
                         <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">{project.description}</p>
                       )}
                       {project.projectUrl && (
-                        <a 
-                          href={project.projectUrl} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-[#0D9488] hover:underline text-sm mt-2 inline-block"
-                        >
+                        <a href={project.projectUrl} target="_blank" rel="noopener noreferrer" className="text-[#0D9488] hover:underline text-sm mt-2 inline-block">
                           View Project →
                         </a>
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => removeProject(index)}
-                      className="text-red-500 hover:text-red-700 ml-4"
-                    >
+                    <button type="button" onClick={() => removeProject(index)} className="text-red-500 hover:text-red-700 ml-4">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
@@ -605,10 +559,7 @@ function PortfolioStep({
                   {project.skills.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {project.skills.map((skill: string) => (
-                        <span
-                          key={skill}
-                          className="px-2.5 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-xs font-medium rounded-full"
-                        >
+                        <span key={skill} className="px-2.5 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-xs font-medium rounded-full">
                           {skill}
                         </span>
                       ))}
@@ -632,15 +583,14 @@ function PortfolioStep({
               <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
                 Project Title <span className="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 type="text"
                 value={newProject.title}
                 onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
                 placeholder="E-commerce Website Redesign"
-                className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-[#111827] dark:text-white"
+                className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
               />
             </div>
-            
             <div>
               <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
                 Description
@@ -653,20 +603,18 @@ function PortfolioStep({
                 className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-[#111827] dark:text-white"
               />
             </div>
-            
             <div>
               <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
                 Project URL (Optional)
               </label>
-              <input
+              <Input
                 type="url"
                 value={newProject.projectUrl}
                 onChange={(e) => setNewProject({ ...newProject, projectUrl: e.target.value })}
                 placeholder="https://yourproject.com"
-                className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-[#111827] dark:text-white"
+                className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
               />
             </div>
-            
             <div>
               <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
                 Skills Used
@@ -677,7 +625,6 @@ function PortfolioStep({
                 audience="talent"
               />
             </div>
-
             <button
               type="button"
               onClick={addProject}
@@ -694,11 +641,7 @@ function PortfolioStep({
       </div>
 
       <div className="mt-10 flex justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          className="px-6 py-3 border border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors font-medium"
-        >
+        <button type="button" onClick={onBack} className="px-6 py-3 border border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors font-medium">
           ← Back
         </button>
         <button
@@ -713,6 +656,7 @@ function PortfolioStep({
     </div>
   );
 }
+
 function CompleteStep({ 
   data, 
   onChange,
@@ -774,35 +718,20 @@ function CompleteStep({
           </p>
         </div>
         
-        <div className="grid md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-              Expected Rate
-            </label>
-            <input
-              type="text"
-              value={data.hourlyRate}
-              onChange={(e) => onChange('hourlyRate', e.target.value)}
-              placeholder="e.g. $30-50/hr or ₦800k/mo"
-              className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] text-[#111827] dark:text-white"
-            />
-          </div>
-          
-          <div>
-            <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-              Availability
-            </label>
-            <select
-              value={data.availability}
-              onChange={(e) => onChange('availability', e.target.value)}
-              className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
-            >
-              <option value="AVAILABLE">Available immediately</option>
-              <option value="PART_TIME">Available part-time</option>
-              <option value="FULL_TIME">Available full-time</option>
-              <option value="UNAVAILABLE">Not available yet</option>
-            </select>
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
+            Availability
+          </label>
+          <select
+            value={data.availability}
+            onChange={(e) => onChange('availability', e.target.value)}
+            className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] text-[#111827] dark:text-white border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488]"
+          >
+            <option value="AVAILABLE">Available immediately</option>
+            <option value="PART_TIME">Available part-time</option>
+            <option value="FULL_TIME">Available full-time</option>
+            <option value="UNAVAILABLE">Not available yet</option>
+          </select>
         </div>
       </div>
 
