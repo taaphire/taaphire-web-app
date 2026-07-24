@@ -1,123 +1,137 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
-export default function LoginSelectionPage() {
+function LoginForm() {
   const router = useRouter();
-  const [selectedType, setSelectedType] = useState<'talent' | 'employer' | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleContinue = () => {
-    if (selectedType === 'talent') {
-      router.push('/auth/login/talent'); // Ensure you have this page, or adjust path
-    } else if (selectedType === 'employer') {
-      router.push('/auth/login/employer'); // Ensure you have this page, or adjust path
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+
+      // Store session
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('taaphire_user_email', email);
+        if (data.session) {
+          localStorage.setItem('taaphire_session', JSON.stringify(data.session));
+        }
+      }
+
+      // Redirect to talent dashboard
+      router.push('/talent/dashboard');
+      
+    } catch (err: any) {
+      setError(err.message || 'Login failed. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-      <header className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800 p-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Logo />
-          <div className="text-sm text-[#6B7280] dark:text-gray-400">
-            Don't have an account?{' '}
-            <Link href="/signup" className="text-[#0D9488] hover:underline font-medium">
-              Sign up
-            </Link>
+    <div className="bg-white dark:bg-[#111827] p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 dark:border-gray-800">
+      <h2 className="text-2xl font-bold text-[#111827] dark:text-white mb-2 text-center">
+        Welcome Back
+      </h2>
+      <p className="text-[#6B7280] dark:text-gray-400 mb-6 text-center text-sm">
+        Log in to access your TaapHire dashboard
+      </p>
+      
+      {error && (
+        <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
+          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
+            Email Address
+          </label>
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            placeholder="you@example.com"
+            className="w-full"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
+            Password
+          </label>
+          <Input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            placeholder="••••••••"
+            className="w-full"
+          />
+        </div>
+
+        <Button
+          type="submit"
+          disabled={isLoading}
+          className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white py-6 font-semibold"
+        >
+          {isLoading ? 'Logging in...' : 'Log In'}
+        </Button>
+      </form>
+      
+      <div className="mt-6 text-center">
+        <p className="text-sm text-[#6B7280] dark:text-gray-400">
+          Don't have an account?{' '}
+          <Link href="/signup" className="text-[#0D9488] hover:underline font-medium">
+            Sign up
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
+      <div className="p-6 flex items-center justify-between max-w-7xl mx-auto w-full">
+        <Logo />
+        <Link href="/" className="text-sm text-[#6B7280] hover:text-[#0D9488] font-medium transition-colors">
+          ← Back to Website
+        </Link>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center p-4">
+        <Suspense fallback={
+          <div className="bg-white dark:bg-[#111827] p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 dark:border-gray-800 flex items-center justify-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
           </div>
-        </div>
-      </header>
-
-      <main className="max-w-2xl mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-display font-bold text-[#111827] dark:text-white mb-4">
-            Welcome Back
-          </h1>
-          <p className="text-lg text-[#6B7280] dark:text-gray-400">
-            Choose your account type to log in
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-8 border border-gray-200 dark:border-gray-800 shadow-xl mb-8">
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            <button
-              onClick={() => setSelectedType('talent')}
-              className={`relative p-6 rounded-xl border-2 text-left transition-all duration-300 ${
-                selectedType === 'talent'
-                  ? 'border-[#0D9488] bg-[#0D9488]/5'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-[#0D9488]/50'
-              }`}
-            >
-              <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                  selectedType === 'talent' ? 'bg-[#0D9488] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600'
-                }`}>
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg text-[#111827] dark:text-white mb-1">I am Talent</h3>
-                  <p className="text-sm text-[#6B7280] dark:text-gray-400">
-                    Log in to manage your profile, applications, and earnings.
-                  </p>
-                </div>
-              </div>
-              {selectedType === 'talent' && (
-                <div className="absolute top-4 right-4 w-6 h-6 bg-[#0D9488] rounded-full flex items-center justify-center">
-                  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
-                </div>
-              )}
-            </button>
-
-            <button
-              onClick={() => setSelectedType('employer')}
-              className={`relative p-6 rounded-xl border-2 text-left transition-all duration-300 ${
-                selectedType === 'employer'
-                  ? 'border-[#0D9488] bg-[#0D9488]/5'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-[#0D9488]/50'
-              }`}
-            >
-              <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                  selectedType === 'employer' ? 'bg-[#0D9488] text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-600'
-                }`}>
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg text-[#111827] dark:text-white mb-1">I am Hiring</h3>
-                  <p className="text-sm text-[#6B7280] dark:text-gray-400">
-                    Log in to manage job postings, candidates, and contracts.
-                  </p>
-                </div>
-              </div>
-              {selectedType === 'employer' && (
-                <div className="absolute top-4 right-4 w-6 h-6 bg-[#0D9488] rounded-full flex items-center justify-center">
-                  <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                  </svg>
-                </div>
-              )}
-            </button>
-          </div>
-
-          <Button
-            onClick={handleContinue}
-            disabled={!selectedType}
-            className="w-full bg-[#0D9488] hover:bg-[#0F766E] disabled:bg-gray-300 disabled:cursor-not-allowed text-white py-6 text-lg font-semibold transition-all"
-          >
-            {selectedType ? `Continue as ${selectedType === 'talent' ? 'Talent' : 'Employer'} →` : 'Select an option to continue'}
-          </Button>
-        </div>
-      </main>
+        }>
+          <LoginForm />
+        </Suspense>
+      </div>
     </div>
   );
 }
