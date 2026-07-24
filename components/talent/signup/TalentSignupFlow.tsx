@@ -95,8 +95,9 @@ router.push(`/auth/register?email=${encodeURIComponent(formData.email)}`);
     }
   };
 
-  const updateField = (field: keyof SignupData, value: any) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  
+  const updateField = (field: string, value: any) => {
+  setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const nextStep = () => {
@@ -403,11 +404,10 @@ function SkillsStep({
           <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
             Your Skills <span className="text-red-500">*</span>
           </label>
-          <SkillsMultiSelect
+                    <SkillsMultiSelect
             value={data.skills}
             onChange={(skills) => onChange('skills', skills)}
             audience="talent"
-            className="bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700"
           />
         </div>
       </div>

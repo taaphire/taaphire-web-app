@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
@@ -23,9 +23,16 @@ interface TalentProfile {
   skills: string[];
   projects: any[];
   aiMatchScore?: number;
+  profilePhoto?: string;
+  bio?: string;
+  hourlyRate?: string;
+  availability?: string;
+  linkedinUrl?: string;
+  dribbbleUrl?: string;
 }
 
-export default function TalentDashboard() {
+// 1. Extract the dashboard logic into a separate component
+function TalentDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [profile, setProfile] = useState<TalentProfile | null>(null);
@@ -37,12 +44,11 @@ export default function TalentDashboard() {
     checkAuthAndLoadProfile();
   }, []);
 
-    const checkAuthAndLoadProfile = async () => {
+  const checkAuthAndLoadProfile = async () => {
     const session = getUserSession();
     const storedEmail = typeof window !== 'undefined' ? localStorage.getItem('taaphire_user_email') : null;
     const pendingEmail = typeof window !== 'undefined' ? localStorage.getItem('taaphire_pending_email') : null;
 
-    // SAFETY NET: If they have a pending email but no session, they didn't finish registration!
     if (pendingEmail && !session && !storedEmail) {
       router.push(`/auth/register?email=${encodeURIComponent(pendingEmail)}`);
       return;
@@ -57,6 +63,7 @@ export default function TalentDashboard() {
 
     await fetchProfile(userEmail);
   };
+
   const fetchProfile = async (email: string) => {
     try {
       setError(null);
@@ -74,7 +81,6 @@ export default function TalentDashboard() {
 
       const data = await response.json();
       
-      // Security check: Ensure user is verified before showing dashboard
       if (data.user && !data.user.isVerified) {
          localStorage.clear();
          router.push('/auth/login?error=Please verify your email first');
@@ -138,7 +144,6 @@ export default function TalentDashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
       {/* Header */}
-            {/* Header */}
       <header className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6">
           <div className="flex items-center justify-between">
@@ -151,7 +156,6 @@ export default function TalentDashboard() {
             <div className="flex items-center gap-3 md:gap-4">
               <ProfileLevelBadge level={profile.profileLevel} size="sm" />
               
-              {/* Profile Picture & Name */}
               <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-semibold text-[#111827] dark:text-white">{profile.fullName || 'Talent'}</p>
@@ -188,6 +192,7 @@ export default function TalentDashboard() {
           </div>
         </div>
       </header>
+
       {/* Navigation Tabs */}
       <div className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -211,12 +216,9 @@ export default function TalentDashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-        
-        {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {/* Profile Completion */}
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-5 md:p-6 shadow-sm border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between">
                   <div>
@@ -232,7 +234,6 @@ export default function TalentDashboard() {
                 </div>
               </div>
 
-              {/* Trust Score (50/50 Split per PRFAQ) */}
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-5 md:p-6 shadow-sm border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between mb-4">
                   <div>
@@ -261,7 +262,6 @@ export default function TalentDashboard() {
                 </div>
               </div>
 
-              {/* AI Match Score */}
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-5 md:p-6 shadow-sm border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between">
                   <div>
@@ -274,7 +274,6 @@ export default function TalentDashboard() {
                 </div>
               </div>
 
-              {/* Portfolio Projects */}
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-5 md:p-6 shadow-sm border border-gray-200 dark:border-gray-800">
                 <div className="flex items-center justify-between">
                   <div>
@@ -289,11 +288,10 @@ export default function TalentDashboard() {
               </div>
             </div>
 
-            {/* Quick Actions Banner */}
             <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-2xl p-6 md:p-8 text-white shadow-lg">
               <h2 className="text-xl md:text-2xl font-display font-bold mb-3">Ready to start your global journey? 🚀</h2>
               <p className="text-white/90 mb-6 max-w-2xl text-sm md:text-base">
-                Complete your profile verification to unlock access to verified job opportunities, compliant EOR contracts, and multi-currency payouts via Corridor.
+                Complete your profile verification to unlock access to verified job opportunities, compliant EOR contracts, and multi-currency payouts.
               </p>
               <div className="flex flex-wrap gap-3 md:gap-4">
                 <Link href="/talent/profile">
@@ -303,7 +301,6 @@ export default function TalentDashboard() {
               </div>
             </div>
 
-            {/* Next Steps & Skills Grid */}
             <div className="grid md:grid-cols-2 gap-6">
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 shadow-sm border border-gray-200 dark:border-gray-800">
                 <h3 className="text-lg font-bold text-[#111827] dark:text-white mb-4">Next Steps</h3>
@@ -329,7 +326,7 @@ export default function TalentDashboard() {
                   <div className="flex items-start gap-3 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-900/50">
                     <svg className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
                     <div>
-                      <p className="font-medium text-[#111827] dark:text-white text-sm">Set Up Corridor Payout</p>
+                      <p className="font-medium text-[#111827] dark:text-white text-sm">Set Up Payout</p>
                       <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">Configure your multi-currency account for seamless pay</p>
                     </div>
                   </div>
@@ -357,7 +354,6 @@ export default function TalentDashboard() {
           </motion.div>
         )}
 
-        {/* CONTRACTS TAB */}
         {activeTab === 'contracts' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
@@ -400,11 +396,10 @@ export default function TalentDashboard() {
           </motion.div>
         )}
 
-        {/* PAYMENTS TAB */}
         {activeTab === 'payments' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-2xl p-6 md:p-8 text-white shadow-lg">
-              <p className="text-white/80 text-sm font-medium mb-1">Available Balance (Corridor Wallet)</p>
+              <p className="text-white/80 text-sm font-medium mb-1">Available Balance</p>
               <h2 className="text-4xl font-display font-bold mb-4">$2,450.00 <span className="text-lg font-normal text-white/70">USD</span></h2>
               <div className="flex flex-wrap gap-3">
                 <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold">Withdraw to Bank</Button>
@@ -415,7 +410,7 @@ export default function TalentDashboard() {
             <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
               <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
                 <h3 className="text-lg font-bold text-[#111827] dark:text-white">Pay History & Payslips</h3>
-                <span className="text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full font-medium">Corridor Active</span>
+                <span className="text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full font-medium">Active</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -448,8 +443,6 @@ export default function TalentDashboard() {
           </motion.div>
         )}
 
-        {/* PROFILE TAB */}
-                {/* PROFILE TAB */}
         {activeTab === 'profile' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="flex items-center justify-between">
@@ -463,7 +456,6 @@ export default function TalentDashboard() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              {/* Main Info */}
               <div className="md:col-span-2 space-y-6">
                 <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
                   <h3 className="text-lg font-bold text-[#111827] dark:text-white mb-4">About</h3>
@@ -506,7 +498,6 @@ export default function TalentDashboard() {
                 </div>
               </div>
 
-              {/* Sidebar Info */}
               <div className="space-y-6">
                 <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
                   <h3 className="text-lg font-bold text-[#111827] dark:text-white mb-4">Skills</h3>
@@ -546,5 +537,18 @@ export default function TalentDashboard() {
         )}
       </main>
     </div>
+  );
+}
+
+// 2. Wrap the component in a Suspense boundary in the default export
+export default function TalentDashboard() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    }>
+      <TalentDashboardContent />
+    </Suspense>
   );
 }

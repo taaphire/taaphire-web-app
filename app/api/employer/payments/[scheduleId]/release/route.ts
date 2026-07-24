@@ -5,20 +5,24 @@ const prisma = new PrismaClient();
 
 export async function POST(
   request: Request,
-  { params }: { params: { scheduleId: string } }
+  { params }: { params: Promise<{ scheduleId: string }> }
 ) {
   try {
-    const { scheduleId } = params;
+    const { scheduleId } = await params;
 
+    // 1. Update the schedule and INCLUDE the contract relation
     const schedule = await prisma.paymentSchedule.update({
       where: { id: scheduleId },
       data: {
         status: 'COMPLETED',
         paidAt: new Date()
+      },
+      include: {
+        contract: true // <-- This makes schedule.contract available
       }
     });
 
-    // Create payment release record
+    // 2. Create the payment release record
     await prisma.paymentRelease.create({
       data: {
         scheduleId,

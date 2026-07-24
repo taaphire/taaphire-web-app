@@ -29,7 +29,8 @@ export async function GET(request: Request) {
       include: {
         roleBrief: true,
         employer: true,
-        application: true
+        application: true, // <-- Changed from jobApplications to application
+        paymentSchedules: true,
       }
     });
 

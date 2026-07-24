@@ -5,12 +5,11 @@ const prisma = new PrismaClient();
 
 export async function GET(
   request: Request,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
-    const { jobId } = params;
+    const { jobId } = await params;
 
-    // Get the job with skills
     const job = await prisma.roleBrief.findUnique({
       where: { id: jobId },
       select: { skills: true }
@@ -20,17 +19,11 @@ export async function GET(
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Get all verified talent profiles
     const allTalents = await prisma.talentProfile.findMany({
-      where: {
-        isVerified: true
-      },
-      include: {
-        projects: true
-      }
+      where: { isVerified: true },
+      include: { projects: true }
     });
 
-    // Calculate match score for each talent
     const matchedTalents = allTalents.map(talent => {
       const jobSkills = job.skills.map(s => s.toLowerCase());
       const talentSkills = talent.skills.map(s => s.toLowerCase());
@@ -41,9 +34,8 @@ export async function GET(
         )
       );
 
-      const skillsMatchScore = (matchedSkills.length / Math.max(jobSkills.length, 1)) * 60; // 60% weight
-      const trustScoreComponent = (talent.trustScore / 50) * 40; // 40% weight
-      
+      const skillsMatchScore = (matchedSkills.length / Math.max(jobSkills.length, 1)) * 60;
+      const trustScoreComponent = (talent.trustScore / 50) * 40;
       const totalMatchScore = skillsMatchScore + trustScoreComponent;
 
       return {
@@ -54,12 +46,10 @@ export async function GET(
       };
     });
 
-    // Get existing applications for this job
     const applications = await prisma.jobApplication.findMany({
       where: { roleBriefId: jobId }
     });
 
-    // Merge application status
     const talentsWithStatus = matchedTalents.map(talent => {
       const application = applications.find(app => app.talentId === talent.id);
       return {
@@ -68,7 +58,6 @@ export async function GET(
       };
     });
 
-    // Sort by match score (descending)
     talentsWithStatus.sort((a, b) => b.matchScore - a.matchScore);
 
     return NextResponse.json({ talents: talentsWithStatus });

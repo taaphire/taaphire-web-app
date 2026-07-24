@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 
-export default function EmployerDashboard() {
+// 1. Extract the dashboard logic into a separate component
+function EmployerDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [employer, setEmployer] = useState<any>(null);
@@ -25,7 +26,6 @@ export default function EmployerDashboard() {
       const data = await res.json();
       
       setEmployer(data.employer);
-      // Safely default to empty arrays to prevent .filter() crashes
       setRoleBriefs(data.roleBriefs || []);
       setContracts(data.contracts || []);
     } catch (error) {
@@ -111,13 +111,13 @@ export default function EmployerDashboard() {
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
                 <p className="text-sm text-[#6B7280] dark:text-gray-400">Active Roles</p>
                 <p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">
-                  {roleBriefs.filter(r => r.status === 'PUBLISHED').length}
+                  {roleBriefs.filter((r: any) => r.status === 'PUBLISHED').length}
                 </p>
               </div>
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
                 <p className="text-sm text-[#6B7280] dark:text-gray-400">Active Contracts</p>
                 <p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">
-                  {contracts.filter(c => c.status === 'ACTIVE').length}
+                  {contracts.filter((c: any) => c.status === 'ACTIVE').length}
                 </p>
               </div>
               <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
@@ -300,5 +300,18 @@ export default function EmployerDashboard() {
         )}
       </main>
     </div>
+  );
+}
+
+// 2. Wrap the component in a Suspense boundary in the default export
+export default function EmployerDashboard() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    }>
+      <EmployerDashboardContent />
+    </Suspense>
   );
 }

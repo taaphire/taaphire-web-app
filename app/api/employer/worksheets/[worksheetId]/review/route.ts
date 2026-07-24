@@ -5,10 +5,10 @@ const prisma = new PrismaClient();
 
 export async function POST(
   request: Request,
-  { params }: { params: { worksheetId: string } }
+  { params }: { params: Promise<{ worksheetId: string }> }
 ) {
   try {
-    const { worksheetId } = params;
+    const { worksheetId } = await params;
     const { status, reviewNotes, approvedAmount } = await request.json();
 
     if (!status) {
@@ -22,11 +22,10 @@ export async function POST(
         reviewNotes,
         approvedAmount: approvedAmount || null,
         reviewedAt: new Date(),
-        reviewedBy: 'Employer' // Replace with actual user ID
+        reviewedBy: 'Employer'
       }
     });
 
-    // If approved, create payment schedule entry
     if (status === 'APPROVED' && approvedAmount) {
       const application = await prisma.jobApplication.findUnique({
         where: { id: worksheet.applicationId },
@@ -39,7 +38,7 @@ export async function POST(
             contractId: application.contract.id,
             milestoneName: worksheet.title,
             amount: approvedAmount,
-            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
+            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
             status: 'PENDING',
             worksheetId: worksheet.id
           }

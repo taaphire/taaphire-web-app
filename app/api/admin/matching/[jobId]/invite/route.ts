@@ -5,10 +5,10 @@ const prisma = new PrismaClient();
 
 export async function POST(
   request: Request,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
-    const { jobId } = params;
+    const { jobId } = await params;
     const { talentId } = await request.json();
 
     if (!talentId) {
@@ -24,19 +24,14 @@ export async function POST(
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Check if application already exists
     const existingApplication = await prisma.jobApplication.findFirst({
-      where: {
-        roleBriefId: jobId,
-        talentId
-      }
+      where: { roleBriefId: jobId, talentId }
     });
 
     if (existingApplication) {
       return NextResponse.json({ error: 'Application already exists' }, { status: 400 });
     }
 
-    // Create application
     const application = await prisma.jobApplication.create({
       data: {
         roleBriefId: jobId,

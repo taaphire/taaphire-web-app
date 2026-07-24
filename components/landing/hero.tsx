@@ -30,13 +30,13 @@ export function Hero({ audience }: HeroProps) {
       headline: (
         <>
           Hire <span className="text-[#0D9488]">Africa&apos;s best</span>{' '}
-          <span className="text-[#F97316]">remote talent without hassle</span>
+          <span className="text-[#F97316]">remote talent</span>
         </>
       ),
       subhead:
         'Post a job once. Swipe through pre-vetted African professionals. Hire compliantly with built-in Employer of Record infrastructure.',
       ctaPrimary: 'Sign Up Today →', // Updated for consistency
-      ctaSecondary: 'Talent Package',
+      ctaSecondary: 'Verified Talent →',
     },
   };
 

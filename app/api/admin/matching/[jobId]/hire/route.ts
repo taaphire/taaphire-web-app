@@ -5,10 +5,10 @@ const prisma = new PrismaClient();
 
 export async function POST(
   request: Request,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
-    const { jobId } = params;
+    const { jobId } = await params;
     const { talentId, startDate, endDate, grossSalary } = await request.json();
 
     if (!talentId || !startDate || !grossSalary) {
@@ -24,32 +24,21 @@ export async function POST(
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Update application status to HIRED
     const application = await prisma.jobApplication.findFirst({
-      where: {
-        roleBriefId: jobId,
-        talentId
-      }
+      where: { roleBriefId: jobId, talentId }
     });
 
     if (!application) {
       return NextResponse.json({ error: 'Application not found' }, { status: 404 });
     }
 
-    await prisma.jobApplication.update({
-      where: { id: application.id },
-      data: {
-        status: 'HIRED',
-        hiredAt: new Date()
-      }
-    });
-
-    // Create contract
+    // 1. Create the contract and link it to the application using applicationId
     const contract = await prisma.employerContract.create({
       data: {
         roleBriefId: jobId,
         talentId,
         employerId: job.employerId,
+        applicationId: application.id, // <-- Correctly links the contract to the application
         status: 'ACTIVE',
         startDate: new Date(startDate),
         endDate: endDate ? new Date(endDate) : null,
@@ -59,20 +48,21 @@ export async function POST(
       }
     });
 
-    // Link contract to application
+    // 2. Update the application status to HIRED
     await prisma.jobApplication.update({
       where: { id: application.id },
-      data: {
-        contractId: contract.id
+      data: { 
+        status: 'HIRED', 
+        hiredAt: new Date() 
       }
     });
 
-    // Update role brief status
+    // 3. Update the role brief status to FILLED
     await prisma.roleBrief.update({
       where: { id: jobId },
-      data: {
-        status: 'FILLED',
-        selectedTalentId: talentId
+      data: { 
+        status: 'FILLED', 
+        selectedTalentId: talentId 
       }
     });
 
