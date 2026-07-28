@@ -26,6 +26,18 @@ model User {
 
   @@index([email])
   @@index([username])
+
+  // Email Verification
+  emailVerificationToken String?
+  emailVerificationExpires DateTime?
+  
+  // Password Reset
+  resetPasswordToken String?
+  resetPasswordExpires DateTime?
+  
+  // 2FA / OTP Login
+  twoFactorToken String?
+  twoFactorExpires DateTime?
 }
 
 model TalentProfile {

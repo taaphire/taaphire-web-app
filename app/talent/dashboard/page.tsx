@@ -17,6 +17,8 @@ interface TalentProfile {
   completionPercentage: number;
   isVerified: boolean;
   verificationStatus: string;
+  idVerificationStatus?: string;       // ADDED
+  livenessVerificationStatus?: string; // ADDED
   trustScore: number;
   idVerificationScore: number;
   workHistoryScore: number;
@@ -31,7 +33,6 @@ interface TalentProfile {
   dribbbleUrl?: string;
 }
 
-// 1. Extract the dashboard logic into a separate component
 function TalentDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -39,6 +40,7 @@ function TalentDashboardContent() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [error, setError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     checkAuthAndLoadProfile();
@@ -103,6 +105,36 @@ function TalentDashboardContent() {
     }
   };
 
+  // REMOVED ALERT: Smooth logout with fade out, then redirect to login
+  const handleLogout = () => {
+    setIsLoggingOut(true);
+    if (typeof window !== 'undefined') {
+      localStorage.clear();
+    }
+    setTimeout(() => {
+      router.push('/auth/login');
+    }, 500);
+  };
+
+  // Check if fully verified for dynamic badge
+  const isFullyVerified = profile?.idVerificationStatus === 'APPROVED' && profile?.livenessVerificationStatus === 'APPROVED';
+
+  if (isLoggingOut) {
+    return (
+      <motion.div
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.5 }}
+        className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] flex items-center justify-center"
+      >
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488] mx-auto mb-4"></div>
+          <p className="text-[#111827] dark:text-white font-medium">Signing out...</p>
+        </div>
+      </motion.div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] flex items-center justify-center">
@@ -149,12 +181,27 @@ function TalentDashboardContent() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4 md:gap-6">
               <Logo />
-              <Link href="/" className="hidden md:block text-sm text-[#6B7280] hover:text-[#0D9488] font-medium transition-colors">
-                ← Back to Website
+              {/* ENHANCED: More visible Back to Website button */}
+              <Link href="/" className="hidden md:flex items-center gap-2 text-lg font-bold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#14B8A6] transition-all group">
+                <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Website
               </Link>
             </div>
             <div className="flex items-center gap-3 md:gap-4">
-              <ProfileLevelBadge level={profile.profileLevel} size="sm" />
+              
+              {/* DYNAMIC VERIFIED BADGE */}
+              {isFullyVerified ? (
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800">
+                  <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-sm font-semibold text-green-700 dark:text-green-400">Verified</span>
+                </div>
+              ) : (
+                <ProfileLevelBadge level={profile.profileLevel} size="sm" />
+              )}
               
               <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
                 <div className="text-right hidden sm:block">
@@ -162,11 +209,7 @@ function TalentDashboardContent() {
                   <p className="text-xs text-[#6B7280] dark:text-gray-400">{profile.email}</p>
                 </div>
                 {profile.profilePhoto ? (
-                  <img 
-                    src={profile.profilePhoto} 
-                    alt="Profile" 
-                    className="w-10 h-10 rounded-full object-cover border-2 border-[#0D9488]" 
-                  />
+                  <img src={profile.profilePhoto} alt="Profile" className="w-10 h-10 rounded-full object-cover border-2 border-[#0D9488]" />
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-[#0D9488] flex items-center justify-center text-white font-bold text-lg">
                     {profile.fullName?.charAt(0) || 'T'}
@@ -174,19 +217,16 @@ function TalentDashboardContent() {
                 )}
               </div>
 
+              {/* ENHANCED: More visible Logout button, NO ALERT */}
               <button 
-                onClick={() => {
-                  if (confirm('Sign out?')) {
-                    localStorage.clear();
-                    router.push('/talent/signup');
-                  }
-                }}
-                className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-[#111827] dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 font-medium text-sm"
                 title="Sign out"
               >
-                <svg className="w-5 h-5 text-[#111827] dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           </div>
@@ -197,7 +237,7 @@ function TalentDashboardContent() {
       <div className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex gap-6 md:gap-8 overflow-x-auto no-scrollbar">
-            {['overview', 'contracts', 'payments', 'profile'].map((tab) => (
+            {['overview', 'browse-jobs', 'contracts', 'payments', 'profile'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -207,7 +247,7 @@ function TalentDashboardContent() {
                     : 'border-transparent text-[#6B7280] dark:text-gray-400 hover:text-[#111827] dark:hover:text-white'
                 }`}
               >
-                {tab}
+                {tab === 'browse-jobs' ? 'Browse Jobs' : tab}
               </button>
             ))}
           </nav>
@@ -216,6 +256,8 @@ function TalentDashboardContent() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        
+        {/* OVERVIEW TAB (UNCHANGED) */}
         {activeTab === 'overview' && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -297,7 +339,7 @@ function TalentDashboardContent() {
                 <Link href="/talent/profile">
                   <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold px-6">Complete Verification</Button>
                 </Link>
-                <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold px-6">Browse Jobs</Button>
+                <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold px-6" onClick={() => setActiveTab('browse-jobs')}>Browse Jobs</Button>
               </div>
             </div>
 
@@ -354,9 +396,15 @@ function TalentDashboardContent() {
           </motion.div>
         )}
 
+        {/* NEW: BROWSE JOBS TAB */}
+        {activeTab === 'browse-jobs' && (
+          <BrowseJobsTab />
+        )}
+
+        {/* CONTRACTS TAB (UNCHANGED) */}
         {activeTab === 'contracts' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
+            {/* {/* <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-lg font-bold text-[#111827] dark:text-white">Active Employment Contract</h3>
@@ -391,16 +439,17 @@ function TalentDashboardContent() {
                 <Button variant="outline" className="border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white">
                   View Statutory Benefits
                 </Button>
-              </div>
-            </div>
+              </div> 
+            </div> */}
           </motion.div>
         )}
 
+        {/* PAYMENTS TAB (UNCHANGED) */}
         {activeTab === 'payments' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-2xl p-6 md:p-8 text-white shadow-lg">
               <p className="text-white/80 text-sm font-medium mb-1">Available Balance</p>
-              <h2 className="text-4xl font-display font-bold mb-4">$2,450.00 <span className="text-lg font-normal text-white/70">USD</span></h2>
+              <h2 className="text-4xl font-display font-bold mb-4">$0.00 <span className="text-lg font-normal text-white/70">USD</span></h2>
               <div className="flex flex-wrap gap-3">
                 <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold">Withdraw to Bank</Button>
                 <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold">View FX Rates</Button>
@@ -423,7 +472,7 @@ function TalentDashboardContent() {
                       <th className="px-6 py-4 font-medium text-right">Document</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
+                  {/* <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
                     <tr className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                       <td className="px-6 py-4 text-[#111827] dark:text-white">Oct 28, 2026</td>
                       <td className="px-6 py-4 text-[#111827] dark:text-white font-medium">TechGlobal Inc.</td>
@@ -436,13 +485,14 @@ function TalentDashboardContent() {
                         </button>
                       </td>
                     </tr>
-                  </tbody>
+                  </tbody> */}
                 </table>
               </div>
             </div>
           </motion.div>
         )}
 
+        {/* PROFILE TAB (UNCHANGED) */}
         {activeTab === 'profile' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="flex items-center justify-between">
@@ -540,7 +590,101 @@ function TalentDashboardContent() {
   );
 }
 
-// 2. Wrap the component in a Suspense boundary in the default export
+// NEW COMPONENT: Browse Jobs Tab
+function BrowseJobsTab() {
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  const fetchJobs = async () => {
+    try {
+      const response = await fetch('/api/jobs');
+      const data = await response.json();
+      setJobs(data.jobs || []);
+    } catch (error) {
+      console.error('Error fetching jobs:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    );
+  }
+
+  if (jobs.length === 0) {
+    return (
+      <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+        <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No Jobs Available</h3>
+        <p className="text-[#6B7280] dark:text-gray-400">Check back later for new opportunities</p>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Available Jobs</h2>
+        <span className="text-sm text-[#6B7280] dark:text-gray-400">{jobs.length} positions</span>
+      </div>
+
+      <div className="grid gap-6">
+        {jobs.map((job) => (
+          <div key={job.id} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488] dark:hover:border-[#0D9488] transition-all hover:shadow-lg">
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-2">{job.title}</h3>
+                <p className="text-[#6B7280] dark:text-gray-400 mb-4 line-clamp-2">{job.description}</p>
+                
+                <div className="flex flex-wrap gap-3 mb-4">
+                  <span className="px-3 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm rounded-full font-medium">
+                    {job.employmentType}
+                  </span>
+                  <span className="px-3 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm rounded-full font-medium">
+                    {job.country}
+                  </span>
+                  <span className="px-3 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm rounded-full font-medium">
+                    {job.currency} {job.salaryMin} - {job.salaryMax}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {job.skills?.slice(0, 5).map((skill: string, idx: number) => (
+                    <span key={idx} className="px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs rounded-full">
+                      {skill}
+                    </span>
+                  ))}
+                  {job.skills?.length > 5 && (
+                    <span className="px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs rounded-full">
+                      +{job.skills.length - 5} more
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="ml-6 flex-shrink-0 self-center">
+                <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
+                  Apply Now
+                </Button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 export default function TalentDashboard() {
   return (
     <Suspense fallback={

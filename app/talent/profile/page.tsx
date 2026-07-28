@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export default function ProfilePage() {
-  // 1. Router is correctly defined here
   const router = useRouter();
   
   const [profile, setProfile] = useState<any>(null);
@@ -17,12 +16,10 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<any>({});
   
-  // Separate upload states
   const [uploadingId, setUploadingId] = useState(false);
   const [livenessUrl, setLivenessUrl] = useState('');
   const [submittingLiveness, setSubmittingLiveness] = useState(false);
 
-  // Fetch profile function
   const fetchProfile = useCallback(async (email: string) => {
     try {
       const res = await fetch(`/api/talent/profile?email=${email}`);
@@ -55,7 +52,6 @@ export default function ProfilePage() {
     }
     fetchProfile(session.email);
     
-    // Poll for updates every 10 seconds to catch admin approvals automatically
     const interval = setInterval(() => {
       fetchProfile(session.email);
     }, 10000);
@@ -257,9 +253,16 @@ export default function ProfilePage() {
             </div>
             
             {canUploadId ? (
-              <div>
+              <div className="space-y-3">
+                {/* INSTRUCTIONS ADDED HERE */}
+                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <p className="text-xs text-blue-800 dark:text-blue-200">
+                    <strong>Instructions:</strong> Upload a clear front side of your original government issued ID or DL. Ensure all text is readable and the photo is well-lit.
+                  </p>
+                </div>
+                
                 {idStatus !== 'NOT_SUBMITTED' && profile.idVerificationNotes && (
-                  <div className="mb-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-400">
+                  <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-400">
                     <strong>Admin Note:</strong> {profile.idVerificationNotes}
                   </div>
                 )}
@@ -284,7 +287,7 @@ export default function ProfilePage() {
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-[#111827] dark:text-white flex items-center gap-2">
                 <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-                Liveness Check
+                Liveness Check Video
               </h3>
               <span className={`px-2 py-1 rounded-full text-xs font-semibold ${getStatusColor(livenessStatus)}`}>
                 {livenessStatus.replace('_', ' ')}
@@ -292,14 +295,29 @@ export default function ProfilePage() {
             </div>
             
             {canSubmitLiveness ? (
-              <div>
+              <div className="space-y-3">
                 {livenessStatus !== 'NOT_SUBMITTED' && profile.livenessVerificationNotes && (
-                  <div className="mb-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-400">
+                  <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-400">
                     <strong>Admin Note:</strong> {profile.livenessVerificationNotes}
                   </div>
                 )}
+                
+                {/* INSTRUCTIONS ADDED HERE */}
+                <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <p className="text-xs text-blue-800 dark:text-blue-200">
+                    <strong>Instructions:</strong> Record a short 30-sec video or less about your Name, Top Skill, and Where you Come from (Ensure you are in a well-lit area). Upload it to your Google Drive/Do it in Loom and share the link here.
+                  </p>
+                </div>
+
                 <div className="flex gap-2">
-                  <Input type="url" value={livenessUrl} onChange={(e) => setLivenessUrl(e.target.value)} placeholder="Paste Google Drive / Loom video URL" className="flex-1" disabled={submittingLiveness} />
+                  <Input 
+                    type="url" 
+                    value={livenessUrl} 
+                    onChange={(e) => setLivenessUrl(e.target.value)} 
+                    placeholder="Paste Google Drive / Loom video URL" 
+                    className="flex-1" 
+                    disabled={submittingLiveness} 
+                  />
                   <Button onClick={handleLivenessSubmit} disabled={submittingLiveness || !livenessUrl} className="bg-[#0D9488] hover:bg-[#0F766E]">
                     {submittingLiveness ? 'Submitting...' : 'Submit'}
                   </Button>

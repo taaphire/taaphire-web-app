@@ -18,9 +18,6 @@ export async function POST(request: Request) {
     // Find user
     const user = await prisma.user.findUnique({
       where: { email },
-      include: {
-        talentProfile: true,
-      },
     });
 
     if (!user) {
@@ -30,20 +27,19 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify MFA code
+    // Verify MFA code (check if it matches the generated OTP)
     if (user.mfaSecret !== mfaCode) {
       return NextResponse.json(
-        { error: 'Invalid MFA code' },
+        { error: 'Invalid or expired MFA code' },
         { status: 401 }
       );
     }
 
-    // Clear MFA secret
+    // Clear MFA secret (the OTP) after successful verification
     await prisma.user.update({
       where: { id: user.id },
       data: {
         mfaSecret: null,
-        lastLoginAt: new Date(),
       },
     });
 
@@ -54,8 +50,9 @@ export async function POST(request: Request) {
       username: user.username,
     };
 
-    // In a real app, you'd use HTTP-only cookies or secure session storage
-    // For now, we'll return the session data
+    // Set the session (ensure this sets cookies or localStorage as per your app's design)
+    setUserSession(session);
+
     return NextResponse.json({
       success: true,
       session,

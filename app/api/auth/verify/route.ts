@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL('/auth/verification-error', request.url));
     }
 
-    // Update user as verified
+    // Update user as verified and clear the token
     await prisma.user.update({
       where: { id: user.id },
       data: {

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '@/lib/auth';
+import { sendVerificationEmail } from '@/lib/email';
+import crypto from 'crypto';
 
 const prisma = new PrismaClient();
 
@@ -24,14 +26,18 @@ export async function POST(request: Request) {
     }
 
     const passwordHash = await hashPassword(password);
+    
+    // Generate a secure random token for email verification
+    const verificationToken = crypto.randomUUID();
 
-    // Create user and set isVerified to true immediately for now
+    // Create user with isVerified: false
     const user = await prisma.user.create({
       data: {
         email,
         username,
         passwordHash,
-        isVerified: true, // BYPASSED FOR DEVELOPMENT
+        isVerified: false,
+        verificationToken, 
       },
     });
 
@@ -41,15 +47,13 @@ export async function POST(request: Request) {
       data: { userId: user.id },
     });
 
+    // Send verification email
+    await sendVerificationEmail(email, verificationToken);
+
     return NextResponse.json(
       {
         success: true,
-        message: 'Account created successfully.',
-        session: {
-          userId: user.id,
-          email: user.email,
-          username: user.username,
-        },
+        message: 'Account created successfully. Please check your email to verify your account.',
       },
       { status: 201 }
     );
