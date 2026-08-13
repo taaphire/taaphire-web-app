@@ -8,6 +8,9 @@ import { ProfileLevelBadge } from '@/components/talent/ProfileLevelBadge';
 import { Button } from '@/components/ui/button';
 import { getUserSession } from '@/lib/auth';
 import { Logo } from '@/components/shared/Logo';
+import { SwipeCard } from '@/components/shared/SwipeCard'; 
+import { ShareProfileButton } from '@/components/talent/ShareProfileButton';
+import { JobPreviewModal } from '@/components/shared/JobPreviewModal'; 
 
 interface TalentProfile {
   id: string;
@@ -17,8 +20,8 @@ interface TalentProfile {
   completionPercentage: number;
   isVerified: boolean;
   verificationStatus: string;
-  idVerificationStatus?: string;       // ADDED
-  livenessVerificationStatus?: string; // ADDED
+  idVerificationStatus?: string;
+  livenessVerificationStatus?: string;
   trustScore: number;
   idVerificationScore: number;
   workHistoryScore: number;
@@ -105,7 +108,6 @@ function TalentDashboardContent() {
     }
   };
 
-  // REMOVED ALERT: Smooth logout with fade out, then redirect to login
   const handleLogout = () => {
     setIsLoggingOut(true);
     if (typeof window !== 'undefined') {
@@ -116,7 +118,6 @@ function TalentDashboardContent() {
     }, 500);
   };
 
-  // Check if fully verified for dynamic badge
   const isFullyVerified = profile?.idVerificationStatus === 'APPROVED' && profile?.livenessVerificationStatus === 'APPROVED';
 
   if (isLoggingOut) {
@@ -181,7 +182,6 @@ function TalentDashboardContent() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4 md:gap-6">
               <Logo />
-              {/* ENHANCED: More visible Back to Website button */}
               <Link href="/" className="hidden md:flex items-center gap-2 text-lg font-bold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#14B8A6] transition-all group">
                 <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -190,8 +190,8 @@ function TalentDashboardContent() {
               </Link>
             </div>
             <div className="flex items-center gap-3 md:gap-4">
-              
-              {/* DYNAMIC VERIFIED BADGE */}
+  {/* ✅ Updated: Wrapped Verified badge and Share button together */}
+            <div className="flex items-center gap-2">
               {isFullyVerified ? (
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800">
                   <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
@@ -203,51 +203,63 @@ function TalentDashboardContent() {
                 <ProfileLevelBadge level={profile.profileLevel} size="sm" />
               )}
               
-              <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
-                <div className="text-right hidden sm:block">
-                  <p className="text-sm font-semibold text-[#111827] dark:text-white">{profile.fullName || 'Talent'}</p>
-                  <p className="text-xs text-[#6B7280] dark:text-gray-400">{profile.email}</p>
-                </div>
-                {profile.profilePhoto ? (
-                  <img src={profile.profilePhoto} alt="Profile" className="w-10 h-10 rounded-full object-cover border-2 border-[#0D9488]" />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-[#0D9488] flex items-center justify-center text-white font-bold text-lg">
-                    {profile.fullName?.charAt(0) || 'T'}
-                  </div>
-                )}
+              {/* ✅ Share Open to Work Button */}
+              <ShareProfileButton talentId={profile.id} fullName={profile.fullName || 'Talent'} />
+            </div>
+            
+            <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
+              <div className="text-right hidden sm:block">
+                <p className="text-sm font-semibold text-[#111827] dark:text-white">{profile.fullName || 'Talent'}</p>
+                <p className="text-xs text-[#6B7280] dark:text-gray-400">{profile.email}</p>
               </div>
+              {profile.profilePhoto ? (
+                <img src={profile.profilePhoto} alt="Profile" className="w-10 h-10 rounded-full object-cover border-2 border-[#0D9488]" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-[#0D9488] flex items-center justify-center text-white font-bold text-lg">
+                  {profile.fullName?.charAt(0) || 'T'}
+                </div>
+              )}
+            </div>
 
-              {/* ENHANCED: More visible Logout button, NO ALERT */}
-              <button 
-                onClick={handleLogout}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-[#111827] dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 font-medium text-sm"
-                title="Sign out"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span className="hidden sm:inline">Sign Out</span>
-              </button>
+            <button 
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-[#111827] dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 font-medium text-sm"
+              title="Sign out"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Navigation Tabs */}
+      {/* UPDATED Navigation Tabs */}
       <div className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex gap-6 md:gap-8 overflow-x-auto no-scrollbar">
-            {['overview', 'browse-jobs', 'contracts', 'payments', 'profile'].map((tab) => (
+          <nav className="flex gap-4 md:gap-6 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'overview', label: 'Overview' },
+              { id: 'discover', label: 'Discover' },
+              { id: 'matches', label: 'Matches' },
+              { id: 'messages', label: 'Messages' },
+              { id: 'interviews', label: 'Interviews' },
+              { id: 'contracts', label: 'Contracts' },
+              { id: 'payments', label: 'Payments' },
+              { id: 'profile', label: 'Profile' }
+            ].map((tab) => (
               <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
                 className={`py-4 px-2 border-b-2 font-medium text-sm capitalize whitespace-nowrap transition-colors ${
-                  activeTab === tab
+                  activeTab === tab.id
                     ? 'border-[#0D9488] text-[#0D9488]'
                     : 'border-transparent text-[#6B7280] dark:text-gray-400 hover:text-[#111827] dark:hover:text-white'
                 }`}
               >
-                {tab === 'browse-jobs' ? 'Browse Jobs' : tab}
+                {tab.label}
               </button>
             ))}
           </nav>
@@ -339,7 +351,8 @@ function TalentDashboardContent() {
                 <Link href="/talent/profile">
                   <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold px-6">Complete Verification</Button>
                 </Link>
-                <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold px-6" onClick={() => setActiveTab('browse-jobs')}>Browse Jobs</Button>
+                {/* UPDATED: Points to new Discover tab */}
+                <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold px-6" onClick={() => setActiveTab('discover')}>Discover Jobs</Button>
               </div>
             </div>
 
@@ -396,53 +409,12 @@ function TalentDashboardContent() {
           </motion.div>
         )}
 
-        {/* NEW: BROWSE JOBS TAB */}
-        {activeTab === 'browse-jobs' && (
-          <BrowseJobsTab />
-        )}
-
-        {/* CONTRACTS TAB (UNCHANGED) */}
-        {activeTab === 'contracts' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-            {/* {/* <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-lg font-bold text-[#111827] dark:text-white">Active Employment Contract</h3>
-                  <p className="text-sm text-[#6B7280] dark:text-gray-400">Issued by TaapHire EOR on behalf of your employer.</p>
-                </div>
-                <span className="px-3 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full text-sm font-semibold flex items-center gap-1">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                  Active & Compliant
-                </span>
-              </div>
-              
-              <div className="grid md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl">
-                  <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider mb-1">Start Date</p>
-                  <p className="font-semibold text-[#111827] dark:text-white">August 1, 2026</p>
-                </div>
-                <div className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl">
-                  <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider mb-1">Role</p>
-                  <p className="font-semibold text-[#111827] dark:text-white">Senior Frontend Engineer</p>
-                </div>
-                <div className="bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl">
-                  <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider mb-1">Gross Salary</p>
-                  <p className="font-semibold text-[#111827] dark:text-white">$3,000.00 / month</p>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center gap-2">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                  Download Contract PDF
-                </Button>
-                <Button variant="outline" className="border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white">
-                  View Statutory Benefits
-                </Button>
-              </div> 
-            </div> */}
-          </motion.div>
-        )}
+        {/* NEW TABS */}
+        {activeTab === 'discover' && <DiscoverTab profile={profile} />}
+        {activeTab === 'matches' && <MatchesTab profile={profile} />}
+        {activeTab === 'messages' && <MessagesTab profile={profile} />}
+        {activeTab === 'interviews' && <InterviewsTab profile={profile} />}
+        {activeTab === 'contracts' && <ContractsTab profile={profile} />}
 
         {/* PAYMENTS TAB (UNCHANGED) */}
         {activeTab === 'payments' && (
@@ -473,18 +445,7 @@ function TalentDashboardContent() {
                     </tr>
                   </thead>
                   {/* <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-                    <tr className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                      <td className="px-6 py-4 text-[#111827] dark:text-white">Oct 28, 2026</td>
-                      <td className="px-6 py-4 text-[#111827] dark:text-white font-medium">TechGlobal Inc.</td>
-                      <td className="px-6 py-4 text-[#111827] dark:text-white font-mono">$2,450.00</td>
-                      <td className="px-6 py-4"><span className="px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 rounded-full text-xs font-semibold">Completed</span></td>
-                      <td className="px-6 py-4 text-right">
-                        <button className="text-[#0D9488] hover:underline text-xs font-medium flex items-center gap-1 ml-auto">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                          Payslip.pdf
-                        </button>
-                      </td>
-                    </tr>
+                    ... (Your existing payments content) ...
                   </tbody> */}
                 </table>
               </div>
@@ -497,12 +458,18 @@ function TalentDashboardContent() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Profile Details</h2>
-              <Link href="/talent/profile">
-                <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center gap-2">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                  Edit Full Profile
-                </Button>
-              </Link>
+              
+              <div className="flex gap-3">
+                <ShareProfileButton talentId={profile.id} fullName={profile.fullName || 'Talent'} />
+                <Link href="/talent/profile">
+                  <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    Edit Full Profile
+                  </Button>
+                </Link>
+              </div>
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
@@ -590,43 +557,116 @@ function TalentDashboardContent() {
   );
 }
 
-// NEW COMPONENT: Browse Jobs Tab
-function BrowseJobsTab() {
-  const [jobs, setJobs] = useState<any[]>([]);
+// ==========================================
+// NEW TAB COMPONENTS
+// ==========================================
+
+// REPLACE the old DiscoverTab with this:
+// ==========================================
+// REPLACE THE OLD DiscoverTab WITH THIS:
+// ==========================================
+function DiscoverTab({ profile }: { profile: any }) {
+  const [cards, setCards] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  const [passedCards, setPassedCards] = useState<any[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(`taaphire_passed_jobs_${profile.id}`);
+      return saved ? JSON.parse(saved) : [];
+    }
+    return [];
+  });
+
+  const [showPassedModal, setShowPassedModal] = useState(false);
+  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [isJobModalOpen, setIsJobModalOpen] = useState(false);
 
   useEffect(() => {
-    fetchJobs();
+    fetchDiscoverJobs();
   }, []);
 
-  const fetchJobs = async () => {
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(`taaphire_passed_jobs_${profile.id}`, JSON.stringify(passedCards));
+    }
+  }, [passedCards, profile.id]);
+
+  const fetchDiscoverJobs = async () => {
     try {
-      const response = await fetch('/api/jobs');
-      const data = await response.json();
-      setJobs(data.jobs || []);
+      // ✅ FIX 1: Pass talentId so the backend can filter out already swiped jobs
+      const res = await fetch(`/api/talent/discover?talentId=${profile.id}`);
+      const data = await res.json();
+      if (data.jobs) {
+        const jobsWithScores = data.jobs.map((job: any) => {
+          const profileSkills = (profile.skills || []).map((s: string) => s.toLowerCase());
+          const jobSkills = (job.skills || []).map((s: string) => s.toLowerCase());
+          
+          const matched = jobSkills.filter((skill: string) => 
+            profileSkills.some((pSkill: string) => pSkill.includes(skill) || skill.includes(pSkill))
+          );
+          
+          const score = jobSkills.length > 0 
+            ? Math.round((matched.length / jobSkills.length) * 100) 
+            : 0;
+
+          return { ...job, matchScore: score };
+        });
+        setCards(jobsWithScores);
+      }
     } catch (error) {
-      console.error('Error fetching jobs:', error);
+      console.error('Failed to fetch real jobs:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleSwipe = async (direction: 'left' | 'right' | 'up' | 'down') => {
+    const swipedCard = cards[0];
+    if (!swipedCard) return;
+
+    // ✅ FIX 2: Prevent duplicate keys in passedCards array
+    if (direction === 'left' || direction === 'down') {
+      setPassedCards(prev => {
+        const filtered = prev.filter(c => c.id !== swipedCard.id);
+        return [swipedCard, ...filtered];
+      });
+    }
+
+    try {
+      await fetch('/api/talent/swipe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          talentId: profile.id,
+          roleBriefId: swipedCard.id,
+          action: direction.toUpperCase(),
+        }),
+      });
+    } catch (error) {
+      console.error('Failed to record swipe:', error);
+    }
+
+    setCards((prev) => prev.slice(1));
+  };
+
+  // ✅ FIX 3: Prevent duplicate keys when restoring a card to the active deck
+  const handleRestoreCard = (restoredCard: any) => {
+    setPassedCards(prev => prev.filter(c => c.id !== restoredCard.id));
+    setCards(prev => {
+      if (prev.some(c => c.id === restoredCard.id)) return prev;
+      return [restoredCard, ...prev];
+    });
+  };
+
+  const handleViewJob = (job: any) => {
+    setSelectedJob(job);
+    setIsJobModalOpen(true);
+  };
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
+      <div className="flex justify-center py-20">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
-      </div>
-    );
-  }
-
-  if (jobs.length === 0) {
-    return (
-      <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
-        <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-        <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No Jobs Available</h3>
-        <p className="text-[#6B7280] dark:text-gray-400">Check back later for new opportunities</p>
       </div>
     );
   }
@@ -634,57 +674,540 @@ function BrowseJobsTab() {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Available Jobs</h2>
-        <span className="text-sm text-[#6B7280] dark:text-gray-400">{jobs.length} positions</span>
+        <div>
+          <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Discover Jobs</h2>
+          <p className="text-sm text-[#6B7280] dark:text-gray-400">
+            {cards.length > 0 ? (
+              <span className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                {cards.length} {cards.length === 1 ? 'job' : 'jobs'} available to swipe
+              </span>
+            ) : (
+              'No more recommendations right now.'
+            )}
+          </p>
+        </div>
+        
+        {passedCards.length > 0 && (
+          <Button 
+            variant="outline" 
+            onClick={() => setShowPassedModal(true)} 
+            className="border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10 flex items-center gap-2"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Passed ({passedCards.length})
+          </Button>
+        )}
       </div>
 
-      <div className="grid gap-6">
-        {jobs.map((job) => (
-          <div key={job.id} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488] dark:hover:border-[#0D9488] transition-all hover:shadow-lg">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
-                <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-2">{job.title}</h3>
-                <p className="text-[#6B7280] dark:text-gray-400 mb-4 line-clamp-2">{job.description}</p>
-                
-                <div className="flex flex-wrap gap-3 mb-4">
-                  <span className="px-3 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm rounded-full font-medium">
-                    {job.employmentType}
-                  </span>
-                  <span className="px-3 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm rounded-full font-medium">
-                    {job.country}
-                  </span>
-                  <span className="px-3 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm rounded-full font-medium">
-                    {job.currency} {job.salaryMin} - {job.salaryMax}
-                  </span>
+      {cards.length === 0 ? (
+        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No more recommendations</h3>
+          <p className="text-[#6B7280] dark:text-gray-400">Check back later for new opportunities!</p>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center min-h-[60vh]">
+          <div className="relative w-full max-w-md h-[520px]">
+            {cards.slice(0, 3).reverse().map((card, index) => {
+              const realIndex = cards.length - 1 - index;
+              const offset = (2 - realIndex) * 8;
+              const rotation = (2 - realIndex) * 4;
+              
+              return (
+                <div 
+                  key={card.id} 
+                  className="absolute inset-0 transition-transform duration-300"
+                  style={{ 
+                    transform: `translateY(${offset}px) rotate(${rotation}deg)`,
+                    zIndex: realIndex 
+                  }}
+                >
+                  <SwipeCard 
+                    card={card} 
+                    onSwipe={handleSwipe} 
+                    onViewDetails={() => handleViewJob(card)}
+                    type="job" 
+                  />
                 </div>
+              );
+            })}
+          </div>
+          
+          <div className="flex gap-6 mt-8">
+            <button 
+              onClick={() => handleSwipe('left')} 
+              className="p-4 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors shadow-sm"
+              aria-label="Pass"
+            >
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <button 
+              onClick={() => handleSwipe('right')} 
+              className="p-4 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors shadow-sm"
+              aria-label="Like"
+            >
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+            </button>
+          </div>
+        </div>
+      )}
 
-                <div className="flex flex-wrap gap-2">
-                  {job.skills?.slice(0, 5).map((skill: string, idx: number) => (
-                    <span key={idx} className="px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs rounded-full">
-                      {skill}
-                    </span>
-                  ))}
-                  {job.skills?.length > 5 && (
-                    <span className="px-2.5 py-1 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs rounded-full">
-                      +{job.skills.length - 5} more
-                    </span>
-                  )}
+      <JobPreviewModal job={selectedJob} isOpen={isJobModalOpen} onClose={() => setIsJobModalOpen(false)} />
+
+      {showPassedModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto border border-gray-200 dark:border-gray-800">
+            <div className="sticky top-0 bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800 p-4 flex items-center justify-between">
+              <h3 className="text-lg font-bold text-[#111827] dark:text-white">Passed Jobs</h3>
+              <button onClick={() => setShowPassedModal(false)} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="p-4 space-y-3">
+              {passedCards.map((card) => (
+                <div key={card.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-800">
+                  <div className="flex-1 pr-4">
+                    <button onClick={() => { handleViewJob(card); setShowPassedModal(false); }} className="font-semibold text-[#111827] dark:text-white hover:text-[#0D9488] hover:underline text-left flex items-center gap-2 group">
+                      {card.title}
+                      <svg className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                    </button>
+                    <p className="text-xs text-[#6B7280] dark:text-gray-400">{card.description}</p>
+                  </div>
+                  <Button size="sm" onClick={() => handleRestoreCard(card)} className="bg-[#0D9488] hover:bg-[#0F766E] text-white whitespace-nowrap">
+                    Restore
+                  </Button>
                 </div>
-              </div>
-
-              <div className="ml-6 flex-shrink-0 self-center">
-                <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
-                  Apply Now
-                </Button>
-              </div>
+              ))}
             </div>
           </div>
-        ))}
+        </div>
+      )}
+    </motion.div>
+  );
+}
+function MatchesTab({ profile }: { profile: any }) {
+  const [matches, setMatches] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // State for the Job Preview Modal
+  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (profile?.id) {
+      fetchMatches();
+    }
+  }, [profile?.id]);
+
+  const fetchMatches = async () => {
+    try {
+      const res = await fetch(`/api/talent/matches?talentId=${profile.id}`);
+      const data = await res.json();
+      setMatches(data.matches || []);
+    } catch (err) {
+      console.error('Failed to fetch matches:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleViewJob = (job: any) => {
+    if (job) {
+      setSelectedJob(job);
+      setIsModalOpen(true);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      transition={{ duration: 0.4 }} 
+      className="space-y-6"
+    >
+      <div>
+        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Your Matches</h2>
+        <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">
+          You and the employer have both swiped right. Start a conversation to finalize the hire!
+        </p>
+      </div>
+
+      {matches.length === 0 ? (
+        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+          <div className="text-5xl mb-4">🎯</div>
+          <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No matches yet</h3>
+          <p className="text-[#6B7280] dark:text-gray-400">Keep swiping on the Discover tab to find your perfect role!</p>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {matches.map((match: any) => (
+            <div 
+              key={match.id} 
+              className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-[#0D9488]/50 transition-all shadow-sm"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  {/* ✅ CLICKABLE JOB TITLE FOR PREVIEW */}
+                  <button
+                    onClick={() => handleViewJob(match.roleBrief)}
+                    className="font-semibold text-lg text-[#111827] dark:text-white hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:underline text-left transition-colors flex items-center gap-2 group"
+                  >
+                    {match.roleBrief?.title || 'Untitled Role'}
+                    <svg className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </button>
+                  
+                  <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">
+                    {match.employer?.companyName || 'Company'} • Matched {new Date(match.createdAt).toLocaleDateString()}
+                  </p>
+                  
+                  {/* Quick Job Details Preview */}
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <span className="px-2 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-xs rounded-full font-medium">
+                      {match.roleBrief?.employmentType?.replace('_', ' ') || 'Contract'}
+                    </span>
+                    <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs rounded-full font-medium">
+                      {match.roleBrief?.country || 'Remote'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Action Button */}
+                <Link href={`/talent/messages?matchId=${match.id}`}>
+                  <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white whitespace-nowrap">
+                    <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    Message
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ✅ Job Preview Modal */}
+      <JobPreviewModal
+        job={selectedJob}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
+    </motion.div>
+  );
+}
+function MessagesTab({ profile }: { profile: any }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+        <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-2">Messages</h3>
+        <p className="text-[#6B7280] dark:text-gray-400">Real-time chat interface will be rendered here.</p>
       </div>
     </motion.div>
   );
 }
+function InterviewsTab({ profile }: { profile: any }) {
+  const [interviews, setInterviews] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [isJobModalOpen, setIsJobModalOpen] = useState(false);
 
+  useEffect(() => {
+    fetchInterviews();
+  }, []);
+
+  const fetchInterviews = async () => {
+    try {
+      const res = await fetch(`/api/interviews?userId=${profile.id}&userType=talent`);
+      const data = await res.json();
+      setInterviews(data.interviews || []);
+    } catch (error) {
+      console.error('Failed to fetch interviews:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleViewJob = (job: any) => {
+    setSelectedJob(job);
+    setIsJobModalOpen(true);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    );
+  }
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">My Interviews</h2>
+        <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">View your upcoming and past interviews</p>
+      </div>
+
+      {interviews.length === 0 ? (
+        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+          <div className="text-5xl mb-4">📅</div>
+          <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No interviews scheduled</h3>
+          <p className="text-[#6B7280] dark:text-gray-400">When employers schedule interviews with you, they will appear here</p>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {interviews.map((interview) => (
+            <div key={interview.id} className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-[#0D9488]/50 transition-all shadow-sm">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  {/* Clickable Job Title */}
+                  <button
+                    onClick={() => handleViewJob(interview.roleBrief)}
+                    className="text-lg font-semibold text-[#0D9488] hover:underline flex items-center gap-2 mb-2"
+                  >
+                    {interview.roleBrief?.title || 'Interview'}
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </button>
+                  
+                  <p className="text-sm text-[#6B7280] dark:text-gray-400 mb-3">
+                    with {interview.match?.employer?.companyName || 'Employer'}
+                  </p>
+
+                  <div className="space-y-2 mb-4">
+                    <div className="flex items-center gap-2 text-sm text-[#111827] dark:text-white">
+                      <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      <span>{new Date(interview.date).toLocaleDateString()} at {interview.time} ({interview.timezone})</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-[#111827] dark:text-white">
+                      <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span>{interview.duration} minutes</span>
+                    </div>
+                    {interview.meetingLink && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                        </svg>
+                        <a href={interview.meetingLink} target="_blank" rel="noopener noreferrer" className="text-[#0D9488] hover:underline">
+                          Join Meeting
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {interview.notes && (
+                    <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-900/50">
+                      <p className="text-sm font-medium text-yellow-800 dark:text-yellow-400">Preparation Notes:</p>
+                      <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">{interview.notes}</p>
+                    </div>
+                  )}
+                </div>
+
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  interview.status === 'SCHEDULED' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                  interview.status === 'CONFIRMED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                  interview.status === 'COMPLETED' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
+                  'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                }`}>
+                  {interview.status}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <JobPreviewModal
+        job={selectedJob}
+        isOpen={isJobModalOpen}
+        onClose={() => setIsJobModalOpen(false)}
+      />
+    </motion.div>
+  );
+}
+function ContractsTab({ profile }: { profile: any }) {
+  const router = useRouter();
+  const [contracts, setContracts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState('ALL');
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (profile?.id) {
+      fetchContracts();
+    }
+  }, [profile?.id]);
+
+  const fetchContracts = async () => {
+    try {
+      const res = await fetch(`/api/contracts?userId=${profile.id}&userType=talent&status=ALL`);
+      if (!res.ok) throw new Error('Failed to fetch');
+      const data = await res.json();
+      setContracts(data.contracts || []);
+    } catch (error) {
+      console.error('Failed to fetch contracts:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAcceptOffer = async (contractId: string) => {
+    if (!confirm('Are you sure you want to accept this contract? This will activate it.')) return;
+    
+    setActionLoading(contractId);
+    try {
+      const res = await fetch('/api/contracts', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contractId,
+          status: 'ACTIVE',
+          userId: profile.id,
+          userName: profile.fullName,
+          userRole: 'TALENT',
+          description: 'CONTRACT_ACCEPTED'
+        }),
+      });
+      
+      if (res.ok) {
+        alert('Contract accepted! You can now start working.');
+        fetchContracts(); // Refresh list
+      }
+    } catch (error) {
+      console.error('Failed to accept contract:', error);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    );
+  }
+
+  const filteredContracts = activeFilter === 'ALL' 
+    ? contracts 
+    : contracts.filter(c => c.status === activeFilter || (activeFilter === 'PENDING' && (c.status === 'PENDING_ACCEPTANCE' || c.status === 'CHANGES_REQUESTED')));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">My Contracts</h2>
+        <div className="flex gap-2 border-b border-gray-200 dark:border-gray-800 pb-1">
+          {[
+            { id: 'ALL', label: 'All' },
+            { id: 'PENDING', label: 'Pending' },
+            { id: 'ACTIVE', label: 'Active' },
+            { id: 'COMPLETED', label: 'Completed' }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveFilter(tab.id)}
+              className={`pb-2 px-3 text-sm font-medium border-b-2 transition-colors ${
+                activeFilter === tab.id 
+                  ? 'border-[#0D9488] text-[#0D9488]' 
+                  : 'border-transparent text-[#6B7280] dark:text-gray-400 hover:text-[#111827] dark:hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {filteredContracts.length === 0 ? (
+        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+          <p className="text-[#6B7280] dark:text-gray-400">No contracts found in this category.</p>
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {filteredContracts.map((contract: any) => {
+            const total = contract.deliverables?.length || 0;
+            const approved = contract.deliverables?.filter((d: any) => d.status === 'APPROVED').length || 0;
+            const progress = total > 0 ? Math.round((approved / total) * 100) : 0;
+
+            return (
+              <div key={contract.id} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488]/50 transition-all">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={`px-2 py-1 text-xs font-bold rounded-full ${
+                        contract.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                        contract.status === 'PENDING_ACCEPTANCE' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                        contract.status === 'COMPLETED' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
+                        'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                      }`}>
+                        {contract.status.replace('_', ' ')}
+                      </span>
+                      <span className="text-xs text-[#6B7280] dark:text-gray-500">
+                        {new Date(contract.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#111827] dark:text-white">{contract.roleBrief?.title || 'Contract'}</h3>
+                    <p className="text-[#6B7280] dark:text-gray-400">{contract.employer?.companyName || 'Employer'}</p>
+                    <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">Start: {new Date(contract.startDate).toLocaleDateString()}</p>
+                    
+                    {contract.status === 'ACTIVE' && (
+                      <div className="mt-4 w-full max-w-xs">
+                        <div className="flex justify-between text-xs font-medium text-[#6B7280] dark:text-gray-400 mb-1">
+                          <span>Progress</span>
+                          <span>{progress}% ({approved}/{total} Deliverables)</span>
+                        </div>
+                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                          <div className="bg-[#0D9488] h-2 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  
+                  <div className="flex flex-col gap-2 min-w-[160px]">
+                    {contract.status === 'PENDING_ACCEPTANCE' && (
+                      <Button 
+                        onClick={() => handleAcceptOffer(contract.id)} 
+                        disabled={actionLoading === contract.id}
+                        className="bg-[#0D9488] hover:bg-[#0F766E] text-white w-full"
+                      >
+                        {actionLoading === contract.id ? 'Processing...' : 'Accept Offer'}
+                      </Button>
+                    )}
+                    
+                    {(contract.status === 'ACTIVE' || contract.status === 'COMPLETED') && (
+                      <Button 
+                        onClick={() => router.push(`/talent/contracts/${contract.id}`)} 
+                        className="bg-[#0D9488] hover:bg-[#0F766E] text-white w-full"
+                      >
+                        Open Workspace
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 export default function TalentDashboard() {
   return (
     <Suspense fallback={

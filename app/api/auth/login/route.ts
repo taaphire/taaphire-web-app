@@ -1,28 +1,37 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
-import { verifyPassword } from '@/lib/auth'; // Ensure you have this helper
+import { verifyPassword } from '@/lib/auth'; 
 import { send2FAEmail } from '@/lib/email';
 
 const prisma = new PrismaClient();
 
 export async function POST(request: Request) {
   try {
-    const { email, password } = await request.json();
+    // ✅ Changed from 'email' to 'identifier'
+    const { identifier, password } = await request.json();
 
-    if (!email || !password) {
-      return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+    if (!identifier || !password) {
+      return NextResponse.json({ error: 'Email/Username and password are required' }, { status: 400 });
     }
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    // ✅ Find user by EITHER email OR username
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: identifier },
+          { username: identifier },
+        ],
+      },
+    });
 
     if (!user) {
-      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+      return NextResponse.json({ error: 'Invalid email/username or password' }, { status: 401 });
     }
 
-    // Verify password (replace with your actual bcrypt comparison logic)
+    // Verify password
     const isValid = await verifyPassword(password, user.passwordHash);
     if (!isValid) {
-      return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
+      return NextResponse.json({ error: 'Invalid email/username or password' }, { status: 401 });
     }
 
     if (!user.isVerified) {
@@ -41,12 +50,13 @@ export async function POST(request: Request) {
       },
     });
 
-    // Send OTP via email
-    await send2FAEmail(email, otp);
+    // ✅ Send OTP to the user's actual email (in case they logged in with username)
+    await send2FAEmail(user.email, otp);
 
     return NextResponse.json({
       success: true,
       requiresMFA: true,
+      email: user.email, // ✅ Return actual email for the frontend MFA step
       message: 'Verification code sent to your email',
     });
   } catch (error) {

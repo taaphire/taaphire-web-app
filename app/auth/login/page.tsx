@@ -10,7 +10,10 @@ import { Input } from '@/components/ui/input';
 function LoginForm() {
   const router = useRouter();
   const [step, setStep] = useState<'credentials' | 'mfa'>('credentials');
-  const [email, setEmail] = useState('');
+  
+  // ✅ Updated state variables
+  const [identifier, setIdentifier] = useState('');
+  const [userEmail, setUserEmail] = useState(''); // Stores the actual email for MFA step
   const [password, setPassword] = useState('');
   const [mfaCode, setMfaCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -25,17 +28,18 @@ function LoginForm() {
       const response = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ identifier, password }), // ✅ Send identifier
       });
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
 
       if (data.requiresMFA) {
+        setUserEmail(data.email); // ✅ Save the email returned from API
         setStep('mfa');
       } else {
         if (typeof window !== 'undefined' && data.session) {
-          localStorage.setItem('taaphire_user_email', email);
+          localStorage.setItem('taaphire_user_email', data.email || identifier);
           localStorage.setItem('taaphire_session', JSON.stringify(data.session));
         }
         router.push('/talent/dashboard');
@@ -56,14 +60,14 @@ function LoginForm() {
       const response = await fetch('/api/auth/mfa-verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, mfaCode }),
+        body: JSON.stringify({ email: userEmail, mfaCode }), // ✅ Use userEmail here
       });
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
 
       if (typeof window !== 'undefined' && data.session) {
-        localStorage.setItem('taaphire_user_email', email);
+        localStorage.setItem('taaphire_user_email', userEmail);
         localStorage.setItem('taaphire_session', JSON.stringify(data.session));
       }
       
@@ -94,15 +98,16 @@ function LoginForm() {
 
           <form onSubmit={handleCredentialsSubmit} className="space-y-4">
             <div>
+              {/* ✅ Updated Label and Input */}
               <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
-                Email Address
+                Email or Username
               </label>
               <Input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
                 required
-                placeholder="you@example.com"
+                placeholder="you@example.com or username"
                 className="w-full"
               />
             </div>
@@ -119,7 +124,6 @@ function LoginForm() {
                 placeholder="••••••••"
                 className="w-full"
               />
-              {/* FORGOT PASSWORD LINK ADDED HERE */}
               <div className="flex justify-end mt-2">
                 <Link href="/auth/forgot-password" className="text-sm text-[#0D9488] hover:underline font-medium">
                   Forgot password?
@@ -146,14 +150,14 @@ function LoginForm() {
           </div>
         </>
       ) : (
-        // ... (MFA Step remains exactly the same as before)
         <>
           <h2 className="text-2xl font-bold text-[#111827] dark:text-white mb-2 text-center">
             Check Your Email
           </h2>
           <p className="text-[#6B7280] dark:text-gray-400 mb-6 text-center text-sm">
             We've sent a 6-digit verification code to <br />
-            <span className="font-semibold text-[#111827] dark:text-white">{email}</span>
+            {/* ✅ Display the actual email where the code was sent */}
+            <span className="font-semibold text-[#111827] dark:text-white">{userEmail}</span>
           </p>
           
           {error && (

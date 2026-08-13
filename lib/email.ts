@@ -81,3 +81,58 @@ export async function send2FAEmail(email: string, code: string) {
 
   console.log('MFA email sent:', data?.id);
 }
+
+// ✅ NEW: Send Match Notification Email
+export async function sendMatchEmail({
+  to,
+  name,
+  matchType,
+  otherPartyName,
+  jobTitle,
+}: {
+  to: string;
+  name: string;
+  matchType: 'talent' | 'employer';
+  otherPartyName: string;
+  jobTitle?: string;
+}) {
+  const dashboardUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${matchType === 'talent' ? 'talent' : 'employer'}/dashboard`;
+
+  const { data, error } = await resend.emails.send({
+    from: 'TaapHire <noreply@support.taaphire.com>',
+    replyTo: 'admin@taaphire.com',
+    to: to,
+    subject: `🎉 It's a Match on TaapHire!`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
+        <h2 style="color: #0D9488;">🎉 It's a Match!</h2>
+        <p>Hi ${name},</p>
+        <p>Great news! You and <strong>${otherPartyName}</strong> have mutually expressed interest.</p>
+        ${jobTitle ? `<p><strong>Role:</strong> ${jobTitle}</p>` : ''}
+        <p>You can now start messaging each other and move forward with the hiring process.</p>
+        
+        <p style="margin: 30px 0;">
+          <a href="${dashboardUrl}"
+            style="background:#0D9488;color:#fff;padding:12px 24px;
+            text-decoration:none;border-radius:6px;display:inline-block; font-weight: bold;">
+            Go to Dashboard
+          </a>
+        </p>
+
+        <p style="margin-top:20px;font-size:12px;color:#666;">
+          Happy hiring!<br/>
+          The TaapHire Team
+        </p>
+      </div>
+    `,
+  });
+
+  if (error) {
+    // We log the error but DO NOT throw it, so the match still succeeds in the database 
+    // even if the email provider has a temporary hiccup.
+    console.error('[Resend Match Email Error]:', error);
+    console.warn('Match email failed to send, but match was created in DB.');
+  } else {
+    console.log('Match email sent successfully:', data?.id);
+  }
+}

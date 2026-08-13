@@ -9,97 +9,80 @@ datasource db {
 }
 
 model User {
-  id                String    @id @default(cuid())
-  email             String    @unique
-  username          String    @unique
-  passwordHash      String
-  isVerified        Boolean   @default(false)
-  verificationToken String?   @unique
-  mfaSecret         String?
-  mfaEnabled        Boolean   @default(false)
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  lastLoginAt       DateTime?
-
-  talentProfile TalentProfile?
-  employer      Employer?
+  id                       String         @id @default(cuid())
+  email                    String         @unique
+  username                 String         @unique
+  passwordHash             String
+  isVerified               Boolean        @default(false)
+  verificationToken        String?        @unique
+  mfaSecret                String?
+  mfaEnabled               Boolean        @default(false)
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+  lastLoginAt              DateTime?
+  emailVerificationExpires DateTime?
+  emailVerificationToken   String?
+  resetPasswordExpires     DateTime?
+  resetPasswordToken       String?
+  twoFactorExpires         DateTime?
+  twoFactorToken           String?
+  employer                 Employer?
+  talentProfile            TalentProfile?
 
   @@index([email])
   @@index([username])
-
-  // Email Verification
-  emailVerificationToken String?
-  emailVerificationExpires DateTime?
-  
-  // Password Reset
-  resetPasswordToken String?
-  resetPasswordExpires DateTime?
-  
-  // 2FA / OTP Login
-  twoFactorToken String?
-  twoFactorExpires DateTime?
 }
 
 model TalentProfile {
-  id           String  @id @default(cuid())
-  userId       String? @unique
-  email        String  @unique
-  phone        String
-  countryCode  String  @default("+234")
-  country      String?
-  fullName     String?
-  profilePhoto String?
-
-  profileLevel         ProfileLevel @default(WAITLIST)
-  completionStep       Int          @default(0)
-  completionPercentage Int          @default(0)
-
-  skills            String[]
-  experience        ExperienceLevel?
-  yearsOfExperience String?
-  seniorityLevel    String?
-  bio               String?
-  hourlyRate        String?
-  availability      Availability     @default(AVAILABLE)
-  linkedinUrl       String?
-  dribbbleUrl       String?
-
-  idVerificationStatus       VerificationStatus @default(NOT_SUBMITTED)
-  livenessVerificationStatus VerificationStatus @default(NOT_SUBMITTED)
-
-  governmentIdUrl  String?
-  livenessCheckUrl String?
-
-  idVerificationNotes       String?
-  livenessVerificationNotes String?
-
-  idVerificationUpdatedAt       DateTime?
-  livenessVerificationUpdatedAt DateTime?
+  id                            String              @id @default(cuid())
+  userId                        String?             @unique
+  email                         String              @unique
+  phone                         String
+  countryCode                   String              @default("+234")
+  country                       String?
+  fullName                      String?
+  profilePhoto                  String?
+  profileLevel                  ProfileLevel        @default(WAITLIST)
+  completionStep                Int                 @default(0)
+  completionPercentage          Int                 @default(0)
+  skills                        String[]
+  experience                    ExperienceLevel?
+  yearsOfExperience             String?
+  seniorityLevel                String?
+  bio                           String?
+  hourlyRate                    String?
+  availability                  Availability        @default(AVAILABLE)
+  linkedinUrl                   String?
+  dribbbleUrl                   String?
+  isVerified                    Boolean             @default(false)
   verifiedAt                    DateTime?
-
-  isVerified         Boolean            @default(false)
-  verificationStatus VerificationStatus @default(NOT_SUBMITTED)
-
-  trustScore          Int @default(0)
-  idVerificationScore Int @default(0)
-  workHistoryScore    Int @default(0)
-
-  verificationAudits VerificationAudit[]
-  projects           Project[]
-
-  aiMatchScore     Float?
-  aiSkillsAnalysis Json?
-
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  lastActiveAt DateTime?
-
-  user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  waitlist          Waitlist?
-  contracts         Contract[]
-  payments          Payment[]
-  employerContracts EmployerContract[]
-  jobApplications   JobApplication[]
+  verificationStatus            VerificationStatus  @default(NOT_SUBMITTED)
+  governmentIdUrl               String?
+  livenessCheckUrl              String?
+  idVerificationNotes           String?
+  trustScore                    Int                 @default(0)
+  idVerificationScore           Int                 @default(0)
+  workHistoryScore              Int                 @default(0)
+  aiMatchScore                  Float?
+  aiSkillsAnalysis              Json?
+  createdAt                     DateTime            @default(now())
+  updatedAt                     DateTime            @updatedAt
+  lastActiveAt                  DateTime?
+  idVerificationUpdatedAt       DateTime?
+  livenessVerificationNotes     String?
+  livenessVerificationUpdatedAt DateTime?
+  idVerificationStatus          VerificationStatus  @default(NOT_SUBMITTED)
+  livenessVerificationStatus    VerificationStatus  @default(NOT_SUBMITTED)
+  contracts                     Contract[]
+  employerContracts             EmployerContract[]
+  jobApplications               JobApplication[]
+  matches                       Match[]
+  payments                      Payment[]
+  projects                      Project[]
+  swipes                        Swipe[]             @relation("TalentSwipes")
+  user                          User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verificationAudits            VerificationAudit[]
+  waitlist                      Waitlist?
 
   @@index([email])
   @@index([userId])
@@ -109,20 +92,19 @@ model TalentProfile {
 }
 
 model VerificationAudit {
-  id               String   @id @default(cuid())
+  id               String        @id @default(cuid())
   talentId         String
   verificationType String
   previousStatus   String
   newStatus        String
   adminUser        String?
   reason           String?
-  createdAt        DateTime @default(now())
-
-  talent TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  createdAt        DateTime      @default(now())
+  talent           TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
 }
 
 model Project {
-  id          String    @id @default(cuid())
+  id          String        @id @default(cuid())
   talentId    String
   title       String
   description String?
@@ -130,31 +112,94 @@ model Project {
   projectUrl  String?
   skills      String[]
   completedAt DateTime?
-  createdAt   DateTime  @default(now())
-
-  talent TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  talent      TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
 
   @@index([talentId])
 }
 
 model Contract {
-  id           String         @id @default(cuid())
-  talentId     String
-  status       ContractStatus @default(DRAFT)
-  contractUrl  String?
-  startDate    DateTime?
-  endDate      DateTime?
-  salary       String?
-  currency     String?
-  employerName String?
-  signedAt     DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-
-  talent TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  id                  String                @id @default(cuid())
+  talentId            String
+  status              ContractStatus        @default(DRAFT)
+  startDate           DateTime
+  endDate             DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  activatedAt         DateTime?
+  additionalTerms     String?
+  completedAt         DateTime?
+  confidentiality     String?
+  contractNumber      String                @unique
+  contractType        String
+  employerId          String
+  expectedOutcomes    String?
+  interviewId         String?               @unique
+  ipTerms             String?
+  location            String?
+  responsibilities    String?
+  roleBriefId         String
+  roleDescription     String?
+  scopeOfWork         String?
+  terminationTerms    String?
+  timezone            String?
+  title               String
+  workArrangement     String
+  workingDays         String?
+  workingExpectations String?
+  workingHours        String?
+  employer            Employer              @relation(fields: [employerId], references: [id])
+  interview           Interview?            @relation(fields: [interviewId], references: [id])
+  roleBrief           RoleBrief             @relation(fields: [roleBriefId], references: [id])
+  talent              TalentProfile         @relation(fields: [talentId], references: [id])
+  activities          ContractActivity[]
+  deliverables        ContractDeliverable[]
 
   @@index([talentId])
+  @@index([employerId])
   @@index([status])
+}
+
+model ContractDeliverable {
+  id                 String            @id @default(cuid())
+  contractId         String
+  title              String
+  description        String
+  dueDate            DateTime
+  acceptanceCriteria String
+  status             DeliverableStatus @default(NOT_STARTED)
+  submittedAt        DateTime?
+  approvedAt         DateTime?
+  blockerReason      String?
+  employerFeedback   String?
+  paymentAmount      Float?
+  paymentCurrency    String?
+  paymentReleasedAt  DateTime?
+  paymentStatus      String            @default("PENDING")
+  submissionFiles    Json?
+  submissionNotes    String?
+  submissionUrl      String?
+  contract           Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([contractId])
+  @@index([status])
+  @@index([paymentStatus])
+}
+
+model ContractActivity {
+  id          String       @id @default(cuid())
+  contractId  String
+  userId      String
+  userName    String
+  userRole    String
+  type        ActivityType
+  description String
+  metadata    Json?
+  createdAt   DateTime     @default(now())
+  contract    Contract     @relation(fields: [contractId], references: [id], onDelete: Cascade)
+
+  @@index([contractId])
+  @@index([createdAt])
 }
 
 model Payment {
@@ -168,32 +213,30 @@ model Payment {
   description String?
   contractId  String?
   createdAt   DateTime      @default(now())
-
-  talent TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  talent      TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
 
   @@index([talentId])
   @@index([status])
 }
 
 model Waitlist {
-  id                String       @id @default(cuid())
+  id                String         @id @default(cuid())
   fullName          String
-  email             String       @unique
+  email             String         @unique
   phone             String
   countryCode       String
   audience          AudienceType
   skills            String[]
   company           String?
   role              String?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
   dribbbleUrl       String?
   linkedinUrl       String?
   yearsOfExperience String?
   seniorityLevel    String?
-
-  talentProfileId String?        @unique
-  talentProfile   TalentProfile? @relation(fields: [talentProfileId], references: [id])
+  talentProfileId   String?        @unique
+  talentProfile     TalentProfile? @relation(fields: [talentProfileId], references: [id])
 
   @@index([audience])
   @@index([createdAt])
@@ -206,94 +249,86 @@ model Analytics {
   createdAt DateTime @default(now())
 }
 
-// ==========================================
-// EMPLOYER SIDE MODELS
-// ==========================================
-
 model Employer {
-  id          String  @id @default(cuid())
-  userId      String  @unique
-  companyName String
-  companySize String?
-  industry    String?
-  country     String
-  website     String?
-  taxId       String?
-
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  companyName        String
+  companySize        String?
+  industry           String?
+  country            String
+  website            String?
+  taxId              String?
   isVerified         Boolean            @default(false)
   verificationStatus VerificationStatus @default(PENDING)
   verifiedAt         DateTime?
-
-  billingEmail   String?
-  billingAddress String?
-  paymentMethod  String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roleBriefs      RoleBrief[]
-  contracts       EmployerContract[]
-  invoices        Invoice[]
-  jobApplications JobApplication[]
+  billingEmail       String?
+  billingAddress     String?
+  paymentMethod      String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  allContracts       Contract[]
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contracts          EmployerContract[]
+  invoices           Invoice[]
+  jobApplications    JobApplication[]
+  matches            Match[]
+  roleBriefs         RoleBrief[]
+  swipes             Swipe[]            @relation("EmployerSwipes")
 
   @@index([userId])
   @@index([isVerified])
 }
 
 model RoleBrief {
-  id              String           @id @default(cuid())
-  employerId      String
-  title           String
-  description     String
-  country         String
-  employmentType  EmploymentType
-  salaryMin       Float
-  salaryMax       Float
-  currency        String           @default("USD")
-  startDate       DateTime?
-  skills          String[]
-  experienceLevel ExperienceLevel?
-  status          RoleStatus       @default(DRAFT)
-
+  id               String            @id @default(cuid())
+  employerId       String
+  title            String
+  description      String
+  country          String
+  employmentType   EmploymentType
+  salaryMin        Float
+  salaryMax        Float
+  currency         String            @default("USD")
+  startDate        DateTime?
+  skills           String[]
+  experienceLevel  ExperienceLevel?
+  status           RoleStatus        @default(DRAFT)
   matchedTalents   String[]
   selectedTalentId String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  employer        Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
-  contract        EmployerContract?
-  jobApplications JobApplication[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  contracts        Contract[]
+  contract         EmployerContract?
+  interviews       Interview[]
+  jobApplications  JobApplication[]
+  matches          Match?
+  employer         Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  swipes           Swipe[]
 
   @@index([employerId])
   @@index([status])
 }
 
-// FIXED: 1-to-1 relation owned by EmployerContract via applicationId
 model EmployerContract {
-  id            String  @id @default(cuid())
-  roleBriefId   String  @unique
-  talentId      String
-  employerId    String
-  applicationId String? @unique
-
-  status         ContractStatus @default(DRAFT)
-  contractUrl    String?
-  signedAt       DateTime?
-  startDate      DateTime
-  endDate        DateTime?
-  grossSalary    Float
-  currency       String
-  employmentType EmploymentType
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
+  id               String            @id @default(cuid())
+  roleBriefId      String            @unique
+  talentId         String
+  employerId       String
+  status           ContractStatus    @default(DRAFT)
+  contractUrl      String?
+  signedAt         DateTime?
+  startDate        DateTime
+  endDate          DateTime?
+  grossSalary      Float
+  currency         String
+  employmentType   EmploymentType
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  applicationId    String?           @unique
+  application      JobApplication?   @relation(fields: [applicationId], references: [id])
+  employer         Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
   roleBrief        RoleBrief         @relation(fields: [roleBriefId], references: [id])
   talent           TalentProfile     @relation(fields: [talentId], references: [id], onDelete: Cascade)
-  employer         Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
-  application      JobApplication?   @relation(fields: [applicationId], references: [id])
   paymentSchedules PaymentSchedule[]
 
   @@index([roleBriefId])
@@ -303,36 +338,30 @@ model EmployerContract {
 }
 
 model Invoice {
-  id            String        @id @default(cuid())
-  employerId    String
-  invoiceNumber String        @unique
-  amount        Float
-  currency      String        @default("USD")
-  status        InvoiceStatus @default(PENDING)
-  dueDate       DateTime
-  issuedDate    DateTime      @default(now())
-  paidDate      DateTime?
-
-  salaryAmount   Float
-  statutoryCosts Float
-  serviceFee     Float
-
+  id                 String        @id @default(cuid())
+  employerId         String
+  invoiceNumber      String        @unique
+  amount             Float
+  currency           String        @default("USD")
+  status             InvoiceStatus @default(PENDING)
+  dueDate            DateTime
+  issuedDate         DateTime      @default(now())
+  paidDate           DateTime?
+  salaryAmount       Float
+  statutoryCosts     Float
+  serviceFee         Float
   billingPeriodStart DateTime
   billingPeriodEnd   DateTime
-
-  invoiceUrl String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  employer Employer @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  invoiceUrl         String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  employer           Employer      @relation(fields: [employerId], references: [id], onDelete: Cascade)
 
   @@index([employerId])
   @@index([status])
   @@index([invoiceNumber])
 }
 
-// FIXED: Removed contractId. The relation is now cleanly handled by applicationId in EmployerContract
 model JobApplication {
   id              String            @id @default(cuid())
   roleBriefId     String
@@ -347,12 +376,11 @@ model JobApplication {
   rejectedAt      DateTime?
   rejectionReason String?
   notes           String?
-
-  roleBrief  RoleBrief         @relation(fields: [roleBriefId], references: [id], onDelete: Cascade)
-  talent     TalentProfile     @relation(fields: [talentId], references: [id], onDelete: Cascade)
-  employer   Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
-  contract   EmployerContract? // Simple back-relation, no fields/references needed
-  worksheets Worksheet[]
+  contract        EmployerContract?
+  employer        Employer          @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  roleBrief       RoleBrief         @relation(fields: [roleBriefId], references: [id], onDelete: Cascade)
+  talent          TalentProfile     @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  worksheets      Worksheet[]
 
   @@index([roleBriefId])
   @@index([talentId])
@@ -361,40 +389,38 @@ model JobApplication {
 }
 
 model Worksheet {
-  id             String          @id @default(cuid())
-  applicationId  String
-  title          String
-  description    String
-  hoursWorked    Float
-  deliverables   String?
-  status         WorksheetStatus @default(SUBMITTED)
-  submittedAt    DateTime        @default(now())
-  reviewedAt     DateTime?
-  reviewedBy     String?
-  reviewNotes    String?
-  approvedAmount Float?
-
-  application      JobApplication    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  id               String            @id @default(cuid())
+  applicationId    String
+  title            String
+  description      String
+  hoursWorked      Float
+  deliverables     String?
+  status           WorksheetStatus   @default(SUBMITTED)
+  submittedAt      DateTime          @default(now())
+  reviewedAt       DateTime?
+  reviewedBy       String?
+  reviewNotes      String?
+  approvedAmount   Float?
   paymentRelease   PaymentRelease?
   paymentSchedules PaymentSchedule[]
+  application      JobApplication    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 
   @@index([applicationId])
   @@index([status])
 }
 
 model PaymentSchedule {
-  id            String        @id @default(cuid())
-  contractId    String
-  milestoneName String
-  amount        Float
-  dueDate       DateTime
-  status        PaymentStatus @default(PENDING)
-  paidAt        DateTime?
-  worksheetId   String?
-
+  id             String           @id @default(cuid())
+  contractId     String
+  milestoneName  String
+  amount         Float
+  dueDate        DateTime
+  status         PaymentStatus    @default(PENDING)
+  paidAt         DateTime?
+  worksheetId    String?
+  paymentRelease PaymentRelease?
   contract       EmployerContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
   worksheet      Worksheet?       @relation(fields: [worksheetId], references: [id])
-  paymentRelease PaymentRelease?
 
   @@index([contractId])
   @@index([status])
@@ -411,16 +437,160 @@ model PaymentRelease {
   releasedAt    DateTime?
   processedAt   DateTime?
   transactionId String?
-
-  worksheet Worksheet?       @relation(fields: [worksheetId], references: [id])
-  schedule  PaymentSchedule? @relation(fields: [scheduleId], references: [id])
+  schedule      PaymentSchedule?     @relation(fields: [scheduleId], references: [id])
+  worksheet     Worksheet?           @relation(fields: [worksheetId], references: [id])
 
   @@index([status])
 }
 
-// ==========================================
-// ENUMS
-// ==========================================
+model Swipe {
+  id            String         @id @default(cuid())
+  swipedId      String
+  roleBriefId   String?
+  type          SwipeType
+  action        SwipeAction
+  createdAt     DateTime       @default(now())
+  employerId    String?
+  talentId      String?
+  employer      Employer?      @relation("EmployerSwipes", fields: [employerId], references: [id], onDelete: Cascade)
+  roleBrief     RoleBrief?     @relation(fields: [roleBriefId], references: [id], onDelete: Cascade)
+  talentProfile TalentProfile? @relation("TalentSwipes", fields: [talentId], references: [id], onDelete: Cascade)
+
+  @@index([talentId, swipedId, type])
+  @@index([employerId, swipedId, type])
+}
+
+model Match {
+  id           String           @id @default(cuid())
+  talentId     String
+  employerId   String
+  roleBriefId  String           @unique
+  status       MatchStatus      @default(MATCHED)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  conversation Conversation?
+  pipeline     HiringPipeline[]
+  interviews   Interview[]
+  employer     Employer         @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  roleBrief    RoleBrief        @relation(fields: [roleBriefId], references: [id], onDelete: Cascade)
+  talent       TalentProfile    @relation(fields: [talentId], references: [id], onDelete: Cascade)
+
+  @@index([talentId])
+  @@index([employerId])
+  @@index([status])
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  matchId       String    @unique
+  talentId      String
+  employerId    String
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  match         Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  messages      Message[]
+
+  @@index([talentId])
+  @@index([employerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  type           MessageType  @default(TEXT)
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+}
+
+model HiringPipeline {
+  id        String         @id @default(cuid())
+  matchId   String
+  status    PipelineStatus
+  notes     String?
+  updatedBy String
+  createdAt DateTime       @default(now())
+  match     Match          @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId])
+}
+
+model Interview {
+  id            String          @id @default(cuid())
+  matchId       String
+  timezone      String
+  type          InterviewType
+  notes         String?
+  status        InterviewStatus @default(SCHEDULED)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  date          DateTime
+  duration      Int
+  meetingId     String?
+  meetingLink   String?
+  prepDocuments Json?
+  roleBriefId   String
+  scheduledBy   String
+  scheduledWith String
+  time          String
+  contract      Contract?
+  match         Match           @relation(fields: [matchId], references: [id])
+  roleBrief     RoleBrief       @relation(fields: [roleBriefId], references: [id])
+}
+
+enum ContractStatus {
+  DRAFT
+  PENDING_ACCEPTANCE
+  CHANGES_REQUESTED
+  ACTIVE
+  COMPLETED
+  TERMINATED
+  DECLINED
+}
+
+enum DeliverableStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  BLOCKED
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+}
+
+enum ActivityType {
+  CONTRACT_CREATED
+  CONTRACT_SENT
+  CONTRACT_VIEWED
+  CHANGES_REQUESTED
+  CONTRACT_ACCEPTED
+  CONTRACT_ACTIVATED
+  PROGRESS_UPDATED
+  DELIVERABLE_SUBMITTED
+  EMPLOYER_REQUESTED_CHANGES
+  DELIVERABLE_APPROVED
+  DELIVERABLE_BLOCKED
+  DELIVERABLE_UNBLOCKED
+  CONTRACT_COMPLETED
+}
 
 enum AudienceType {
   TALENT
@@ -454,20 +624,12 @@ enum Availability {
 }
 
 enum VerificationStatus {
-  NOT_SUBMITTED
   PENDING
   IN_REVIEW
   APPROVED
   REJECTED
+  NOT_SUBMITTED
   RESUBMIT
-}
-
-enum ContractStatus {
-  DRAFT
-  PENDING_SIGNATURE
-  ACTIVE
-  COMPLETED
-  TERMINATED
 }
 
 enum PaymentStatus {
@@ -525,4 +687,89 @@ enum PaymentReleaseStatus {
   COMPLETED
   FAILED
   CANCELLED
+}
+
+enum SwipeType {
+  TALENT_SWIPE_JOB
+  EMPLOYER_SWIPE_TALENT
+}
+
+enum SwipeAction {
+  LEFT
+  RIGHT
+  UP
+  DOWN
+}
+
+enum MatchStatus {
+  MATCHED
+  INTERVIEWING
+  OFFER_SENT
+  OFFER_ACCEPTED
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum MessageType {
+  TEXT
+  SYSTEM
+  FILE
+}
+
+enum NotificationType {
+  NEW_MATCH
+  NEW_MESSAGE
+  INTERVIEW_INVITE
+  INTERVIEW_RESCHEDULED
+  INTERVIEW_REMINDER
+  INTERVIEW_RESULT
+  OFFER_SENT
+  OFFER_ACCEPTED
+  CONTRACT_READY
+  CONTRACT_APPROVED
+  PAYMENT_FUNDED
+  CANDIDATE_HIRED
+}
+
+enum PipelineStatus {
+  MATCH_CREATED
+  WAITING_FOR_EMPLOYER
+  EMPLOYER_REVIEWING
+  INTERVIEW_REQUESTED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_REMINDER
+  INTERVIEW_COMPLETED
+  TECHNICAL_ASSESSMENT
+  ASSESSMENT_SUBMITTED
+  PASSED_INTERVIEW
+  OFFER_SENT
+  OFFER_ACCEPTED
+  BACKGROUND_CHECK
+  CONTRACT_PREPARING
+  WAITING_EMPLOYER_FUNDING
+  ADMIN_CONTRACT_REVIEW
+  CONTRACT_APPROVED
+  CONTRACT_SIGNED
+  READY_FOR_ONBOARDING
+  HIRED
+  ACTIVE_CONTRACT
+}
+
+enum InterviewType {
+  GOOGLE_MEET
+  ZOOM
+  MICROSOFT_TEAMS
+  PHONE
+  PHYSICAL
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+  CONFIRMED
+  NO_SHOW
+  NOT_SELECTED
 }
