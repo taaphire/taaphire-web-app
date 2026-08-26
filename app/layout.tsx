@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/shared/theme-provider';
+import { Suspense } from 'react';
+import { TrafficTracker } from '@/components/shared/TrafficTracker';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -46,6 +48,10 @@ export default function RootLayout({
         className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
+        <Suspense fallback={null}>
+          <TrafficTracker />
+        </Suspense>
+
         <ThemeProvider>
           {children}
         </ThemeProvider>

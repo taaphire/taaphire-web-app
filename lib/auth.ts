@@ -64,3 +64,14 @@ export function clearMFAPending() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem('taaphire_mfa_pending');
 }
+export function getServerSession(request: Request): UserSession | null {
+  const authHeader = request.headers.get('authorization');
+  if (!authHeader) return null;
+  
+  try {
+    const token = authHeader.split(' ')[1];
+    return JSON.parse(token);
+  } catch {
+    return null;
+  }
+}

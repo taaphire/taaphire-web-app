@@ -24,10 +24,23 @@ function RegisterForm() {
     setError('');
 
     try {
+      // ✅ 1. Read attribution data from localStorage
+      const storedAttribution = typeof window !== 'undefined' 
+        ? localStorage.getItem('taaphire_traffic_attribution') 
+        : null;
+      
+      const attribution = storedAttribution ? JSON.parse(storedAttribution) : null;
+
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, username, password }),
+        // ✅ 2. Include the attribution object in the request body
+        body: JSON.stringify({ 
+          email, 
+          username, 
+          password,
+          attribution 
+        }),
       });
 
       const data = await response.json();
@@ -36,14 +49,16 @@ function RegisterForm() {
       // Auto-login immediately
       setUserSession(data.session);
       
-      // Clear pending email and redirect to dashboard
+      // ✅ 3. Clear pending email AND attribution data after successful signup
       if (typeof window !== 'undefined') {
         localStorage.removeItem('taaphire_pending_email');
+        localStorage.removeItem('taaphire_traffic_attribution');
       }
+      
       router.push('/talent/dashboard');
       
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || 'Failed to create account');
     } finally {
       setIsLoading(false);
     }

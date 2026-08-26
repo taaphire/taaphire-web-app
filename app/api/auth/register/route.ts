@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma'; // ✅ Use the shared singleton to prevent connection drops
 import { hashPassword } from '@/lib/auth';
 import { sendVerificationEmail } from '@/lib/email';
 import crypto from 'crypto';
 
-const prisma = new PrismaClient();
-
 export async function POST(request: Request) {
   try {
-    const { username, password, email } = await request.json();
+    const { username, password, email, attribution } = await request.json();
 
     if (!username || !password || !email) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -30,6 +28,16 @@ export async function POST(request: Request) {
     // Generate a secure random token for email verification
     const verificationToken = crypto.randomUUID();
 
+    // ✅ 1. Use undefined instead of null, or conditionally spread it below
+    const dbAttribution = attribution ? {
+      source: attribution.utm_source || 'unknown',
+      medium: attribution.utm_medium || 'unknown',
+      campaign: attribution.utm_campaign || 'unknown',
+      landingUrl: attribution.landingUrl || '',
+      referrer: attribution.ref || null,
+      timestamp: attribution.timestamp || new Date().toISOString()
+    } : undefined;
+
     // Create user with isVerified: false
     const user = await prisma.user.create({
       data: {
@@ -38,14 +46,21 @@ export async function POST(request: Request) {
         passwordHash,
         isVerified: false,
         verificationToken, 
+        referralSource: attribution?.ref || 'organic',
+        // ✅ 2. Conditionally include utmData only if it exists
+        ...(dbAttribution && { utmData: dbAttribution }),
       },
     });
 
-    // Link to existing TalentProfile
-    await prisma.talentProfile.update({
-      where: { email },
-      data: { userId: user.id },
-    });
+    // Link to existing TalentProfile (wrapped in try/catch in case it doesn't exist yet)
+    try {
+      await prisma.talentProfile.update({
+        where: { email },
+        data: { userId: user.id },
+      });
+    } catch (profileError) {
+      console.log('No existing talent profile to link, which is fine.');
+    }
 
     // Send verification email
     await sendVerificationEmail(email, verificationToken);

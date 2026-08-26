@@ -28,6 +28,8 @@ model User {
   twoFactorToken           String?
   employer                 Employer?
   talentProfile            TalentProfile?
+  referralSource           String? // e.g., 'talent_cmrz7trya...' or 'organic'
+  utmData                  Json? // Stores the full UTM object
 
   @@index([email])
   @@index([username])
@@ -772,4 +774,93 @@ enum InterviewStatus {
   CONFIRMED
   NO_SHOW
   NOT_SELECTED
+}
+
+// Add these models to your existing prisma/schema.prisma
+
+model BlogPost {
+  id            String     @id @default(cuid())
+  title         String
+  slug          String     @unique
+  excerpt       String?    @db.Text
+  content       String     @db.Text
+  featuredImage String?
+  authorId      String?
+  authorName    String // Stored for simplicity, can link to User later
+  categoryId    String?
+  status        PostStatus @default(DRAFT)
+  publishedAt   DateTime?
+  scheduledFor  DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  archivedAt    DateTime?
+
+  // SEO Fields
+  seoTitle       String?
+  seoDescription String?  @db.Text
+  keywords       String[]
+  primaryKeyword String?
+
+  // Metadata
+  readTime Int @default(0) // in minutes
+  views    Int @default(0)
+
+  // Relationships
+  category BlogCategory? @relation(fields: [categoryId], references: [id])
+  tags     BlogTag[]     @relation("PostTags")
+  viewsLog BlogView[]
+
+  @@index([slug])
+  @@index([status])
+  @@index([categoryId])
+  @@index([publishedAt])
+  @@index([keywords])
+}
+
+model BlogCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?  @db.Text
+  icon        String? // Emoji or icon identifier
+  color       String?  @default("#0D9488")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  posts BlogPost[]
+
+  @@index([slug])
+}
+
+model BlogTag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  posts BlogPost[] @relation("PostTags")
+
+  @@index([slug])
+}
+
+model BlogView {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String? // null for anonymous
+  ipAddress String?
+  userAgent String?
+  viewedAt  DateTime @default(now())
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([viewedAt])
+  @@index([userId])
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
 }

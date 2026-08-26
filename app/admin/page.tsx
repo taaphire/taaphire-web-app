@@ -66,7 +66,8 @@ export default function AdminDashboard() {
     { label: 'Total Signups', value: stats.totalSignups, icon: '👥', color: 'bg-[#0D9488]' },
     { label: 'Talent', value: stats.talentCount, icon: '', color: 'bg-blue-500' },
     { label: 'Hiring', value: stats.hiringCount, icon: '', color: 'bg-[#F97316]' },
-    { label: 'This Week', value: stats.signupsByDate.slice(-7).reduce((sum, d) => sum + d.count, 0), icon: '', color: 'bg-purple-500' },
+    { label: 'This Week', // ✅ NEW (Safe fallback prevents the crash)
+value: (stats.signupsByDate || []).slice(-7).reduce((sum: number, d: any) => sum + (d.count || 0), 0), icon: '', color: 'bg-purple-500' },
   ];
 
   return (

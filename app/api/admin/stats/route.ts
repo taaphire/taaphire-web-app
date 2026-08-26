@@ -1,15 +1,5 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-const prisma = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
+import { prisma } from '@/lib/prisma'; // ✅ Use the shared singleton
 
 export async function GET() {
   try {
@@ -44,8 +34,8 @@ export async function GET() {
 
     // Process skills data
     const skillCount: Record<string, number> = {};
-    skillsData.forEach((entry) => {
-      entry.skills.forEach((skill) => {
+    skillsData.forEach((entry: any) => {
+      entry.skills.forEach((skill: string) => {
         skillCount[skill] = (skillCount[skill] || 0) + 1;
       });
     });
@@ -56,7 +46,7 @@ export async function GET() {
 
     // Process country data
     const countryCount: Record<string, number> = {};
-    countryData.forEach((entry) => {
+    countryData.forEach((entry: any) => {
       countryCount[entry.countryCode] = (countryCount[entry.countryCode] || 0) + 1;
     });
     const topCountries = Object.entries(countryCount)
@@ -65,7 +55,7 @@ export async function GET() {
       .map(([name, count]) => ({ name, count }));
 
     // Process signups by date
-    const signupsByDateFormatted = signupsByDate.map((item) => ({
+    const signupsByDateFormatted = signupsByDate.map((item: any) => ({
       date: new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       count: item._count.id,
     }));

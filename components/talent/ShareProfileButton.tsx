@@ -7,7 +7,9 @@ export function ShareProfileButton({ talentId, fullName }: { talentId: string; f
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
-    const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/employer/signup?ref=${talentId}`;
+    // Inside the component, update the shareUrl generation:
+    const shareUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'https://taaphire.com'}/employer/signup?ref=${talentId}&utm_source=social&utm_medium=profile_share&utm_campaign=talent_referral`;
+
     const shareText = `Hi! I'm ${fullName}, and I'm open to new opportunities. Check out my profile and hire top verified talent on TaapHire: ${shareUrl}`;
 
     if (navigator.share) {
