@@ -161,48 +161,54 @@ export default function BlogDashboard() {
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
       {/* Header & Tabs */}
-      <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] dark:text-white">
-            Knowledge Base
-          </h1>
-          <p className="text-[#6B7280] dark:text-gray-400 mt-2">
-            Manage articles, categories, and track performance
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-3">
-          {/* Tab Switcher */}
-          <div className="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg flex">
-            <button
-              onClick={() => setActiveTab('articles')}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === 'articles' ? 'bg-white dark:bg-gray-700 text-[#111827] dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              Articles
-            </button>
-            <button
-              onClick={() => setActiveTab('categories')}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === 'categories' ? 'bg-white dark:bg-gray-700 text-[#111827] dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
-              }`}
-            >
-              Categories
-            </button>
-          </div>
+      {/* Header & Tabs */}
+<div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div>
+    <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] dark:text-white">
+      Welcome to TaapHire Blog CMS📚
+    </h1>
+    <p className="text-[#6B7280] dark:text-gray-400 mt-2">
+      Manage articles, categories, and track performance
+    </p>
+  </div>
+  
+  <div className="flex items-center gap-3">
+    {/* View Live Blog / Knowledge Base Button */}
+    <Link href="/knowledge-base" target="_blank" rel="noopener noreferrer">
+      <Button variant="outline" className="border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
+        View Live Blog ↗
+      </Button>
+    </Link>
 
-          {activeTab === 'articles' && (
-            <Link href="/admin/content/knowledge-base/new">
-              <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
-                + New Article
-              </Button>
-            </Link>
-          )}
-        </div>
-      </div>
+    {/* Tab Switcher */}
+    <div className="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg flex">
+      <button
+        onClick={() => setActiveTab('articles')}
+        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+          activeTab === 'articles' ? 'bg-white dark:bg-gray-700 text-[#111827] dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
+        }`}
+      >
+        Articles
+      </button>
+      <button
+        onClick={() => setActiveTab('categories')}
+        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+          activeTab === 'categories' ? 'bg-white dark:bg-gray-700 text-[#111827] dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700'
+        }`}
+      >
+        Categories
+      </button>
+    </div>
 
-      {/* ================= ARTICLES TAB ================= */}
+    {/* Always visible + New Article Button */}
+    <Link href="/blog-admin/content/knowledge-base/new">
+      <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
+        + New Article
+      </Button>
+    </Link>
+  </div>
+</div>     
+{/* ================= ARTICLES TAB ================= */}
       {activeTab === 'articles' && (
         <>
           {/* Stats */}
@@ -287,7 +293,7 @@ export default function BlogDashboard() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex gap-2">
-                          <Link href={`/admin/content/knowledge-base/edit/${post.id}`} className="text-[#0D9488] hover:text-[#0F766E] text-sm font-medium">
+                          <Link href={`/blog-admin/content/knowledge-base/edit/${post.id}`} className="text-[#0D9488] hover:text-[#0F766E] text-sm font-medium">
                             Edit
                           </Link>
                           {post.status === 'PUBLISHED' && (

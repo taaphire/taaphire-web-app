@@ -53,7 +53,7 @@ export default function EditArticlePage() {
     return {};
   };
 
-  useEffect(() => {
+  useEffect(() => {-
     fetchArticle();
     fetchCategories();
     fetchTags();
@@ -165,7 +165,7 @@ export default function EditArticlePage() {
 
       // Show success and redirect
       alert('Article updated successfully!');
-      window.location.href = '/admin/content/knowledge-base';
+      window.location.href = '/blog-admin/content/knowledge-base';
     } catch (error: any) {
       console.error('Error updating post:', error);
       setErrorMessage(error.message);
@@ -200,7 +200,7 @@ export default function EditArticlePage() {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">{errorMessage}</p>
-          <Link href="/admin/content/knowledge-base">
+          <Link href="/blog-admin/content/knowledge-base">
             <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
               Back to Dashboard
             </Button>
@@ -219,7 +219,7 @@ export default function EditArticlePage() {
         </div>
         <div className="flex gap-3">
           <button
-            onClick={() => window.location.href = '/admin/content/knowledge-base'}
+            onClick={() => window.location.href = '/blog-admin/content/knowledge-base'}
             className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm font-medium text-[#111827] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             Cancel

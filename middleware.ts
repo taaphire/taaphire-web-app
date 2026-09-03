@@ -4,7 +4,9 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only protect admin routes (except login)
+  // ==========================================
+  // PROTECT MAIN ADMIN ROUTES
+  // ==========================================
   if (pathname.startsWith('/admin')) {
     // Allow access to login page
     if (pathname === '/admin/login') {
@@ -22,9 +24,29 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  // ==========================================
+  // PROTECT BLOG ADMIN ROUTES
+  // ==========================================
+  if (pathname.startsWith('/blog-admin')) {
+    // Allow access to login page
+    if (pathname === '/blog-admin/login') {
+      return NextResponse.next();
+    }
+
+    // Check for blog admin auth cookie
+    const blogAdminAuth = request.cookies.get('blog_admin_auth');
+    
+    if (!blogAdminAuth || blogAdminAuth.value !== process.env.BLOG_ADMIN_PASSWORD) {
+      // Redirect to login with return URL
+      const loginUrl = new URL('/blog-admin/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/blog-admin/:path*'],
 };

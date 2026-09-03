@@ -45,7 +45,7 @@ export default function NewArticlePage() {
     keywords: [] as string[],
   });
 
-    const getAuthHeaders = (): Record<string, string> => {
+  const getAuthHeaders = (): Record<string, string> => {
     if (typeof window !== 'undefined') {
       const session = localStorage.getItem('taaphire_session');
       if (session) {
@@ -228,11 +228,11 @@ export default function NewArticlePage() {
               </a>
             )}
             
-            {/* ✅ 3. HARD REDIRECT: window.location.replace is the most reliable way to navigate */}
+            {/* Redirects directly to the new dashboard route */}
             <button
               onClick={() => {
                 console.log("Redirecting to dashboard...");
-                window.location.replace('/admin/content/knowledge-base');
+                window.location.replace('/blog-admin/content/knowledge-base');
               }}
               className="w-full py-3 px-4 bg-[#0D9488] hover:bg-[#0F766E] text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2"
             >
@@ -256,24 +256,39 @@ export default function NewArticlePage() {
 
   // ✅ 4. Normal Form Render
   return (
-          <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-            <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] dark:text-white">New Article</h1>
-              <p className="text-[#6B7280] dark:text-gray-400 mt-2">Create a new knowledge base article</p>
-            </div>
-            <button
-              onClick={() => {
-                console.log("Cancel clicked, redirecting...");
-                window.location.href = '/admin/content/knowledge-base';
-              }}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm font-medium text-[#111827] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+    <div className="px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          {/* Added back button inline link */}
+          <Link 
+            href="/blog-admin/content/knowledge-base" 
+            className="group inline-flex items-center gap-1.5 text-lg font-bold text-[#0D9488] dark:text-[#0D9488] hover:text-[#0F766E] dark:hover:text-[#14B8A6] transition-all duration-300 ease-in-out hover:-translate-x-1.5 mb-2"
+          >
+            <svg 
+              className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24"
             >
-              Cancel
-            </button>
-          </div>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Back to Dashboard</span>
+          </Link>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] dark:text-white">New Article</h1>
+          <p className="text-[#6B7280] dark:text-gray-400 mt-1">Create a new knowledge base article</p>
+        </div>
+        <button
+          onClick={() => {
+            console.log("Cancel clicked, redirecting...");
+            window.location.href = '/blog-admin/content/knowledge-base';
+          }}
+          className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm font-medium text-[#111827] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
 
-      {/* ✅ 5. Inline Error Message */}
+      {/* Inline Error Message */}
       {errorMessage && (
         <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
           <p className="text-sm text-red-600 dark:text-red-400 font-medium">{errorMessage}</p>
