@@ -22,7 +22,6 @@ export default function AdminLayout({
     { href: '/admin/worksheets', label: 'Worksheets', icon: '📝' },
     { href: '/admin/payments', label: 'Payments', icon: '💰' },
     { href: '/admin/analytics', label: 'Analytics', icon: '📈' },
-    { href: '/admin/content/knowledge-base', label: 'Blog', icon: '📰' }, // ✅ Added Blog
   ];
 
   return (

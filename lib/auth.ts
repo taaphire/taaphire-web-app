@@ -64,13 +64,46 @@ export function clearMFAPending() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem('taaphire_mfa_pending');
 }
-export function getServerSession(request: Request): UserSession | null {
-  const authHeader = request.headers.get('authorization');
-  if (!authHeader) return null;
-  
+export function getServerSession(
+  request: Request
+): UserSession | null {
+  const authHeader =
+    request.headers.get("authorization");
+
+  if (!authHeader) {
+    return null;
+  }
+
+  if (
+    !authHeader.toLowerCase().startsWith("bearer ")
+  ) {
+    return null;
+  }
+
   try {
-    const token = authHeader.split(' ')[1];
-    return JSON.parse(token);
+    const token = authHeader.substring(7).trim();
+
+    if (!token) {
+      return null;
+    }
+
+    const session = JSON.parse(token);
+
+    if (
+      !session ||
+      typeof session !== "object" ||
+      typeof session.userId !== "string" ||
+      typeof session.email !== "string" ||
+      typeof session.username !== "string"
+    ) {
+      return null;
+    }
+
+    return {
+      userId: session.userId,
+      email: session.email,
+      username: session.username,
+    };
   } catch {
     return null;
   }

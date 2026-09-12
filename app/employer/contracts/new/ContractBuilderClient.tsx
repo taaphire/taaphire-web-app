@@ -14,7 +14,6 @@ export default function ContractBuilderClient() {
   const roleBriefId = searchParams.get('roleBriefId');
 
   const [employer, setEmployer] = useState<any>(null);
-  const [talent, setTalent] = useState<any>(null);
   const [role, setRole] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isJobModalOpen, setIsJobModalOpen] = useState(false);
@@ -26,6 +25,7 @@ export default function ContractBuilderClient() {
     workArrangement: 'Remote',
     scopeOfWork: '',
     responsibilities: '',
+    totalValue: 0, // ✅ Total contract budget
     deliverables: [] as { title: string; description: string; dueDate: string; acceptanceCriteria: string }[]
   });
 
@@ -82,7 +82,11 @@ export default function ContractBuilderClient() {
       alert('Please add at least one deliverable before sending the contract.');
       return;
     }
-    if (action === 'SEND' && !confirm('Are you sure you want to send this contract to the talent?')) return;
+    if (action === 'SEND' && formData.totalValue <= 0) {
+      alert('Please enter a total contract value (budget).');
+      return;
+    }
+    if (action === 'SEND' && !confirm(`Are you sure you want to send this contract with a total value of $${formData.totalValue.toLocaleString()}?`)) return;
 
     try {
       const res = await fetch('/api/contracts', {
@@ -161,6 +165,28 @@ export default function ContractBuilderClient() {
             </div>
           </div>
 
+          {/* ✅ TOTAL CONTRACT VALUE (BUDGET) FIELD */}
+          <div className="bg-[#0D9488]/10 dark:bg-[#0D9488]/20 p-6 rounded-xl border border-[#0D9488]/30">
+            <label className="block text-lg font-bold text-[#111827] dark:text-white mb-2">
+              Total Contract Value (Budget)
+            </label>
+            <div className="flex items-center gap-4">
+              <span className="text-2xl font-bold text-[#6B7280] dark:text-gray-400">$</span>
+              <input
+                type="number"
+                placeholder="e.g., 5000"
+                className="flex-1 px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-2xl font-bold text-[#0D9488]"
+                value={formData.totalValue || ''}
+                onChange={(e) => setFormData({...formData, totalValue: e.target.value ? Number(e.target.value) : 0})}
+                min="0"
+                step="100"
+              />
+            </div>
+            <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-2">
+              This is the total budget for the contract. The talent will see this amount when reviewing the contract.
+            </p>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Scope of Work & Responsibilities</label>
             <textarea rows={4} className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827]" placeholder="Describe what the talent will be responsible for..." value={formData.responsibilities} onChange={(e) => setFormData({...formData, responsibilities: e.target.value})} />
@@ -208,7 +234,9 @@ export default function ContractBuilderClient() {
 
         <div className="flex justify-end gap-4 sticky bottom-6 bg-white/80 dark:bg-[#111827]/80 backdrop-blur-md p-4 rounded-xl border border-gray-200 dark:border-gray-800 shadow-lg">
           <Button variant="outline" onClick={() => handleSubmit('SAVE_DRAFT')}>Save Draft</Button>
-          <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8" onClick={() => handleSubmit('SEND')}>Preview & Send Contract</Button>
+          <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8" onClick={() => handleSubmit('SEND')}>
+            Preview & Send Contract
+          </Button>
         </div>
       </main>
 

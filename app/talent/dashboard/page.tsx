@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { ProfileLevelBadge } from '@/components/talent/ProfileLevelBadge';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,8 @@ import { Logo } from '@/components/shared/Logo';
 import { SwipeCard } from '@/components/shared/SwipeCard'; 
 import { ShareProfileButton } from '@/components/talent/ShareProfileButton';
 import { JobPreviewModal } from '@/components/shared/JobPreviewModal'; 
-
+// import AICareerTab from '@/components/talent/AICareerTab'
+import FloatingAIChat from '@/components/talent/FloatingAIChat';
 interface TalentProfile {
   id: string;
   fullName: string;
@@ -35,6 +36,13 @@ interface TalentProfile {
   linkedinUrl?: string;
   dribbbleUrl?: string;
 }
+const BANK_CONFIGS = {
+  NG: { country: 'Nigeria', countryCode: 'NG', currency: 'NGN', requiresSwift: false, requiresBranchCode: false, requiresBankCode: true, provider: 'flutterwave' },
+  KE: { country: 'Kenya', countryCode: 'KE', currency: 'KES', requiresSwift: false, requiresBranchCode: false, requiresBankCode: true, provider: 'flutterwave' },
+  GH: { country: 'Ghana', countryCode: 'GH', currency: 'GHS', requiresSwift: false, requiresBranchCode: false, requiresBankCode: true, provider: 'flutterwave' },
+  ZA: { country: 'South Africa', countryCode: 'ZA', currency: 'ZAR', requiresSwift: false, requiresBranchCode: true, requiresBankCode: true, provider: 'flutterwave' },
+};
+
 
 function TalentDashboardContent() {
   const router = useRouter();
@@ -190,53 +198,51 @@ function TalentDashboardContent() {
               </Link>
             </div>
             <div className="flex items-center gap-3 md:gap-4">
-  {/* ✅ Updated: Wrapped Verified badge and Share button together */}
-            <div className="flex items-center gap-2">
-              {isFullyVerified ? (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800">
-                  <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  <span className="text-sm font-semibold text-green-700 dark:text-green-400">Verified</span>
-                </div>
-              ) : (
-                <ProfileLevelBadge level={profile.profileLevel} size="sm" />
-              )}
-              
-              {/* ✅ Share Open to Work Button */}
-              <ShareProfileButton talentId={profile.id} fullName={profile.fullName || 'Talent'} />
-            </div>
-            
-            <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
-              <div className="text-right hidden sm:block">
-                <p className="text-sm font-semibold text-[#111827] dark:text-white">{profile.fullName || 'Talent'}</p>
-                <p className="text-xs text-[#6B7280] dark:text-gray-400">{profile.email}</p>
+              <div className="flex items-center gap-2">
+                {isFullyVerified ? (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800">
+                    <svg className="w-4 h-4 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                    </svg>
+                    <span className="text-sm font-semibold text-green-700 dark:text-green-400">Verified</span>
+                  </div>
+                ) : (
+                  <ProfileLevelBadge level={profile.profileLevel} size="sm" />
+                )}
+                
+                <ShareProfileButton talentId={profile.id} fullName={profile.fullName || 'Talent'} />
               </div>
-              {profile.profilePhoto ? (
-                <img src={profile.profilePhoto} alt="Profile" className="w-10 h-10 rounded-full object-cover border-2 border-[#0D9488]" />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-[#0D9488] flex items-center justify-center text-white font-bold text-lg">
-                  {profile.fullName?.charAt(0) || 'T'}
+              
+              <div className="flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-700">
+                <div className="text-right hidden sm:block">
+                  <p className="text-sm font-semibold text-[#111827] dark:text-white">{profile.fullName || 'Talent'}</p>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-400">{profile.email}</p>
                 </div>
-              )}
-            </div>
+                {profile.profilePhoto ? (
+                  <img src={profile.profilePhoto} alt="Profile" className="w-10 h-10 rounded-full object-cover border-2 border-[#0D9488]" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#0D9488] flex items-center justify-center text-white font-bold text-lg">
+                    {profile.fullName?.charAt(0) || 'T'}
+                  </div>
+                )}
+              </div>
 
-            <button 
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-[#111827] dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 font-medium text-sm"
-              title="Sign out"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
+              <button 
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-[#111827] dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 font-medium text-sm"
+                title="Sign out"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span className="hidden sm:inline">Sign Out</span>
+              </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* UPDATED Navigation Tabs */}
+      {/* Navigation Tabs */}
       <div className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex gap-4 md:gap-6 overflow-x-auto no-scrollbar">
@@ -248,6 +254,7 @@ function TalentDashboardContent() {
               { id: 'interviews', label: 'Interviews' },
               { id: 'contracts', label: 'Contracts' },
               { id: 'payments', label: 'Payments' },
+              // { id: 'ai-career', label: 'AI Career' },
               { id: 'profile', label: 'Profile' }
             ].map((tab) => (
               <button
@@ -268,8 +275,6 @@ function TalentDashboardContent() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-        
-        {/* OVERVIEW TAB (UNCHANGED) */}
         {activeTab === 'overview' && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -351,7 +356,6 @@ function TalentDashboardContent() {
                 <Link href="/talent/profile">
                   <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold px-6">Complete Verification</Button>
                 </Link>
-                {/* UPDATED: Points to new Discover tab */}
                 <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold px-6" onClick={() => setActiveTab('discover')}>Discover Jobs</Button>
               </div>
             </div>
@@ -409,56 +413,19 @@ function TalentDashboardContent() {
           </motion.div>
         )}
 
-        {/* NEW TABS */}
         {activeTab === 'discover' && <DiscoverTab profile={profile} />}
         {activeTab === 'matches' && <MatchesTab profile={profile} />}
         {activeTab === 'messages' && <MessagesTab profile={profile} />}
         {activeTab === 'interviews' && <InterviewsTab profile={profile} />}
         {activeTab === 'contracts' && <ContractsTab profile={profile} />}
-
-        {/* PAYMENTS TAB (UNCHANGED) */}
-        {activeTab === 'payments' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
-            <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-2xl p-6 md:p-8 text-white shadow-lg">
-              <p className="text-white/80 text-sm font-medium mb-1">Available Balance</p>
-              <h2 className="text-4xl font-display font-bold mb-4">$0.00 <span className="text-lg font-normal text-white/70">USD</span></h2>
-              <div className="flex flex-wrap gap-3">
-                <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold">Withdraw to Bank</Button>
-                <Button variant="outline" className="border-white text-white hover:bg-white/10 font-semibold">View FX Rates</Button>
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-              <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center">
-                <h3 className="text-lg font-bold text-[#111827] dark:text-white">Pay History & Payslips</h3>
-                <span className="text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full font-medium">Active</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-gray-50 dark:bg-gray-900/50 text-[#6B7280] dark:text-gray-400">
-                    <tr>
-                      <th className="px-6 py-4 font-medium">Date</th>
-                      <th className="px-6 py-4 font-medium">Employer</th>
-                      <th className="px-6 py-4 font-medium">Amount</th>
-                      <th className="px-6 py-4 font-medium">Status</th>
-                      <th className="px-6 py-4 font-medium text-right">Document</th>
-                    </tr>
-                  </thead>
-                  {/* <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-                    ... (Your existing payments content) ...
-                  </tbody> */}
-                </table>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* PROFILE TAB (UNCHANGED) */}
+        
+        {/* ✅ Correctly calls the fully-featured component defined below */}
+        {activeTab === 'payments' && <TalentPaymentsTab profile={profile} />}
+        {/* {activeTab === 'ai-career' && <AICareerTab profile={profile} />} */}
         {activeTab === 'profile' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Profile Details</h2>
-              
               <div className="flex gap-3">
                 <ShareProfileButton talentId={profile.id} fullName={profile.fullName || 'Talent'} />
                 <Link href="/talent/profile">
@@ -553,18 +520,11 @@ function TalentDashboardContent() {
           </motion.div>
         )}
       </main>
+      <FloatingAIChat profile={profile} />
     </div>
   );
 }
 
-// ==========================================
-// NEW TAB COMPONENTS
-// ==========================================
-
-// REPLACE the old DiscoverTab with this:
-// ==========================================
-// REPLACE THE OLD DiscoverTab WITH THIS:
-// ==========================================
 function DiscoverTab({ profile }: { profile: any }) {
   const [cards, setCards] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1208,6 +1168,454 @@ function ContractsTab({ profile }: { profile: any }) {
     </div>
   );
 }
+function TalentPaymentsTab({ profile }: { profile: any }) {
+  const [payouts, setPayouts] = useState<any[]>([]);
+  const [stats, setStats] = useState({
+    thisMonth: 0,
+    lastMonth: 0,
+    allTime: 0,
+    pending: 0,
+    availableBalance: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [withdrawing, setWithdrawing] = useState(false);
+  
+  const [showWithdrawForm, setShowWithdrawForm] = useState(false);
+  const [bankAccounts, setBankAccounts] = useState<any[]>([]);
+  const [showAddBankModal, setShowAddBankModal] = useState(false);
+  const [withdrawAmount, setWithdrawAmount] = useState<number | ''>('');
+  const [selectedAccountId, setSelectedAccountId] = useState<string>('');
+
+  useEffect(() => {
+    if (profile?.id) {
+      fetchPaymentData();
+      fetchBankAccounts();
+    }
+  }, [profile?.id]);
+
+const fetchPaymentData = async () => {
+  try {
+    // Fetch all payouts for this talent
+    const res = await fetch(`/api/payouts?talentId=${profile.id}`);
+    const data = await res.json();
+    const allPayouts = data.payouts || [];
+    setPayouts(allPayouts);
+
+    const now = new Date();
+    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
+
+    let thisMonth = 0;
+    let lastMonth = 0;
+    let allTime = 0;
+    let pending = 0;
+    let withdrawableBalance = 0; // ✅ Track withdrawable amount
+
+    allPayouts.forEach((payout: any) => {
+      const amount = payout.amount || 0;
+      const createdAt = new Date(payout.createdAt);
+
+      if (payout.status === 'COMPLETED') {
+        // Already withdrawn - count for stats only
+        allTime += amount;
+        if (createdAt >= thisMonthStart) thisMonth += amount;
+        if (createdAt >= lastMonthStart && createdAt <= lastMonthEnd) lastMonth += amount;
+      } else if (payout.status === 'PENDING' || payout.status === 'PROCESSING') {
+        // Released by employer but not yet withdrawn - ADD TO WITHDRAWABLE
+        pending += amount;
+        withdrawableBalance += amount; // ✅ This is what shows in the balance
+      }
+    });
+
+    console.log('💰 Withdrawable Balance:', withdrawableBalance);
+    console.log('⏳ Pending:', pending);
+    
+    setStats({ 
+      thisMonth, 
+      lastMonth, 
+      allTime, 
+      pending, 
+      availableBalance: withdrawableBalance // ✅ Set the withdrawable balance
+    });
+  } catch (error) {
+    console.error('Failed to fetch payment data:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  const fetchBankAccounts = async () => {
+    try {
+      const res = await fetch(`/api/talent/bank-accounts?talentId=${profile.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        const accounts = data.accounts || [];
+        setBankAccounts(accounts);
+        
+        const defaultAccount = accounts.find((a: any) => a.isDefault);
+        if (defaultAccount) {
+          setSelectedAccountId(defaultAccount.id);
+        } else if (accounts.length > 0) {
+          setSelectedAccountId(accounts[0].id);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch bank accounts:', error);
+    }
+  };
+
+  const handleWithdraw = async () => {
+    const amount = Number(withdrawAmount);
+    if (!amount || amount <= 0) {
+      alert('Please enter a valid withdrawal amount.');
+      return;
+    }
+    if (amount > stats.availableBalance) {
+      alert('Insufficient available balance.');
+      return;
+    }
+    if (!selectedAccountId) {
+      alert('Please select or add a bank account.');
+      return;
+    }
+
+    const fee = amount * 0.01;
+    const netAmount = amount - fee;
+
+    if (!confirm(`Withdraw $${netAmount.toFixed(2)} (Fee: $${fee.toFixed(2)}) to your bank account?`)) return;
+
+    setWithdrawing(true);
+    try {
+      const res = await fetch('/api/talent/withdrawals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          talentId: profile.id,
+          amount,
+          fee,
+          netAmount,
+          bankAccountId: selectedAccountId,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to process withdrawal');
+      } else {
+        alert('Withdrawal request submitted successfully! Funds are being processed.');
+        setWithdrawAmount('');
+        setShowWithdrawForm(false);
+        await fetchPaymentData();
+      }
+    } catch (error: any) {
+      console.error('Withdrawal error:', error);
+      alert(error.message || 'Failed to process withdrawal');
+    } finally {
+      setWithdrawing(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-20">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      </div>
+    );
+  }
+
+  const upcomingPayouts = payouts.filter((p: any) => p.status === 'PENDING' || p.status === 'PROCESSING');
+  const payoutHistory = payouts.filter((p: any) => p.status === 'COMPLETED' || p.status === 'FAILED');
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+      {/* Earnings Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/30 rounded-2xl p-6">
+          <p className="text-sm text-green-300 mb-1">This Month</p>
+          <p className="text-3xl font-bold text-green-400">${stats.thisMonth.toLocaleString()}</p>
+        </div>
+        <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/30 rounded-2xl p-6">
+          <p className="text-sm text-blue-300 mb-1">Last Month</p>
+          <p className="text-3xl font-bold text-blue-400">${stats.lastMonth.toLocaleString()}</p>
+        </div>
+        <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/10 border border-purple-500/30 rounded-2xl p-6">
+          <p className="text-sm text-purple-300 mb-1">All Time</p>
+          <p className="text-3xl font-bold text-purple-400">${stats.allTime.toLocaleString()}</p>
+        </div>
+        <div className="bg-gradient-to-br from-yellow-500/20 to-yellow-600/10 border border-yellow-500/30 rounded-2xl p-6">
+          <p className="text-sm text-yellow-300 mb-1">Pending</p>
+          <p className="text-3xl font-bold text-yellow-400">${stats.pending.toLocaleString()}</p>
+        </div>
+      </div>
+
+      {/* Withdraw Funds Section */}
+      <div className="space-y-6">
+        <div className="relative overflow-hidden bg-[#0D9488]/20 border border-[#0D9488]/30 rounded-2xl p-6 shadow-lg">
+          <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#0D9488]/20 blur-3xl" />
+
+          <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D9488]/30 border border-[#0D9488]/40">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-[#2DD4BF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-2.21 0-4 1.343-4 3s1.79 3 4 3 4 1.343 4 3-1.79 3-4 3m0-12V5m0 14v-3m0-11a9 9 0 110 18 9 9 0 010-18z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">Available for Withdrawal</h3>
+                  <p className="text-sm text-gray-400">Funds ready to be withdrawn</p>
+                </div>
+              </div>
+
+              <div className="mt-4 inline-flex min-w-[260px] flex-col rounded-xl border border-white/10 bg-black/20 px-5 py-4">
+                <span className="text-xs font-medium uppercase tracking-wider text-gray-400">Withdrawable Balance</span>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-4xl font-extrabold tracking-tight text-white">
+                    ${stats.availableBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-sm font-semibold text-[#2DD4BF]">USD</span>
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center gap-2 text-sm text-gray-400">
+                <span className="h-2 w-2 rounded-full bg-[#2DD4BF] shadow-[0_0_8px_rgba(45,212,191,0.8)]" />
+                Available to withdraw
+              </div>
+            </div>
+
+            <div className="flex-shrink-0">
+              <Button
+                onClick={() => setShowWithdrawForm(!showWithdrawForm)}
+                disabled={withdrawing || stats.availableBalance <= 0}
+                className="w-full lg:w-auto bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-6 rounded-xl font-semibold shadow-lg shadow-[#0D9488]/20 transition-all hover:scale-[1.02]"
+              >
+                <span className="flex items-center gap-2">
+                  {showWithdrawForm ? 'Cancel' : 'Withdraw Now'}
+                  {!showWithdrawForm && (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                    </svg>
+                  )}
+                </span>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {showWithdrawForm && (
+            <motion.div 
+              initial={{ opacity: 0, height: 0 }} 
+              animate={{ opacity: 1, height: 'auto' }} 
+              exit={{ opacity: 0, height: 0 }}
+              className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden p-6"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg font-bold text-[#111827] dark:text-white">Withdrawal Details</h3>
+                <Button onClick={() => setShowAddBankModal(true)} variant="outline" size="sm" className="border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10">
+                  + Add Bank Account
+                </Button>
+              </div>
+
+              {bankAccounts.length === 0 ? (
+                <div className="text-center py-8 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+                  <p className="text-[#6B7280] dark:text-gray-400 mb-3">No bank accounts added yet.</p>
+                  <Button onClick={() => setShowAddBankModal(true)} className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
+                    Add Your First Bank Account
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="text-sm font-medium text-[#111827] dark:text-white mb-1 block">Destination Bank</label>
+                      <select value={selectedAccountId} onChange={(e) => setSelectedAccountId(e.target.value)} className="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white">
+                        {bankAccounts.map((acc: any) => (
+                          <option key={acc.id} value={acc.id}>
+                            {acc.bankName} (****{acc.accountNumber?.slice(-4)}) - {acc.currency} {acc.isDefault ? '(Default)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium text-[#111827] dark:text-white mb-1 block">Withdrawal Amount ($)</label>
+                      <input type="number" value={withdrawAmount} onChange={(e) => setWithdrawAmount(e.target.value === '' ? '' : Number(e.target.value))} placeholder="0.00" className="w-full p-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white" max={stats.availableBalance} min={0} step="0.01" />
+                    </div>
+                  </div>
+
+                  {Number(withdrawAmount) > 0 && (
+                    <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800 space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">Withdrawal Amount</span>
+                        <span className="font-medium text-[#111827] dark:text-white">${Number(withdrawAmount).toFixed(2)}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600 dark:text-gray-400">Processing Fee (1%)</span>
+                        <span className="font-medium text-red-600 dark:text-red-400">-${(Number(withdrawAmount) * 0.01).toFixed(2)}</span>
+                      </div>
+                      <div className="border-t border-blue-200 dark:border-blue-800 pt-2 flex justify-between">
+                        <span className="font-bold text-[#111827] dark:text-white">Net Amount to Bank</span>
+                        <span className="font-bold text-[#0D9488]">${(Number(withdrawAmount) * 0.99).toFixed(2)}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <Button onClick={handleWithdraw} disabled={withdrawing || !withdrawAmount || Number(withdrawAmount) <= 0 || Number(withdrawAmount) > stats.availableBalance} className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white py-6 text-lg font-semibold">
+                    {withdrawing ? <span className="flex items-center gap-2"><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />Processing Withdrawal...</span> : 'Confirm Withdrawal'}
+                  </Button>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Payment Schedule */}
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+        <div className="p-6 border-b border-gray-200 dark:border-gray-800">
+          <h3 className="text-lg font-bold text-[#111827] dark:text-white">Payment Schedule</h3>
+        </div>
+        <div className="divide-y divide-gray-200 dark:divide-gray-800">
+          {upcomingPayouts.length > 0 ? (
+            upcomingPayouts.map((payout: any) => (
+              <div key={payout.id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-900/50">
+                <div>
+                  <p className="font-medium text-[#111827] dark:text-white">{payout.contract?.roleBrief?.title || 'Contract Payment'}</p>
+                  <p className="text-sm text-gray-500">{payout.contract?.employer?.companyName || 'Employer'}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold text-[#0D9488]">{payout.currency || 'USD'} {payout.amount.toLocaleString()}</p>
+                  <span className={`text-xs px-2 py-1 rounded-full ${payout.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : 'bg-blue-100 text-blue-700'}`}>
+                    {payout.status}
+                  </span>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-8 text-center text-gray-500">No upcoming payments</div>
+          )}
+        </div>
+      </div>
+
+      {/* Payment History */}
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+        <div className="p-6 border-b border-gray-200 dark:border-gray-800">
+          <h3 className="text-lg font-bold text-[#111827] dark:text-white">Payment History</h3>
+        </div>
+        <div className="divide-y divide-gray-200 dark:divide-gray-800">
+          {payoutHistory.length > 0 ? (
+            payoutHistory.map((payout: any) => (
+              <div key={payout.id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-900/50">
+                <div>
+                  <p className="font-medium text-[#111827] dark:text-white">{payout.contract?.roleBrief?.title || 'Contract Payment'}</p>
+                  <p className="text-sm text-gray-500">{new Date(payout.createdAt).toLocaleDateString()}</p>
+                </div>
+                <div className="text-right">
+                  <p className={`font-bold ${payout.status === 'COMPLETED' ? 'text-green-600' : 'text-red-600'}`}>
+                    {payout.status === 'COMPLETED' ? '+' : '-'}{payout.currency || 'USD'} {payout.amount.toLocaleString()}
+                  </p>
+                  <span className={`text-xs px-2 py-1 rounded-full ${payout.status === 'COMPLETED' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    {payout.status}
+                  </span>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-8 text-center text-gray-500">No payment history yet</div>
+          )}
+        </div>
+      </div>
+
+      {showAddBankModal && (
+        <AddBankAccountModal talentId={profile.id} onClose={() => setShowAddBankModal(false)} onSuccess={() => { setShowAddBankModal(false); fetchBankAccounts(); }} />
+      )}
+    </motion.div>
+  );
+}
+
+function AddBankAccountModal({ talentId, onClose, onSuccess }: { talentId: string; onClose: () => void; onSuccess: () => void }) {
+  const [countryCode, setCountryCode] = useState('NG');
+  const [formData, setFormData] = useState({ bankName: '', accountNumber: '', accountName: '', bankCode: '', swiftCode: '', isDefault: false });
+  const [loading, setLoading] = useState(false);
+
+  const config = BANK_CONFIGS[countryCode as keyof typeof BANK_CONFIGS];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await fetch('/api/talent/bank-accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ talentId, country: countryCode, currency: config.currency, ...formData }),
+      });
+      if (res.ok) {
+        onSuccess();
+      } else {
+        const data = await res.json();
+        alert(data.error || 'Failed to save bank account');
+      }
+    } catch (error) {
+      alert('An error occurred while saving the bank account.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 max-w-md w-full border border-gray-200 dark:border-gray-800 shadow-2xl">
+        <h3 className="text-xl font-bold mb-4 text-[#111827] dark:text-white">Add Bank Account</h3>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="text-sm font-medium text-[#111827] dark:text-white">Country</label>
+            <select className="w-full mt-1 p-2 rounded-lg border dark:bg-[#111827] dark:border-gray-700 dark:text-white" value={countryCode} onChange={(e) => setCountryCode(e.target.value)}>
+              {Object.entries(BANK_CONFIGS).map(([code, cfg]) => (
+                <option key={code} value={code}>{cfg.country} ({cfg.currency})</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-[#111827] dark:text-white">Bank Name</label>
+            <input required className="w-full mt-1 p-2 rounded-lg border dark:bg-[#111827] dark:border-gray-700 dark:text-white" value={formData.bankName} onChange={(e) => setFormData({...formData, bankName: e.target.value})} />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-[#111827] dark:text-white">Account Number</label>
+            <input required className="w-full mt-1 p-2 rounded-lg border dark:bg-[#111827] dark:border-gray-700 dark:text-white" value={formData.accountNumber} onChange={(e) => setFormData({...formData, accountNumber: e.target.value})} />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-[#111827] dark:text-white">Account Holder Name</label>
+            <input required className="w-full mt-1 p-2 rounded-lg border dark:bg-[#111827] dark:border-gray-700 dark:text-white" value={formData.accountName} onChange={(e) => setFormData({...formData, accountName: e.target.value})} />
+          </div>
+          {config.requiresBankCode && (
+            <div>
+              <label className="text-sm font-medium text-[#111827] dark:text-white">Bank Code</label>
+              <input required className="w-full mt-1 p-2 rounded-lg border dark:bg-[#111827] dark:border-gray-700 dark:text-white" value={formData.bankCode} onChange={(e) => setFormData({...formData, bankCode: e.target.value})} />
+            </div>
+          )}
+          {config.requiresSwift && (
+            <div>
+              <label className="text-sm font-medium text-[#111827] dark:text-white">SWIFT / BIC Code</label>
+              <input required className="w-full mt-1 p-2 rounded-lg border dark:bg-[#111827] dark:border-gray-700 dark:text-white" value={formData.swiftCode} onChange={(e) => setFormData({...formData, swiftCode: e.target.value})} />
+            </div>
+          )}
+          <label className="flex items-center gap-2 text-sm text-[#111827] dark:text-white cursor-pointer">
+            <input type="checkbox" className="rounded border-gray-300 text-[#0D9488]" checked={formData.isDefault} onChange={(e) => setFormData({...formData, isDefault: e.target.checked})} />
+            Set as default withdrawal account
+          </label>
+          <div className="flex gap-3 pt-2">
+            <button type="button" onClick={onClose} className="flex-1 py-2 border rounded-lg dark:border-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800">Cancel</button>
+            <button type="submit" disabled={loading} className="flex-1 py-2 bg-[#0D9488] text-white rounded-lg hover:bg-[#0F766E] disabled:opacity-50">
+              {loading ? 'Saving...' : 'Save Account'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 export default function TalentDashboard() {
   return (
     <Suspense fallback={

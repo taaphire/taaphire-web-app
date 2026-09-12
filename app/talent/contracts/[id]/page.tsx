@@ -18,7 +18,9 @@ export default function TalentContractWorkspace() {
   const [submissionNotes, setSubmissionNotes] = useState('');
   const [submissionUrl, setSubmissionUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [claiming, setClaiming] = useState(false);
   const [isJobModalOpen, setIsJobModalOpen] = useState(false);
+  const [payouts, setPayouts] = useState<any[]>([]);
 
   useEffect(() => {
     fetchContract();
@@ -27,11 +29,17 @@ export default function TalentContractWorkspace() {
   const fetchContract = async () => {
     try {
       setLoading(true);
-      // ✅ FIXED: Use the unified /api/contracts endpoint
       const res = await fetch(`/api/contracts?contractId=${contractId}`);
       if (!res.ok) throw new Error('Unable to load contract');
       const data = await res.json();
       setContract(data.contract);
+      
+      // ✅ Fetch payouts for this specific contract
+      const payoutsRes = await fetch(`/api/payouts?contractId=${contractId}`);
+      if (payoutsRes.ok) {
+        const payoutsData = await payoutsRes.json();
+        setPayouts(payoutsData.payouts || []);
+      }
     } catch (error) {
       console.error(error);
     } finally {
@@ -46,6 +54,35 @@ export default function TalentContractWorkspace() {
     return Math.round((approved / deliverables.length) * 100);
   };
 
+ // In app/talent/contracts/[id]/page.tsx
+
+// ✅ Calculate eligible payout correctly
+const approvedDeliverables = (contract?.deliverables || []).filter((d: any) => d.status === 'APPROVED');
+const pendingDeliverables = approvedDeliverables.filter((d: any) => !d.paymentStatus || d.paymentStatus === 'PENDING');
+const paidDeliverables = approvedDeliverables.filter((d: any) => d.paymentStatus === 'PROCESSING' || d.paymentStatus === 'COMPLETED');
+
+// Check if deliverables have explicit payment amounts
+const hasExplicitAmounts = approvedDeliverables.some((d: any) => d.paymentAmount > 0);
+
+let eligibleForPayout = 0;
+let alreadyPaidAmount = 0;
+
+if (hasExplicitAmounts) {
+  eligibleForPayout = pendingDeliverables.reduce((sum: number, d: any) => sum + (d.paymentAmount || 0), 0);
+  alreadyPaidAmount = paidDeliverables.reduce((sum: number, d: any) => sum + (d.paymentAmount || 0), 0);
+} else {
+  // Fallback to contract totalValue
+  if (paidDeliverables.length > 0) {
+    alreadyPaidAmount = contract?.totalValue || 0;
+    eligibleForPayout = 0;
+  } else if (pendingDeliverables.length > 0) {
+    eligibleForPayout = contract?.totalValue || 0;
+    alreadyPaidAmount = 0;
+  }
+}
+
+const approvedDeliverablesCount = pendingDeliverables.length;
+
   const logActivity = async () => {
     if (!activityText.trim()) return;
     try {
@@ -53,7 +90,6 @@ export default function TalentContractWorkspace() {
       const talentId = localStorage.getItem('taaphire_profile_id') || 'unknown';
       const talentName = localStorage.getItem('taaphire_user_name') || 'Talent';
 
-      // ✅ FIXED: Use unified PATCH endpoint
       const res = await fetch('/api/contracts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -66,12 +102,12 @@ export default function TalentContractWorkspace() {
         }),
       });
 
-      if (!res.ok) throw new Error('Failed to histortivity');
+      if (!res.ok) throw new Error('Failed to log activity');
       setActivityText('');
       await fetchContract();
     } catch (error) {
       console.error(error);
-      alert('Unable to histor\tivity.');
+      alert('Unable to log activity.');
     } finally {
       setSaving(false);
     }
@@ -84,7 +120,6 @@ export default function TalentContractWorkspace() {
       const talentId = localStorage.getItem('taaphire_profile_id') || 'unknown';
       const talentName = localStorage.getItem('taaphire_user_name') || 'Talent';
 
-      // ✅ FIXED: Use unified PATCH endpoint for deliverable submission
       const res = await fetch('/api/contracts', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -114,6 +149,38 @@ export default function TalentContractWorkspace() {
       alert(error.message || 'Unable to submit deliverable.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleClaimPayment = async () => {
+    if (!confirm(`Are you sure you want to claim payment of ${contract.currency} ${eligibleForPayout} for ${approvedDeliverablesCount} approved deliverable(s)?`)) return;
+    
+    setClaiming(true);
+    try {
+      const talentId = localStorage.getItem('taaphire_profile_id') || 'unknown';
+      const res = await fetch('/api/payouts/claim', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contractId, talentId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.needsAccount) {
+          alert('Please add a payment account in your profile settings before claiming.');
+          router.push('/talent/profile'); 
+        } else {
+          throw new Error(data.error || 'Failed to claim payment');
+        }
+      } else {
+        alert('Payment claim initiated successfully! You will be notified once it is processed.');
+        await fetchContract();
+      }
+    } catch (error: any) {
+      console.error(error);
+      alert(error.message || 'Unable to claim payment.');
+    } finally {
+      setClaiming(false);
     }
   };
 
@@ -161,13 +228,20 @@ export default function TalentContractWorkspace() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
               </button>
-
-              {/* <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{contract.title || contract.roleBrief?.title}</h1> */}
               <p className="text-sm text-gray-500 mt-1">{contract.employer?.companyName}</p>
             </div>
-            <span className="px-4 py-2 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-sm font-bold">
-              {contract.status}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={`px-3 py-1.5 text-xs font-bold rounded-full ${
+                contract.fundingStatus === 'FUNDED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                contract.fundingStatus === 'FUNDING_PENDING' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+              }`}>
+                {contract.fundingStatus?.replace('_', ' ') || 'UNFUNDED'}
+              </span>
+              <span className="px-3 py-1.5 rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 text-sm font-bold">
+                {contract.status}
+              </span>
+            </div>
           </div>
         </div>
       </header>
@@ -193,21 +267,10 @@ export default function TalentContractWorkspace() {
           </div>
         </div>
 
-        {/* PROGRESS BAR */}
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 mb-8">
-          <div className="flex justify-between mb-2">
-            <span className="font-semibold text-gray-900 dark:text-white">Contract Progress</span>
-            <span className="text-[#0D9488] font-bold">{progress}%</span>
-          </div>
-          <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full">
-            <div className="h-3 bg-[#0D9488] rounded-full transition-all" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-
         {/* NAVIGATION */}
         <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 mb-6 overflow-x-auto">
           <div className="flex min-w-max">
-            {[['overview', 'Overview'], ['deliverables', 'Deliverables'], ['activities', 'Activities']].map(([id, label]) => (
+            {[['overview', 'Overview'], ['deliverables', 'Deliverables'], ['payments', 'Payments'], ['activities', 'Activities']].map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setActiveSection(id)}
@@ -256,6 +319,108 @@ export default function TalentContractWorkspace() {
                   <p className="text-xs text-gray-500">Start Date</p>
                   <p className="font-semibold mt-1 text-gray-900 dark:text-white">{new Date(contract.startDate).toLocaleDateString()}</p>
                 </div>
+                <div>
+                  <p className="text-xs text-gray-500">Total Value</p>
+                  <p className="font-semibold mt-1 text-gray-900 dark:text-white">
+                    {contract.currency} {contract.totalValue?.toLocaleString() || '0.00'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ✅ PAYMENTS TAB */}
+        {activeSection === 'payments' && (
+          <div className="space-y-6">
+            <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Payment Summary</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Total Contract Value</p>
+                  <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                    {contract.currency} {contract.totalValue?.toLocaleString() || '0.00'}
+                  </p>
+                </div>
+                <div className="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Funding Status</p>
+                  <span className={`inline-block mt-1 px-2 py-1 text-xs font-bold rounded-full ${
+                    contract.fundingStatus === 'FUNDED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
+                    contract.fundingStatus === 'FUNDING_PENDING' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' :
+                    'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                  }`}>
+                    {contract.fundingStatus?.replace('_', ' ') || 'UNFUNDED'}
+                  </span>
+                </div>
+                <div className="p-4 bg-gray-50 dark:bg-gray-900/50 rounded-xl">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Eligible for Payout</p>
+                  <p className="text-2xl font-bold text-[#0D9488] mt-1">
+                    {contract.currency} {eligibleForPayout.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              {eligibleForPayout > 0 ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-[#0D9488]/10 dark:bg-[#0D9488]/20 border border-[#0D9488]/30 rounded-xl">
+                  <div>
+                    <p className="font-semibold text-[#111827] dark:text-white">You have funds ready to claim!</p>
+                    <p className="text-sm text-[#6B7280] dark:text-gray-400">
+                      {approvedDeliverablesCount} deliverable(s) have been approved by the employer.
+                    </p>
+                  </div>
+                  <Button 
+                    onClick={handleClaimPayment}
+                    disabled={claiming || contract.fundingStatus !== 'FUNDED'}
+                    className="bg-[#0D9488] hover:bg-[#0F766E] text-white whitespace-nowrap"
+                  >
+                    {claiming ? 'Processing...' : 'Claim Payment'}
+                  </Button>
+                </div>
+              ) : alreadyPaidAmount > 0 ? (
+                <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-center">
+                  <p className="text-green-800 dark:text-green-400 font-semibold">✓ Payout has been released ({contract.currency} {alreadyPaidAmount.toLocaleString()})</p>
+                  <p className="text-sm text-green-700 dark:text-green-500 mt-1">Funds are being processed to your account</p>
+                </div>
+              ) : (
+                <div className="p-4 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-xl text-center">
+                  <p className="text-[#6B7280] dark:text-gray-400">No deliverables approved for payout yet. Keep up the great work!</p>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+              <div className="p-6 border-b border-gray-200 dark:border-gray-800">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white">Payout History</h3>
+              </div>
+              <div className="divide-y divide-gray-200 dark:divide-gray-800">
+                {payouts.length > 0 ? (
+                  payouts.map((payout: any) => (
+                    <div key={payout.id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-900/50">
+                      <div>
+                        <p className="font-medium text-[#111827] dark:text-white">
+                          {payout.description || 'Contract Payout'}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {new Date(payout.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className={`font-bold ${payout.status === 'COMPLETED' ? 'text-green-600' : 'text-blue-600'}`}>
+                          +{payout.currency} {payout.amount.toLocaleString()}
+                        </p>
+                        <span className={`text-xs px-2 py-1 rounded-full ${
+                          payout.status === 'COMPLETED' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
+                        }`}>
+                          {payout.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-6 text-center text-[#6B7280] dark:text-gray-400">
+                    No payouts have been processed for this contract yet.
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -268,11 +433,16 @@ export default function TalentContractWorkspace() {
               <div key={deliverable.id} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-bold text-lg text-gray-900 dark:text-white">{deliverable.title}</h3>
                       <span className="text-xs px-2 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
                         {deliverable.status.replace(/_/g, ' ')}
                       </span>
+                      {deliverable.paymentAmount && (
+                        <span className="text-xs px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-semibold">
+                          {contract.currency} {deliverable.paymentAmount}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-gray-500 mt-2">{deliverable.description}</p>
                     <p className="text-xs text-gray-500 mt-3">Due: {new Date(deliverable.dueDate).toLocaleDateString()}</p>
@@ -321,7 +491,7 @@ export default function TalentContractWorkspace() {
                 className="w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 p-3 text-sm"
               />
               <Button onClick={logActivity} disabled={saving || !activityText.trim()} className="w-full mt-3 bg-[#0D9488] hover:bg-[#0F766E] text-white">
-                {saving ? 'Saving...' : 'histor\tivity'}
+                {saving ? 'Saving...' : 'Log Activity'}
               </Button>
             </div>
             <div className="lg:col-span-2 bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">

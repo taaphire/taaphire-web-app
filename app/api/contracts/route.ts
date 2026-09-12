@@ -6,10 +6,11 @@ const prisma = new PrismaClient();
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { 
+        const { 
       interviewId, roleBriefId, talentId, employerId, title, 
       contractType, startDate, endDate, workArrangement, 
-      scopeOfWork, responsibilities, deliverables, action 
+      scopeOfWork, responsibilities, deliverables, action,
+      totalValue: bodyTotalValue // ✅ Capture totalValue from form
     } = body;
 
     // 1. Check if a contract already exists for this specific interview
@@ -20,6 +21,10 @@ export async function POST(request: Request) {
       });
     }
 
+    // ✅ Calculate total contract value from deliverables
+    const finalTotalValue = bodyTotalValue ? Number(bodyTotalValue) : 0;
+
+    // ✅ SINGLE baseData declaration with totalValue and proper enum cast
     const baseData = {
       roleBriefId,
       talentId,
@@ -32,21 +37,23 @@ export async function POST(request: Request) {
       workArrangement,
       scopeOfWork,
       responsibilities,
-      // ✅ Explicitly cast to ContractStatus enum
-      status: (action === 'SEND' ? 'PENDING_ACCEPTANCE' : 'DRAFT') as ContractStatus,
+      totalValue: finalTotalValue, // ✅ Added here
+      status: (action === 'SEND' ? 'PENDING_ACCEPTANCE' : 'DRAFT') as ContractStatus, // ✅ Properly cast
     };
 
-    // ✅ Data for CREATING a new contract (only 'create' is allowed)
+    // ✅ Data for CREATING a new contract
     const createDeliverablesData = {
       create: (deliverables || []).map((d: any) => ({
         title: d.title,
         description: d.description,
         dueDate: new Date(d.dueDate),
         acceptanceCriteria: d.acceptanceCriteria,
+        paymentAmount: d.paymentAmount ? Number(d.paymentAmount) : null, // ✅ Save payment amount
+        paymentCurrency: 'USD', // ✅ Default currency
       }))
     };
 
-    // ✅ Data for UPDATING an existing contract ('deleteMany' clears old ones first)
+    // ✅ Data for UPDATING an existing contract
     const updateDeliverablesData = {
       deleteMany: {}, 
       create: (deliverables || []).map((d: any) => ({
@@ -54,6 +61,8 @@ export async function POST(request: Request) {
         description: d.description,
         dueDate: new Date(d.dueDate),
         acceptanceCriteria: d.acceptanceCriteria,
+        paymentAmount: d.paymentAmount ? Number(d.paymentAmount) : null, // ✅ Save payment amount
+        paymentCurrency: 'USD', // ✅ Default currency
       }))
     };
 

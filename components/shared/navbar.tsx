@@ -90,6 +90,14 @@ export function Navbar({
               Knowledge Base
             </Link>
 
+            {/* ✅ ADDED: Contact Link */}
+            <Link
+              href="/contact"
+              className="text-gray-600 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium text-sm"
+            >
+              Contact
+            </Link>
+
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -214,6 +222,15 @@ export function Navbar({
                 Knowledge Base
               </Link>
 
+              {/* ✅ ADDED: Contact Link for Mobile */}
+              <Link
+                href="/contact"
+                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                Contact
+              </Link>
+
               {/* Theme Toggle Mobile */}
               <button
                 onClick={() => {
@@ -271,7 +288,7 @@ export function Navbar({
                 </div>
               )}
 
-              {/* ADDED: Log In Button for Mobile */}
+              {/* Log In Button for Mobile */}
               <Link
                 href="/auth/login"
                 onClick={() => setIsMobileMenuOpen(false)}
