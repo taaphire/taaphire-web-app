@@ -82,19 +82,22 @@ model TalentProfile {
   livenessVerificationStatus    VerificationStatus @default(NOT_SUBMITTED)
 
   // Relations
-  contracts          Contract[]
-  employerContracts  EmployerContract[]
-  jobApplications    JobApplication[]
-  matches            Match[]
-  payouts            Payout[] // ✅ Added for talent payouts
-  paymentAccounts    TalentPaymentAccount[] // ✅ Added for payout destinations
-  projects           Project[]
-  swipes             Swipe[]                @relation("TalentSwipes")
-  user               User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  verificationAudits VerificationAudit[]
-  waitlist           Waitlist?
-  resumes            TalentResume[]
-  aiProfileAnalyses  AIProfileAnalysis[]
+  contracts            Contract[]
+  employerContracts    EmployerContract[]
+  jobApplications      JobApplication[]
+  matches              Match[]
+  payouts              Payout[] // ✅ Added for talent payouts
+  paymentAccounts      TalentPaymentAccount[] // ✅ Added for payout destinations
+  projects             Project[]
+  swipes               Swipe[]                       @relation("TalentSwipes")
+  user                 User?                         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verificationAudits   VerificationAudit[]
+  waitlist             Waitlist?
+  resumes              TalentResume[]
+  aiProfileAnalyses    AIProfileAnalysis[]
+  savedJobs            SavedJob[]
+  externalJobMatches   ExternalJobMatch[]
+  externalApplications ExternalApplicationTracking[]
 
   @@index([email])
   @@index([userId])
@@ -408,6 +411,8 @@ model RoleBrief {
   matches         Match?
   swipes          Swipe[]
 
+  savedJobs SavedJob[]
+
   @@index([employerId])
   @@index([status])
 }
@@ -533,18 +538,21 @@ model Interview {
 }
 
 model Swipe {
-  id          String      @id @default(cuid())
-  swipedId    String
-  roleBriefId String?
-  type        SwipeType
-  action      SwipeAction
-  createdAt   DateTime    @default(now())
-  employerId  String?
-  talentId    String?
+  id            String      @id @default(cuid())
+  swipedId      String
+  roleBriefId   String?
+  externalJobId String?
+  type          SwipeType
+  action        SwipeAction
+  createdAt     DateTime    @default(now())
+  employerId    String?
+  talentId      String?
 
   employer      Employer?      @relation("EmployerSwipes", fields: [employerId], references: [id], onDelete: Cascade)
   roleBrief     RoleBrief?     @relation(fields: [roleBriefId], references: [id], onDelete: Cascade)
   talentProfile TalentProfile? @relation("TalentSwipes", fields: [talentId], references: [id], onDelete: Cascade)
+
+  externalJob ExternalJob? @relation("ExternalJobSwipes", fields: [externalJobId], references: [id], onDelete: Cascade)
 
   @@index([talentId, swipedId, type])
   @@index([employerId, swipedId, type])
@@ -1104,6 +1112,20 @@ model AIFeedback {
   @@index([createdAt])
 }
 
+model JobAskCache {
+  id        String   @id @default(cuid())
+  jobId     String
+  talentId  String
+  question  String   @db.Text
+  answer    String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([jobId])
+  @@index([talentId])
+  @@index([jobId, talentId])
+  @@index([createdAt])
+}
+
 model SupportTicket {
   id             String   @id @default(cuid())
   talentId       String?
@@ -1123,4 +1145,199 @@ model SupportTicket {
   @@index([status])
   @@index([category])
   @@index([createdAt])
+}
+
+// ==========================================
+// AI JOB DISCOVERY & MATCHING MODELS
+// ==========================================
+
+enum JobSourceType {
+  COMPANY_CAREERS
+  ATS
+  JOB_BOARD
+  API
+  RSS
+  OTHER
+}
+
+model JobSource {
+  id         String        @id @default(cuid())
+  name       String
+  baseUrl    String?
+  sourceType JobSourceType
+  isTrusted  Boolean       @default(false)
+  isActive   Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  externalJobs ExternalJob[]
+
+  @@index([isActive])
+  @@index([isTrusted])
+}
+
+enum ExternalJobStatus {
+  ACTIVE
+  EXPIRED
+  CLOSED
+  REJECTED
+}
+
+enum JobVerificationStatus {
+  PENDING
+  VERIFIED
+  FLAGGED
+  REJECTED
+}
+
+model ExternalJob {
+  id                 String                @id @default(cuid())
+  sourceId           String?
+  externalId         String?
+  sourceUrl          String?
+  applicationUrl     String?
+  title              String
+  companyName        String
+  companyWebsite     String?
+  companyLogo        String?
+  description        String                @db.Text
+  country            String?
+  location           String?
+  remoteType         String?
+  employmentType     EmploymentType?
+  salaryMin          Float?
+  salaryMax          Float?
+  currency           String?
+  skills             String[]
+  experienceLevel    ExperienceLevel?
+  seniorityLevel     String?
+  postedAt           DateTime?
+  expiresAt          DateTime?
+  lastSeenAt         DateTime?
+  status             ExternalJobStatus     @default(ACTIVE)
+  verificationStatus JobVerificationStatus @default(PENDING)
+  verificationScore  Int                   @default(0)
+  contentHash        String?
+  normalizedHash     String?
+  metadata           Json?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  source       JobSource?                    @relation(fields: [sourceId], references: [id])
+  matches      ExternalJobMatch[]
+  swipes       Swipe[]                       @relation("ExternalJobSwipes")
+  savedBy      SavedJob[]
+  applications ExternalApplicationTracking[]
+
+  @@index([status, postedAt])
+  @@index([companyName])
+  @@index([verificationStatus])
+  @@index([sourceId, externalId])
+}
+
+model ExternalJobMatch {
+  id              String   @id @default(cuid())
+  talentId        String
+  externalJobId   String
+  matchScore      Int
+  skillScore      Int?
+  experienceScore Int?
+  roleScore       Int?
+  seniorityScore  Int?
+  locationScore   Int?
+  preferenceScore Int?
+  trustScore      Int?
+  matchedSkills   String[]
+  relatedSkills   String[]
+  missingSkills   String[]
+  explanation     String?  @db.Text
+  analysis        Json?
+  profileHash     String?
+  jobHash         String?
+  model           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  talent TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  job    ExternalJob   @relation(fields: [externalJobId], references: [id], onDelete: Cascade)
+
+  @@unique([talentId, externalJobId])
+  @@index([talentId, matchScore])
+  @@index([externalJobId])
+}
+
+enum SavedJobSource {
+  TAAPHIRE
+  AI_SOURCED
+}
+
+model SavedJob {
+  id            String         @id @default(cuid())
+  talentId      String
+  roleBriefId   String?
+  externalJobId String?
+  source        SavedJobSource
+  createdAt     DateTime       @default(now())
+
+  talent      TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  roleBrief   RoleBrief?    @relation(fields: [roleBriefId], references: [id], onDelete: Cascade)
+  externalJob ExternalJob?  @relation(fields: [externalJobId], references: [id], onDelete: Cascade)
+
+  @@unique([talentId, roleBriefId])
+  @@unique([talentId, externalJobId])
+  @@index([talentId])
+}
+
+enum ExternalApplicationStatus {
+  NOT_APPLIED
+  APPLIED_EXTERNALLY
+}
+
+model ExternalApplicationTracking {
+  id            String                    @id @default(cuid())
+  talentId      String
+  externalJobId String
+  status        ExternalApplicationStatus @default(NOT_APPLIED)
+  appliedAt     DateTime?
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+
+  talent      TalentProfile @relation(fields: [talentId], references: [id], onDelete: Cascade)
+  externalJob ExternalJob   @relation(fields: [externalJobId], references: [id], onDelete: Cascade)
+
+  @@unique([talentId, externalJobId])
+  @@index([talentId])
+}
+
+enum OutreachStatus {
+  NOT_CONTACTED
+  READY
+  SENT
+  RESPONDED
+  INTERESTED
+  DECLINED
+  BOUNCED
+  UNSUBSCRIBED
+}
+
+model EmployerOutreach {
+  id             String         @id @default(cuid())
+  companyName    String
+  companyWebsite String?
+  contactEmail   String?
+  contactType    String?
+  sourceJobId    String?
+  sourceJobUrl   String?
+  status         OutreachStatus @default(READY)
+  subject        String?
+  message        String?        @db.Text
+  sentAt         DateTime?
+  respondedAt    DateTime?
+  metadata       Json?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([companyName])
+  @@index([contactEmail])
+  @@index([status])
 }

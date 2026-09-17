@@ -32,7 +32,9 @@ export default function BrowseJobsPage() {
 
   const fetchAllJobs = async (talentId: string) => {
     try {
-      const res = await fetch(`/api/jobs`); // Your existing jobs API
+      // Note: You might want to update this to use your new unified discover API 
+      // or keep it pointing to your existing /api/jobs endpoint
+      const res = await fetch(`/api/jobs?talentId=${talentId}`); 
       const data = await res.json();
       setJobs(data.jobs || []);
     } catch (error) {
@@ -47,15 +49,9 @@ export default function BrowseJobsPage() {
     setIsModalOpen(true);
   };
 
-  const handleApply = async (jobId: string) => {
-    // Implement application logic
-    alert('Application submitted!');
-    setIsModalOpen(false);
-  };
-
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
       </div>
     );
@@ -133,7 +129,7 @@ export default function BrowseJobsPage() {
         job={selectedJob}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onApply={() => selectedJob && handleApply(selectedJob.id)}
+        talentId={profileId} 
       />
     </div>
   );
