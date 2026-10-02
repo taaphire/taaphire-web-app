@@ -67,11 +67,11 @@ export function SkillsShowcase() {
             </div>
             
             <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-white mb-4">
-              Built for remote-first tech, design & creative work
+              Built for remote-first companies
             </h2>
             
             <p className="text-lg text-[#6B7280] dark:text-gray-400 max-w-2xl mx-auto">
-              Don't see yours? Add it in the waitlist form — top-requested skills go into launch.
+              We already have a lot of verified remote-first talent.
             </p>
           </motion.div>
         </div>

@@ -1345,33 +1345,30 @@ function TalentPaymentsTab({ profile }: { profile: any }) {
 
   useEffect(() => { if (profile?.id) { fetchPaymentData(); fetchBankAccounts(); } }, [profile?.id]);
 
-  const fetchPaymentData = async () => {
-    try {
-      const res = await fetch(`/api/payouts?talentId=${profile.id}`);
-      const data = await res.json();
-      const allPayouts = data.payouts || [];
-      setPayouts(allPayouts);
-      const now = new Date();
-      const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-      const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
-      let thisMonth = 0, lastMonth = 0, allTime = 0, pending = 0, withdrawableBalance = 0;
-      allPayouts.forEach((payout: any) => {
-        const amount = payout.amount || 0;
-        const createdAt = new Date(payout.createdAt);
-        if (payout.status === 'COMPLETED') {
-          allTime += amount;
-          if (createdAt >= thisMonthStart) thisMonth += amount;
-          if (createdAt >= lastMonthStart && createdAt <= lastMonthEnd) lastMonth += amount;
-        } else if (payout.status === 'PENDING' || payout.status === 'PROCESSING') {
-          pending += amount;
-          withdrawableBalance += amount;
-        }
-      });
-      setStats({ thisMonth, lastMonth, allTime, pending, availableBalance: withdrawableBalance });
-    } catch (error) { console.error('Failed to fetch payment data:', error); } 
-    finally { setLoading(false); }
-  };
+const fetchPaymentData = async () => {
+  try {
+    // ✅ Call the stats endpoint instead of /api/payouts
+    const res = await fetch(`/api/payments/stats?userId=${profile.id}&userType=talent`);
+    const data = await res.json();
+    
+    // ✅ Use the backend-calculated wallet balance
+    setStats({ 
+      thisMonth: data.thisMonth || 0, 
+      lastMonth: data.lastMonth || 0, 
+      allTime: data.allTime || 0, 
+      pending: data.pending || 0, 
+      availableBalance: data.availableBalance || 0 // Comes directly from the Wallet model
+    });
+    
+    // Set the payout history for the UI lists
+    setPayouts(data.payouts || []);
+    
+  } catch (error) { 
+    console.error('Failed to fetch payment data:', error); 
+  } finally { 
+    setLoading(false); 
+  }
+};
 
   const fetchBankAccounts = async () => {
     try {
@@ -1387,29 +1384,63 @@ function TalentPaymentsTab({ profile }: { profile: any }) {
     } catch (error) { console.error('Failed to fetch bank accounts:', error); }
   };
 
-  const handleWithdraw = async () => {
+    const handleWithdraw = async () => {
     const amount = Number(withdrawAmount);
-    if (!amount || amount <= 0) { alert('Please enter a valid withdrawal amount.'); return; }
-    if (amount > stats.availableBalance) { alert('Insufficient available balance.'); return; }
-    if (!selectedAccountId) { alert('Please select or add a bank account.'); return; }
+    
+    // 1. Basic Validation
+    if (!amount || amount <= 0) { 
+      alert('Please enter a valid withdrawal amount.'); 
+      return; 
+    }
+    if (amount > stats.availableBalance) { 
+      alert('Insufficient available balance.'); 
+      return; 
+    }
+    if (!selectedAccountId) { 
+      alert('Please select or add a bank account.'); 
+      return; 
+    }
+    
+    // 2. Calculate fee for UI confirmation (Backend will verify this)
     const fee = amount * 0.01;
     const netAmount = amount - fee;
-    if (!confirm(`Withdraw $${netAmount.toFixed(2)} (Fee: $${fee.toFixed(2)}) to your bank account?`)) return;
+    
+    if (!confirm(`Withdraw $${netAmount.toFixed(2)} (Fee: $${fee.toFixed(2)}) to your bank account?`)) {
+      return;
+    }
+    
     setWithdrawing(true);
     try {
       const res = await fetch('/api/talent/withdrawals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ talentId: profile.id, amount, fee, netAmount, bankAccountId: selectedAccountId }),
+        // We only send the raw amount and account ID. Backend calculates fee securely.
+        body: JSON.stringify({ 
+          talentId: profile.id, 
+          amount, 
+          bankAccountId: selectedAccountId 
+        }),
       });
+      
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to process withdrawal');
+      
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to process withdrawal');
+      }
+      
       alert('Withdrawal request submitted successfully! Funds are being processed.');
       setWithdrawAmount('');
       setShowWithdrawForm(false);
+      
+      // Refresh the payment stats to reflect the new pending balance
       await fetchPaymentData();
-    } catch (error: any) { console.error('Withdrawal error:', error); alert(error.message || 'Failed to process withdrawal'); } 
-    finally { setWithdrawing(false); }
+      
+    } catch (error: any) { 
+      console.error('Withdrawal error:', error); 
+      alert(error.message || 'Failed to process withdrawal'); 
+    } finally { 
+      setWithdrawing(false); 
+    }
   };
 
   if (loading) return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div></div>;

@@ -4,12 +4,26 @@ import { paymentService } from '@/lib/payment';
 
 const prisma = new PrismaClient();
 
+// ✅ Add this GET handler so visiting the URL in a browser doesn't throw a 405 error
+export async function GET() {
+  return NextResponse.json({ 
+    message: 'Webhook endpoint is active and listening. Please send a POST request.',
+    status: 'ok' 
+  }, { status: 200 });
+}
+
 export async function POST(request: Request) {
   try {
-    const payload = await request.json();
+    // Get the raw body for signature verification (if needed later)
+    const rawBody = await request.text();
+    const payload = JSON.parse(rawBody);
+    
+    // Get the signature from Flutterwave headers
+    const signature = request.headers.get('verif-hash') || '';
+    
     console.log("📩 Webhook received:", payload);
     
-    const webhookResult = await paymentService.handleWebhook(payload, 'flutterwave');
+    const webhookResult = await paymentService.handleWebhook(payload, signature);
     
     if (!webhookResult.verified) {
       console.error("❌ Invalid webhook signature");
@@ -72,7 +86,7 @@ export async function POST(request: Request) {
     // 2. Handle Talent Withdrawals (Platform -> Talent)
     // ==========================================
     if (eventType === 'transfer.completed' || eventType === 'transfer.failed') {
-      const { reference, status } = data; // Flutterwave transfer status is 'SUCCESSFUL' or 'FAILED'
+      const { reference, status } = data; 
 
       const transaction = await prisma.transaction.findFirst({
         where: { reference, type: 'WITHDRAWAL' },
@@ -87,7 +101,6 @@ export async function POST(request: Request) {
       const amount = transaction.amount;
 
       if (status === 'SUCCESSFUL') {
-        // Finalize: Remove from pending balance
         await prisma.wallet.update({
           where: { id: transaction.walletId },
           data: { pendingBalance: { decrement: amount } },
@@ -98,7 +111,6 @@ export async function POST(request: Request) {
         });
         console.log(`✅ Withdrawal ${reference} completed successfully!`);
       } else {
-        // Fail: Release hold back to available balance
         await prisma.wallet.update({
           where: { id: transaction.walletId },
           data: { 

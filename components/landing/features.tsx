@@ -10,46 +10,55 @@ export function Features({ audience }: FeaturesProps) {
   const features = {
     talent: [
       {
-        icon: '📱',
-        title: 'Android First',
-        description: 'Built for the devices you actually use. Light, fast, and data-conscious.',
+        icon: '📄',
+        title: 'Locally Compliant Employment',
+        description:
+          'Get employed through TaapHire under compliant local employment arrangements in your country.',
       },
       {
-        icon: '✓',
-        title: 'Verified Profiles',
-        description: 'Every company verified. No scams, no fake jobs, just real opportunities.',
+        icon: '💰',
+        title: 'Reliable Payroll',
+        description:
+          'Receive your salary on time while TaapHire manages payroll, deductions, and employment administration.',
       },
       {
-        icon: '',
-        title: 'Earn in Dollars',
-        description: 'Access global rates. Our talent earns 3-10x local salaries on average.',
-      },
-      {
-        icon: '⚡',
-        title: '48-Hour Hiring',
-        description: 'From swipe to hire in 2 days. No more 6-week recruitment cycles.',
-      },
-    ],
-    hiring: [
-      {
-        icon: '🎯',
-        title: 'Pre-Vetted Talent',
-        description: 'Every professional verified. Skills-tested and portfolio-reviewed.',
+        icon: '🛡️',
+        title: 'Employment Protection',
+        description:
+          'Work under formal employment agreements with clear terms, benefits, and documented employment conditions.',
       },
       {
         icon: '🌍',
-        title: 'Compliance Built-In',
-        description: 'Employer of Record infrastructure for seamless cross-border hiring.',
+        title: 'Work With Global Companies',
+        description:
+          'Access international employers without requiring them to establish a local entity in your country.',
+      },
+    ],
+
+    hiring: [
+      {
+        icon: '🌍',
+        title: 'Hire Across Africa',
+        description:
+          'Employ professionals across African markets without setting up a local legal entity in every country.',
       },
       {
-        icon: '💼',
-        title: 'Quality Over Quantity',
-        description: 'Swipe through matched candidates, not hundreds of irrelevant CVs.',
+        icon: '⚖️',
+        title: 'EOR & Compliance',
+        description:
+          'TaapHire manages employment contracts, statutory requirements, payroll, and local employment compliance.',
+      },
+      {
+        icon: '💰',
+        title: 'Payroll & Payments',
+        description:
+          'Centralize international payroll and employee payments while we handle local employment administration.',
       },
       {
         icon: '🚀',
-        title: 'Hire in 48 Hours',
-        description: 'From post to hire in 2 days. Our fastest match was 6 hours.',
+        title: 'Hire Without the Entity',
+        description:
+          'Expand your team into Africa faster without the complexity and cost of establishing local subsidiaries.',
       },
     ],
   };
@@ -63,13 +72,17 @@ export function Features({ audience }: FeaturesProps) {
           <div className="text-[#0D9488] dark:text-[#2DD4BF] text-sm font-semibold uppercase tracking-wider mb-3">
             Why TaapHire
           </div>
+
           <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-white mb-4">
-            {audience === 'talent' ? 'Built for African talent' : 'Built for smart hiring'}
+            {audience === 'talent'
+              ? 'Access Remote Africa Talent. You dont need  a Local Entity.'
+              : 'Hire in Africa. We handle the employment compliance infrastructure.'}
           </h2>
-          <p className="text-xl text-[#6B7280] dark:text-gray-400 max-w-2xl mx-auto">
-            {audience === 'talent' 
-              ? 'Everything you need to access global opportunities, designed for how you actually work.'
-              : 'Everything you need to discover and hire exceptional African talent, compliantly.'}
+
+          <p className="text-xl text-[#6B7280] dark:text-gray-400 max-w-3xl mx-auto">
+            {audience === 'talent'
+              ? 'TaapHire connects you with verified talent while handling the employment, payroll, and compliance infrastructure behind your work.'
+              : 'Hire and manage African professionals without setting up local entities. TaapHire handles employment, payroll, compliance, and workforce administration.'}
           </p>
         </div>
 
@@ -84,8 +97,14 @@ export function Features({ audience }: FeaturesProps) {
               className="bg-[#F3F4F6] dark:bg-[#111827] border border-gray-200 dark:border-gray-800 rounded-xl p-6 hover:border-[#0D9488]/50 dark:hover:border-[#0D9488]/50 transition-all"
             >
               <div className="text-4xl mb-4">{feature.icon}</div>
-              <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">{feature.title}</h3>
-              <p className="text-[#6B7280] dark:text-gray-400 text-sm">{feature.description}</p>
+
+              <h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">
+                {feature.title}
+              </h3>
+
+              <p className="text-[#6B7280] dark:text-gray-400 text-sm">
+                {feature.description}
+              </p>
             </motion.div>
           ))}
         </div>

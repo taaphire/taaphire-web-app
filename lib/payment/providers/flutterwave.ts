@@ -13,12 +13,14 @@ import {
 import crypto from 'crypto';
 
 const FLUTTERWAVE_SECRET = process.env.FLUTTERWAVE_SECRET_KEY;
+const FLUTTERWAVE_PUBLIC = process.env.FLUTTERWAVE_PUBLIC_KEY;
+const FLUTTERWAVE_ENCRYPTION = process.env.FLUTTERWAVE_ENCRYPTION_KEY;
 const FLUTTERWAVE_BASE_URL = 'https://api.flutterwave.com/v3';
 
 export class FlutterwaveProvider implements PaymentProvider {
   name = 'flutterwave';
 
-    async initializePayment(data: InitializePaymentData): Promise<PaymentInitialization> {
+  async initializePayment(data: InitializePaymentData): Promise<PaymentInitialization> {
     const reference = `TW-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     
     console.log("📤 Initializing Flutterwave Payment:", {
@@ -68,50 +70,46 @@ export class FlutterwaveProvider implements PaymentProvider {
       throw new Error(result.message || 'Failed to initialize payment');
     }
 
-    // ✅ Handle both possible response structures
-    const paymentLink = result.data?.link || result.data?.authorization_url;
-    
-    if (!paymentLink) {
-      console.error("❌ No payment link in response:", result);
-      throw new Error('Payment provider did not return a checkout URL');
-    }
-
     return {
-      authorizationUrl: paymentLink,
+      authorizationUrl: result.data.link,
       reference,
     };
   }
 
   async verifyPayment(reference: string): Promise<PaymentVerification> {
-    const response = await fetch(`${FLUTTERWAVE_BASE_URL}/transactions/${reference}/verify`, {
-      headers: {
-        'Authorization': `Bearer ${FLUTTERWAVE_SECRET}`,
-      },
-    });
+    try {
+      const response = await fetch(`${FLUTTERWAVE_BASE_URL}/transactions/${reference}/verify`, {
+        headers: {
+          'Authorization': `Bearer ${FLUTTERWAVE_SECRET}`,
+        },
+      });
 
-    const result = await response.json();
-    
-    if (result.status !== 'success') {
-      throw new Error(result.message || 'Failed to verify payment');
+      const result = await response.json();
+      
+      if (result.status !== 'success') {
+        throw new Error(result.message || 'Failed to verify payment');
+      }
+
+      const data = result.data;
+      
+      return {
+        status: data.status === 'successful' ? 'success' : data.status === 'failed' ? 'failed' : 'pending',
+        amount: data.amount,
+        currency: data.currency,
+        metadata: data.meta,
+        providerTxId: data.id.toString(),
+      };
+    } catch (error) {
+      console.error('Payment verification error:', error);
+      throw error;
     }
-
-    const data = result.data;
-    
-    return {
-      status: data.status === 'successful' ? 'success' : data.status === 'failed' ? 'failed' : 'pending',
-      amount: data.amount,
-      currency: data.currency,
-      metadata: data.meta,
-      providerTxId: data.id,
-    };
   }
 
   async createPayout(data: CreatePayoutData): Promise<PayoutResult> {
     const reference = `TO-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
     
-    // Note: This is a simplified version. In production, you need to:
-    // 1. Create a recipient first using /recipients API
-    // 2. Then initiate transfer using /transfers API
+    // For Flutterwave, you need to create a recipient first, then transfer
+    // This is a simplified version - in production, implement recipient creation
     
     const response = await fetch(`${FLUTTERWAVE_BASE_URL}/transfers`, {
       method: 'POST',
@@ -120,8 +118,8 @@ export class FlutterwaveProvider implements PaymentProvider {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        account_bank: data.recipientAccount, // Bank code
-        account_number: data.recipientAccount, // Account number
+        account_bank: data.recipientAccount.split('-')[0], // Extract bank code
+        account_number: data.recipientAccount.split('-')[1], // Extract account number
         amount: data.amount,
         currency: data.currency,
         reference,
@@ -141,8 +139,8 @@ export class FlutterwaveProvider implements PaymentProvider {
     }
 
     return {
-      status: 'pending', // Flutterwave payouts are async
-      payoutId: result.data.id,
+      status: 'pending',
+      payoutId: result.data.id.toString(),
       reference,
     };
   }
@@ -169,9 +167,8 @@ export class FlutterwaveProvider implements PaymentProvider {
     };
   }
 
-  async handleWebhook(payload: any): Promise<WebhookResult> {
+  async handleWebhook(payload: any, signature: string): Promise<WebhookResult> {
     // Verify webhook signature
-    const signature = payload.signature || payload.headers?.['verif-hash'];
     const secretHash = crypto
       .createHash('sha256')
       .update(FLUTTERWAVE_SECRET!)
@@ -185,6 +182,7 @@ export class FlutterwaveProvider implements PaymentProvider {
       verified,
     };
   }
+
   async initiateWithdrawal(data: WithdrawalData): Promise<WithdrawalResult> {
     const response = await fetch(`${FLUTTERWAVE_BASE_URL}/transfers`, {
       method: 'POST',
@@ -209,7 +207,7 @@ export class FlutterwaveProvider implements PaymentProvider {
     }
 
     return {
-      status: 'processing', // Flutterwave transfers are async
+      status: 'processing',
       providerTxId: result.data.id.toString(),
       reference: data.reference,
     };

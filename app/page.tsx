@@ -28,7 +28,7 @@ export default function HomePage() {
             Ready to Get Started?
           </h2>
           <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
-            Join thousands of verified talents and global employers using TaapHire to hire, work, and get paid compliantly.
+            Access and compliantly hire thousands of verified talents using TaapHire.
           </p>
           <Link href="/signup">
             <Button className="bg-white text-[#0D9488] hover:bg-gray-100 px-8 py-6 text-lg font-semibold shadow-lg">

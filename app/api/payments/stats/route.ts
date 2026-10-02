@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
-    const userType = searchParams.get('userType'); // 'talent' | 'employer'
+    const userType = searchParams.get('userType');
 
     if (!userId || !userType) {
       return NextResponse.json({ error: 'Missing userId or userType' }, { status: 400 });
@@ -19,6 +19,17 @@ export async function GET(request: Request) {
     const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
 
     if (userType === 'talent') {
+      // ✅ Get the talent's wallet balance
+      const wallet = await prisma.wallet.findFirst({
+        where: {
+          ownerType: 'TALENT',
+          ownerId: userId,
+          currency: 'USD'
+        }
+      });
+
+      const availableBalance = wallet?.availableBalance || 0;
+
       // Get talent's payouts
       const [allPayouts, thisMonthPayouts, lastMonthPayouts] = await Promise.all([
         prisma.payout.findMany({
@@ -54,26 +65,16 @@ export async function GET(request: Request) {
         })
       ]);
 
-      // Get pending payouts (approved but not yet paid)
+      // Get pending payouts
       const pendingPayouts = await prisma.payout.aggregate({
         where: {
           talentId: userId,
-          status: 'PENDING'
+          status: { in: ['PENDING', 'PROCESSING'] }
         },
         _sum: { amount: true }
       });
 
-      // Calculate earnings by contract type
-      const earningsByType = await prisma.payout.groupBy({
-        by: ['status'],
-        where: {
-          talentId: userId,
-          status: 'COMPLETED'
-        },
-        _sum: { amount: true }
-      });
-
-      // Get payment schedule (upcoming payouts)
+      // Get upcoming payouts (payment schedule)
       const upcomingPayouts = await prisma.payout.findMany({
         where: {
           talentId: userId,
@@ -82,7 +83,8 @@ export async function GET(request: Request) {
         include: {
           contract: {
             include: {
-              employer: true
+              employer: true,
+              roleBrief: true
             }
           }
         },
@@ -95,12 +97,12 @@ export async function GET(request: Request) {
         lastMonth: lastMonthPayouts._sum.amount || 0,
         allTime: allPayouts.reduce((sum, p) => sum + p.amount, 0),
         pending: pendingPayouts._sum.amount || 0,
+        availableBalance, // ✅ Add wallet balance
         payouts: allPayouts,
-        upcomingPayouts,
-        earningsByType
+        upcomingPayouts
       });
     } else {
-      // Employer stats
+      // Employer stats (keep existing logic)
       const [allPayments, thisMonthPayments, lastMonthPayments] = await Promise.all([
         prisma.payment.findMany({
           where: {
@@ -135,7 +137,6 @@ export async function GET(request: Request) {
         })
       ]);
 
-      // Get pending payments
       const pendingPayments = await prisma.payment.aggregate({
         where: {
           employerId: userId,

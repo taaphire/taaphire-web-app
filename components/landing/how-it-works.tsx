@@ -9,74 +9,45 @@ interface HowItWorksProps {
 }
 
 export function HowItWorks({ audience }: HowItWorksProps) {
-  const content = {
-    talent: {
-      title: 'How it works',
-      subtitle: 'From signup to hired in 48 hours',
-      steps: [
-        {
-          number: '01',
-          title: 'Create your profile',
-          description: 'Add your skills, experience, and portfolio. Takes less than 5 minutes.',
-          icon: '👤',
-        },
-        {
-          number: '02',
-          title: 'Swipe through opportunities',
-          description: 'Discover verified remote jobs from top companies. Swipe right on ones you love.',
-          icon: '👉',
-        },
-        {
-          number: '03',
-          title: 'Get matched instantly',
-          description: 'When a company swipes right on you too, it\'s a match. We notify both of you.',
-          icon: '🎯',
-        },
-        {
-          number: '04',
-          title: 'Start working',
-          description: 'Chat directly, agree on terms, and start earning. We handle the compliance.',
-          icon: '💼',
-        },
-      ],
+  const hiringSteps = [
+    {
+      number: '01',
+      title: 'Tell us who you need',
+      description:
+        'Share the role, skills, location, compensation, and employment requirements for the person you want to hire in Africa.',
+      icon: '🎯',
     },
-    hiring: {
-      title: 'How it works',
-      subtitle: 'Find and hire verified talent in 48 hours',
-      steps: [
-        {
-          number: '01',
-          title: 'Post your job',
-          description: 'Describe the role, skills needed, and budget. Takes less than 5 minutes.',
-          icon: '📝',
-        },
-        {
-          number: '02',
-          title: 'Swipe through talent',
-          description: 'Browse pre-vetted African professionals. Swipe right on candidates you want to hire.',
-          icon: '👉',
-        },
-        {
-          number: '03',
-          title: 'Get matched instantly',
-          description: 'When talent swipes right on you too, it\'s a match. We notify both of you.',
-          icon: '🎯',
-        },
-        {
-          number: '04',
-          title: 'Hire compliantly',
-          description: 'Chat directly, agree on terms, and onboard. We handle cross-border compliance.',
-          icon: '✅',
-        },
-      ],
+    {
+      number: '02',
+      title: 'Find the right talent',
+      description:
+        'Access qualified African professionals through TaapHire and select the candidate who best fits your team and role.',
+      icon: '👥',
     },
-  };
-
-  const current = content[audience];
+    {
+      number: '03',
+      title: 'Make the hire',
+      description:
+        'Agree on the role, compensation, and employment terms. TaapHire prepares the compliant employment arrangement.',
+      icon: '🤝',
+    },
+    {
+      number: '04',
+      title: 'TaapHire handles the rest',
+      description:
+        'We manage employment contracts, payroll, statutory obligations, and local compliance while you manage the employee and their work.',
+      icon: '🛡️',
+    },
+  ];
 
   return (
-    <section id="how-it-works" className="py-8 px-6 bg-white dark:bg-[#0B1121]">
+    <section
+      id="how-it-works"
+      className="py-8 px-6 bg-white dark:bg-[#0B1121]"
+    >
       <div className="max-w-6xl mx-auto">
+
+        {/* Header */}
         <div className="text-center mb-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -84,17 +55,25 @@ export function HowItWorks({ audience }: HowItWorksProps) {
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
           >
+            <div className="text-[#0D9488] dark:text-[#2DD4BF] text-sm font-semibold uppercase tracking-wider mb-3">
+              How TaapHire Works
+            </div>
+
             <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-white mb-4">
-              {current.title}
+              Hire in Africa. We handle the employment.
             </h2>
-            <p className="text-lg text-[#6B7280] dark:text-gray-400">
-              {current.subtitle}
+
+            <p className="text-lg text-[#6B7280] dark:text-gray-400 max-w-3xl mx-auto">
+              Build your African team without setting up local entities.
+              TaapHire manages the employment infrastructure while you focus
+              on managing your people and growing your business.
             </p>
           </motion.div>
         </div>
 
+        {/* Steps */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {current.steps.map((step, index) => (
+          {hiringSteps.map((step, index) => (
             <motion.div
               key={step.number}
               initial={{ opacity: 0, y: 20 }}
@@ -104,14 +83,19 @@ export function HowItWorks({ audience }: HowItWorksProps) {
               className="bg-[#F3F4F6] dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-[#0D9488]/50 dark:hover:border-[#0D9488]/50 transition-all"
             >
               <div className="flex items-center justify-between mb-4">
-                <span className="text-3xl">{step.icon}</span>
+                <span className="text-3xl">
+                  {step.icon}
+                </span>
+
                 <span className="text-4xl font-display font-bold text-[#0D9488]/20 dark:text-[#0D9488]/30">
                   {step.number}
                 </span>
               </div>
+
               <h3 className="text-xl font-display font-bold text-[#111827] dark:text-white mb-3">
                 {step.title}
               </h3>
+
               <p className="text-[#6B7280] dark:text-gray-400 text-sm leading-relaxed">
                 {step.description}
               </p>
@@ -119,7 +103,7 @@ export function HowItWorks({ audience }: HowItWorksProps) {
           ))}
         </div>
 
-        {/* FIXED: CTA Button - Now links to /signup instead of scrolling to non-existent waitlist */}
+        {/* CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -131,10 +115,11 @@ export function HowItWorks({ audience }: HowItWorksProps) {
             <Button
               className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-[#0D9488]/20"
             >
-              {audience === 'talent' ? 'Get started now →' : 'Post your first job →'}
+              Start Hiring in Africa →
             </Button>
           </Link>
         </motion.div>
+
       </div>
     </section>
   );
