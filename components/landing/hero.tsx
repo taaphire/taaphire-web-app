@@ -12,7 +12,7 @@ interface HeroProps {
 export function Hero({ audience }: HeroProps) {
   const content = {
     talent: {
-      badge: '🌍 Hire th Next Talent. Become an EOR.',
+      badge: '🌍 Hire the Next Talent. Become an EOR.',
       headline: (
         <>
           Hire Verified African Talent Compliantly.{' '}
