@@ -108,7 +108,7 @@ export default function AboutPage() {
               </div>
 
               <h3 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4 leading-tight">
-                Make hiring across Africa simple, compliant, and accessible.
+                Making Global Hiring Simple, Trusted, and Compliant Across Africa.
               </h3>
 
               <p className="text-[#6B7280] dark:text-gray-400">
@@ -143,7 +143,7 @@ export default function AboutPage() {
               </div>
 
               <h3 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4 leading-tight">
-                Make Africa the easiest place to build a global team.
+                Powering the Future of Borderless Work.
               </h3>
 
               <p className="text-[#6B7280] dark:text-gray-400">
