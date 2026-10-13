@@ -61,6 +61,7 @@ model TalentProfile {
   availability                  Availability       @default(AVAILABLE)
   linkedinUrl                   String?
   dribbbleUrl                   String?
+  portfolioUrl                  String? 
   isVerified                    Boolean            @default(false)
   verifiedAt                    DateTime?
   verificationStatus            VerificationStatus @default(NOT_SUBMITTED)
@@ -1340,4 +1341,14 @@ model EmployerOutreach {
   @@index([companyName])
   @@index([contactEmail])
   @@index([status])
+}
+model Admin {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  mfaEnabled      Boolean   @default(false)
+  mfaCode         String?   // Temporary 6-digit code
+  mfaCodeExpiry   DateTime? // Expiry time for the code
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 }

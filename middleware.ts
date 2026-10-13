@@ -13,10 +13,10 @@ export function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    // Check for admin auth cookie
+    // Check for admin auth cookie (Now stores Admin Database ID, not the password)
     const adminAuth = request.cookies.get('admin_auth');
     
-    if (!adminAuth || adminAuth.value !== process.env.ADMIN_PASSWORD) {
+    if (!adminAuth) {
       // Redirect to login with return URL
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('redirect', pathname);
@@ -33,7 +33,7 @@ export function middleware(request: NextRequest) {
       return NextResponse.next();
     }
 
-    // Check for blog admin auth cookie
+    // Check for blog admin auth cookie (Assuming this still uses .env)
     const blogAdminAuth = request.cookies.get('blog_admin_auth');
     
     if (!blogAdminAuth || blogAdminAuth.value !== process.env.BLOG_ADMIN_PASSWORD) {

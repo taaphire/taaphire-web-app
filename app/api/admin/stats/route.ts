@@ -1,79 +1,100 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma'; // ✅ Use the shared singleton
+import { prisma } from '@/lib/prisma';
 
 export async function GET() {
   try {
     const [
-      totalSignups,
+      totalProfiles,
       talentCount,
-      hiringCount,
-      recentSignups,
+      employerCount,
+      recentProfiles,
       skillsData,
       countryData,
-      signupsByDate,
+      signupsByDateRaw,
+      experienceDataRaw,
+      completionDataRaw,
     ] = await Promise.all([
-      prisma.waitlist.count(),
-      prisma.waitlist.count({ where: { audience: 'TALENT' } }),
-      prisma.waitlist.count({ where: { audience: 'HIRING' } }),
-      prisma.waitlist.findMany({
-        take: 10,
-        orderBy: { createdAt: 'desc' },
-      }),
-      prisma.waitlist.findMany({
-        select: { skills: true },
-      }),
-      prisma.waitlist.findMany({
-        select: { countryCode: true },
-      }),
-      prisma.waitlist.groupBy({
-        by: ['createdAt'],
-        _count: { id: true },
-        orderBy: { createdAt: 'asc' },
-      }),
+      prisma.talentProfile.count(),
+      prisma.talentProfile.count(),
+      prisma.employer.count(),
+      prisma.talentProfile.findMany({ take: 10, orderBy: { createdAt: 'desc' } }),
+      prisma.talentProfile.findMany({ select: { skills: true } }),
+      prisma.talentProfile.findMany({ select: { countryCode: true } }),
+      prisma.talentProfile.findMany({ select: { createdAt: true } }),
+      prisma.talentProfile.findMany({ select: { experience: true } }),
+      prisma.talentProfile.findMany({ select: { completionPercentage: true } }),
     ]);
 
-    // Process skills data
+    // 1. Top Skills
     const skillCount: Record<string, number> = {};
     skillsData.forEach((entry: any) => {
-      entry.skills.forEach((skill: string) => {
-        skillCount[skill] = (skillCount[skill] || 0) + 1;
-      });
+      if (entry.skills && Array.isArray(entry.skills)) {
+        entry.skills.forEach((skill: string) => {
+          skillCount[skill] = (skillCount[skill] || 0) + 1;
+        });
+      }
     });
     const topSkills = Object.entries(skillCount)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 10)
       .map(([name, count]) => ({ name, count }));
 
-    // Process country data
+    // 2. Top Countries
     const countryCount: Record<string, number> = {};
     countryData.forEach((entry: any) => {
-      countryCount[entry.countryCode] = (countryCount[entry.countryCode] || 0) + 1;
+      const code = entry.countryCode || 'Unknown';
+      countryCount[code] = (countryCount[code] || 0) + 1;
     });
     const topCountries = Object.entries(countryCount)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 10)
       .map(([name, count]) => ({ name, count }));
 
-    // Process signups by date
-    const signupsByDateFormatted = signupsByDate.map((item: any) => ({
-      date: new Date(item.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-      count: item._count.id,
-    }));
+    // 3. Signups By Date
+    const dateCount: Record<string, number> = {};
+    signupsByDateRaw.forEach((entry: any) => {
+      const dateStr = new Date(entry.createdAt).toISOString().split('T')[0]; // YYYY-MM-DD
+      dateCount[dateStr] = (dateCount[dateStr] || 0) + 1;
+    });
+    const signupsByDate = Object.entries(dateCount)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([date, count]) => ({ date, count }));
+
+    // 4. Experience Distribution
+    const expCount: Record<string, number> = {};
+    experienceDataRaw.forEach((entry: any) => {
+      const exp = entry.experience || 'UNKNOWN';
+      expCount[exp] = (expCount[exp] || 0) + 1;
+    });
+    const expOrder = ['ENTRY', 'JUNIOR', 'MID', 'SENIOR', 'LEAD', 'EXPERT', 'UNKNOWN'];
+    const experienceDistribution = Object.entries(expCount)
+      .sort(([a], [b]) => expOrder.indexOf(a) - expOrder.indexOf(b))
+      .map(([name, count]) => ({ name, count }));
+
+    // 5. Completion Rate Distribution (NEW)
+    const compCount = { '0-25%': 0, '26-50%': 0, '51-75%': 0, '76-100%': 0 };
+    completionDataRaw.forEach((entry: any) => {
+      const pct = entry.completionPercentage || 0;
+      if (pct <= 25) compCount['0-25%']++;
+      else if (pct <= 50) compCount['26-50%']++;
+      else if (pct <= 75) compCount['51-75%']++;
+      else compCount['76-100%']++;
+    });
+    const completionDistribution = Object.entries(compCount).map(([name, count]) => ({ name, count }));
 
     return NextResponse.json({
-      totalSignups,
+      totalSignups: totalProfiles,
       talentCount,
-      hiringCount,
-      recentSignups,
+      hiringCount: employerCount,
+      recentSignups: recentProfiles,
       topSkills,
       topCountries,
-      signupsByDate: signupsByDateFormatted,
+      signupsByDate,
+      experienceDistribution,
+      completionDistribution,
     });
   } catch (error) {
     console.error('Error fetching stats:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

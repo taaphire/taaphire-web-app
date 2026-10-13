@@ -58,7 +58,7 @@ export function Navbar({
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
             <Image
-              src={resolvedTheme === 'dark' ? '/TaapHire-Logo-Dark-Mode.png' : '/TaapHire_New_Logo.png'}
+              src={resolvedTheme === 'dark' ? '/TaapHire-Logo-Dark-BG.png' : '/TaapHire-Logo-Light-BG.png'}
               alt="TaapHire - Tap into talent"
               width={180}
               height={100}

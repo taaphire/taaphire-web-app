@@ -1,35 +1,25 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 
-const prisma = new PrismaClient();
+function calculateCompletionPercentage(data: any): number {
+  let score = 0;
+  if (data.fullName) score += 10;
+  if (data.country) score += 5;
+  if (data.portfolioUrl) score += 10;
+  if (data.bio && data.bio.length > 20) score += 15;
+  if (data.experience) score += 10;
+  if (data.availability) score += 5;
+  if (data.hourlyRate) score += 5;
+  if (data.skills && data.skills.length > 0) score += 20;
+  if (data.projects && data.projects.length > 0) score += 20;
+  return Math.min(score, 100);
+}
 
-// Helper function to ensure derived fields are always calculated correctly
-function calculateVerificationStatus(idStatus: string, livenessStatus: string) {
-  let trustScore = 0;
-  let isVerified = false;
-  let overallStatus = 'NOT_SUBMITTED';
-
-  // Trust Score Rules per PRFAQ
-  if (idStatus === 'APPROVED' && livenessStatus === 'APPROVED') {
-    trustScore = 50;
-    isVerified = true;
-    overallStatus = 'APPROVED';
-  } else if (idStatus === 'APPROVED' && livenessStatus !== 'APPROVED') {
-    trustScore = 30;
-  } else if (idStatus !== 'APPROVED' && livenessStatus === 'APPROVED') {
-    trustScore = 20;
-  } else {
-    trustScore = 0;
-  }
-
-  // Overall Status Priority: REJECTED > RESUBMIT > PENDING > APPROVED > NOT_SUBMITTED
-  const statuses = [idStatus, livenessStatus];
-  if (statuses.includes('REJECTED')) overallStatus = 'REJECTED';
-  else if (statuses.includes('RESUBMIT')) overallStatus = 'RESUBMIT';
-  else if (statuses.includes('PENDING')) overallStatus = 'PENDING';
-  else if (statuses.every(s => s === 'APPROVED')) overallStatus = 'APPROVED';
-
-  return { trustScore, isVerified, verificationStatus: overallStatus };
+function determineProfileLevel(data: any, completionPercentage: number): string {
+  if (!data.skills || data.skills.length === 0) return 'REGISTERED';
+  if (!data.bio || !data.experience) return 'PROFILE_BASIC';
+  if (completionPercentage >= 80) return 'PROFILE_COMPLETE';
+  return 'PROFILE_BASIC';
 }
 
 export async function GET(request: Request) {
@@ -45,7 +35,12 @@ export async function GET(request: Request) {
       where: { email },
       include: { 
         projects: true,
-        user: true
+        user: {
+          select: {
+            username: true,
+            email: true
+          }
+        }
       },
     });
 
@@ -53,17 +48,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     }
 
-    // ALWAYS calculate derived fields from current statuses to prevent UI/DB sync issues
-    const derived = calculateVerificationStatus(
-      profile.idVerificationStatus, 
-      profile.livenessVerificationStatus
-    );
-
-    // Return profile with calculated values (overrides DB if it was manually edited and fell out of sync)
-    return NextResponse.json({
-      ...profile,
-      ...derived
-    });
+    // ✅ Simply return the profile. No complex derived calculations needed anymore.
+    return NextResponse.json(profile);
   } catch (error) {
     console.error('Error fetching profile:', error);
     return NextResponse.json({ error: 'Failed to load profile' }, { status: 500 });
@@ -72,17 +58,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { searchParams } = new URL(request.url);
-    const email = searchParams.get('email');
+    const body = await request.json();
+    const email = body.email;
 
     if (!email) {
       return NextResponse.json({ error: 'Email required' }, { status: 401 });
     }
 
-    const body = await request.json();
-    console.log('Updating profile with:', body);
-
-    // 1. Fetch current profile to know existing states
     const currentProfile = await prisma.talentProfile.findUnique({
       where: { email }
     });
@@ -91,44 +73,52 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     }
 
-    // 2. Build update data dynamically
     const updateData: any = {};
     
     if (body.fullName !== undefined) updateData.fullName = body.fullName;
+    if (body.country !== undefined) updateData.country = body.country;
     if (body.bio !== undefined) updateData.bio = body.bio;
-    if (body.hourlyRate !== undefined) updateData.hourlyRate = body.hourlyRate;
+    if (body.experience !== undefined) updateData.experience = body.experience;
+    if (body.seniorityLevel !== undefined) updateData.seniorityLevel = body.seniorityLevel;
     if (body.availability !== undefined) updateData.availability = body.availability;
+    if (body.hourlyRate !== undefined) updateData.hourlyRate = body.hourlyRate;
     if (body.linkedinUrl !== undefined) updateData.linkedinUrl = body.linkedinUrl;
     if (body.dribbbleUrl !== undefined) updateData.dribbbleUrl = body.dribbbleUrl;
+    if (body.portfolioUrl !== undefined) updateData.portfolioUrl = body.portfolioUrl;
     if (body.profilePhoto !== undefined) updateData.profilePhoto = body.profilePhoto;
-    
-    if (body.governmentIdUrl !== undefined) updateData.governmentIdUrl = body.governmentIdUrl;
-    if (body.idVerificationStatus !== undefined) updateData.idVerificationStatus = body.idVerificationStatus;
-    
-    if (body.livenessCheckUrl !== undefined) updateData.livenessCheckUrl = body.livenessCheckUrl;
-    if (body.livenessVerificationStatus !== undefined) updateData.livenessVerificationStatus = body.livenessVerificationStatus;
+    if (body.skills !== undefined) updateData.skills = body.skills;
+    if (body.phone !== undefined) updateData.phone = body.phone;
+    if (body.countryCode !== undefined) updateData.countryCode = body.countryCode;
 
-    // 3. Calculate derived fields based on NEW or EXISTING statuses
-    const newIdStatus = body.idVerificationStatus !== undefined 
-      ? body.idVerificationStatus 
-      : currentProfile.idVerificationStatus;
-      
-    const newLivenessStatus = body.livenessVerificationStatus !== undefined 
-      ? body.livenessVerificationStatus 
-      : currentProfile.livenessVerificationStatus;
-
-    const derived = calculateVerificationStatus(newIdStatus, newLivenessStatus);
-
-    updateData.trustScore = derived.trustScore;
-    updateData.isVerified = derived.isVerified;
-    updateData.verificationStatus = derived.verificationStatus;
-
-    // Set verifiedAt timestamp only when transitioning to verified
-    if (derived.isVerified && !currentProfile.verifiedAt) {
-      updateData.verifiedAt = new Date();
+    if (body.projects !== undefined && Array.isArray(body.projects)) {
+      updateData.projects = {
+        deleteMany: {},
+        create: body.projects.map((p: any) => ({
+          title: p.title,
+          description: p.description || '',
+          projectUrl: p.projectUrl || '',
+          skills: p.skills || [],
+        })),
+      };
     }
 
-    // 4. Update profile
+    // Calculate progressive metrics
+    const mergedData = { ...currentProfile, ...body };
+    const completionPercentage = calculateCompletionPercentage(mergedData);
+    updateData.completionPercentage = completionPercentage;
+    
+    const profileLevel = determineProfileLevel(mergedData, completionPercentage);
+    updateData.profileLevel = profileLevel;
+    
+    let completionStep = 1;
+    if (body.skills && body.skills.length > 0) completionStep = 2;
+    if (body.experience || body.bio) completionStep = 3;
+    if (body.projects && body.projects.length > 0) completionStep = 4;
+    if (completionPercentage >= 80) completionStep = 5;
+    updateData.completionStep = completionStep;
+
+    // ✅ REMOVED: ID/Liveness verification calculations
+
     const updatedProfile = await prisma.talentProfile.update({
       where: { email },
       data: updateData,
@@ -138,7 +128,7 @@ export async function POST(request: Request) {
       },
     });
 
-    console.log('✅ Profile updated successfully:', updatedProfile.id);
+    console.log('✅ Profile updated:', updatedProfile.id, '| Completion:', updatedProfile.completionPercentage + '%', '| Level:', updatedProfile.profileLevel);
     return NextResponse.json(updatedProfile);
   } catch (error) {
     console.error('❌ Error updating profile:', error);

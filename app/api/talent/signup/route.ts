@@ -1,151 +1,115 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma'; // ✅ Use shared singleton
+import { hashPassword } from '@/lib/auth';
+import { sendVerificationEmail } from '@/lib/email'; // ✅ Use your working email utility
+import crypto from 'crypto';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     console.log('📥 API: Received talent signup for:', body.email);
 
-    const {
-      email,
-      phone,
-      countryCode,
-      country,
-      fullName,
-      skills,
-      experience,
-      yearsOfExperience,
-      bio,
-      hourlyRate,
-      availability,
-      projects = [],
+    const { 
+      email, 
+      username, 
+      password, 
+      phone, 
+      countryCode, 
+      fullName, 
+      portfolioUrl,
+      attribution 
     } = body;
 
-    // Basic validation
-    if (!email || !phone || !skills || skills.length === 0) {
+    // 1. Basic validation
+    if (!email || !username || !password || !phone) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Check if user exists in waitlist to link them later
-    const existingWaitlist = await prisma.waitlist.findUnique({
-      where: { email },
+    // 2. Check for existing user (matches your auth/register logic)
+    const existingUser = await prisma.user.findFirst({
+      where: { OR: [{ email }, { username }] },
     });
 
-    // Calculate completion metrics
-    const completionStep = calculateCompletionStep(body);
-    const completionPercentage = calculateCompletionPercentage(body);
-    const profileLevel = determineProfileLevel(body);
-
-    // Prepare projects data for Prisma nested create
-    const projectsData = projects.map((p: any) => ({
-      title: p.title,
-      description: p.description || '',
-      projectUrl: p.projectUrl || '',
-      skills: p.skills || [],
-    }));
-
-    // Create or update talent profile
-    const talentProfile = await prisma.talentProfile.upsert({
-      where: { email },
-      update: {
-        phone,
-        countryCode,
-        country,
-        fullName,
-        skills,
-        experience: experience || undefined,
-        yearsOfExperience: yearsOfExperience || undefined,
-        bio: bio || undefined,
-        hourlyRate: hourlyRate || undefined,
-        availability: availability || 'AVAILABLE',
-        completionStep,
-        completionPercentage,
-        profileLevel,
-        // Overwrite projects on update for simplicity in MVP
-        projects: {
-          deleteMany: {},
-          create: projectsData,
-        },
-      },
-      create: {
-        email,
-        phone,
-        countryCode,
-        country,
-        fullName,
-        skills,
-        experience: experience || undefined,
-        yearsOfExperience: yearsOfExperience || undefined,
-        bio: bio || undefined,
-        hourlyRate: hourlyRate || undefined,
-        availability: availability || 'AVAILABLE',
-        completionStep,
-        completionPercentage,
-        profileLevel,
-        projects: {
-          create: projectsData,
-        },
-      },
-    });
-
-    // Link back to waitlist if they came from there
-    if (existingWaitlist) {
-      await prisma.waitlist.update({
-        where: { email },
-        data: { talentProfileId: talentProfile.id },
-      });
+    if (existingUser) {
+      if (existingUser.email === email) {
+        return NextResponse.json({ error: 'An account with this email already exists' }, { status: 409 });
+      }
+      return NextResponse.json({ error: 'This username is already taken' }, { status: 409 });
     }
 
-    console.log('✅ API: Successfully created/updated profile:', talentProfile.id);
+    // 3. Hash password and generate token (using your proven utilities)
+    const passwordHash = await hashPassword(password);
+    const verificationToken = crypto.randomUUID();
 
-    return NextResponse.json({
-      success: true,
-      data: talentProfile,
+    // 4. Check if they came from the waitlist
+    const existingWaitlist = await prisma.waitlist.findUnique({ 
+      where: { email } 
     });
+
+    // 5. Create User and TalentProfile atomically
+        // 5. Create User and TalentProfile atomically
+    const result = await prisma.$transaction(async (tx) => {
+      // Create User
+      const user = await tx.user.create({
+        data: {
+          email,
+          username,
+          passwordHash,
+          isVerified: false, // User email verification is still pending
+          verificationToken,
+          referralSource: existingWaitlist ? 'waitlist' : (attribution?.ref || 'organic'),
+        },
+      });
+
+      // Create linked TalentProfile
+      const profile = await tx.talentProfile.create({
+        data: {
+          userId: user.id,
+          email,
+          phone,
+          countryCode,
+          fullName,
+          portfolioUrl,
+          profileLevel: 'REGISTERED',
+          completionStep: 1,
+          completionPercentage: 25,
+          skills: existingWaitlist?.skills || [],
+          
+          // ✅ AUTO-VERIFY PROFILE IMMEDIATELY ON SIGNUP
+          isVerified: true,
+          verificationStatus: 'APPROVED',
+          // idVerificationStatus: 'APPROVED',
+          // livenessVerificationStatus: 'APPROVED',
+          trustScore: 50, // Base trust score for verified profile
+          // idVerificationScore: 50,
+          workHistoryScore: 0,
+        },
+      });
+
+      // Link waitlist to the new profile if it exists
+      if (existingWaitlist) {
+        await tx.waitlist.update({
+          where: { email },
+          data: { talentProfileId: profile.id },
+        });
+      }
+
+      return { user, profile };
+    });
+    
+    // 6. ✅ Send verification email using your WORKING utility
+    await sendVerificationEmail(email, verificationToken);
+    console.log('📧 API: Verification email triggered via sendVerificationEmail for:', email);
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: 'Account created successfully. Please check your email to verify your account.',
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error('❌ Talent signup error:', error);
-    return NextResponse.json(
-      { 
-        error: 'Failed to create profile', 
-        details: error instanceof Error ? error.message : 'Unknown error' 
-      },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to register user' }, { status: 500 });
   }
-}
-
-// --- Helper Functions ---
-
-function calculateCompletionStep(data: any): number {
-  let step = 0;
-  if (data.email && data.phone) step = 1;
-  if (data.skills && data.skills.length > 0) step = 2;
-  if (data.experience || data.yearsOfExperience) step = 3;
-  if (data.bio && data.hourlyRate) step = 4;
-  if (data.projects && data.projects.length > 0) step = 5;
-  return step;
-}
-
-function calculateCompletionPercentage(data: any): number {
-  const fields = [
-    data.email,
-    data.phone,
-    data.skills?.length > 0,
-    data.experience,
-    data.yearsOfExperience,
-    data.bio,
-    data.hourlyRate,
-    data.projects?.length > 0,
-  ].filter(Boolean).length;
-  
-  return Math.round((fields / 8) * 100);
-}
-
-function determineProfileLevel(data: any) {
-  if (!data.email || !data.phone) return 'WAITLIST';
-  if (!data.skills || data.skills.length === 0) return 'REGISTERED';
-  if (!data.experience || !data.bio) return 'PROFILE_BASIC';
-  return 'PROFILE_COMPLETE';
 }

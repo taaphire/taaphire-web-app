@@ -1,9 +1,11 @@
 'use client';
 
+import { countries } from '@/components/ui/country-code-select';
 import { useEffect, useState, Suspense, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ProfileLevelBadge } from '@/components/talent/ProfileLevelBadge';
 import { Button } from '@/components/ui/button';
 import { getUserSession } from '@/lib/auth';
@@ -17,6 +19,9 @@ interface TalentProfile {
   id: string;
   fullName: string;
   email: string;
+  countryCode: string; 
+  country: string; 
+  phone: string; 
   profileLevel: string;
   completionPercentage: number;
   isVerified: boolean;
@@ -31,11 +36,18 @@ interface TalentProfile {
   aiMatchScore?: number;
   profilePhoto?: string;
   bio?: string;
+  experience: string;    
+  seniorityLevel?: string;
   hourlyRate?: string;
   availability?: string;
   linkedinUrl?: string;
   dribbbleUrl?: string;
+  portfolioUrl: string;
   activeApplications?: number;
+  user?: {
+    username: string;
+    email?: string;
+  };
 }
 
 const BANK_CONFIGS = {
@@ -81,6 +93,17 @@ function TalentDashboardContent() {
     };
   }, [showMobileMenu]);
 
+  // Find this existing useEffect (or add it if missing):
+    useEffect(() => {
+      const tabParam = searchParams.get('tab');
+      if (tabParam && TABS.some(t => t.id === tabParam)) {
+        setActiveTab(tabParam);
+        // ✅ Refetch profile when switching to Profile tab
+        if (tabParam === 'profile' && profile?.email) {
+          fetchProfile(profile.email);
+        }
+      }
+    }, [searchParams]);
   const checkAuthAndLoadProfile = async () => {
     const session = getUserSession();
     const storedEmail = typeof window !== 'undefined' ? localStorage.getItem('taaphire_user_email') : null;
@@ -155,7 +178,7 @@ function TalentDashboardContent() {
     setShowMobileMenu(false);
   };
 
-  const isFullyVerified = profile?.idVerificationStatus === 'APPROVED' && profile?.livenessVerificationStatus === 'APPROVED';
+  const isFullyVerified = profile?.isVerified === true || profile?.verificationStatus === 'APPROVED';
 
   if (isLoggingOut) {
     return (
@@ -218,10 +241,20 @@ function TalentDashboardContent() {
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 flex-shrink-0">
-              <div className="scale-90 sm:scale-100 origin-left">
-                <Logo />
-              </div>
+              <div className="flex-shrink-0">
+                  <Link href="/" className="flex items-center group" aria-label="TaapHire home">
+                    <Image
+                      src="/TaapHire-Logo-Dark-BG.png"
+                      alt="TaapHire - Tap into talent"
+                      width={180}
+                      height={100}
+                      className="w-36 h-auto object-contain"
+                      priority
+                    />
+                  </Link>
+                </div>
               <Link href="/" className="hidden md:flex items-center gap-2 text-sm md:text-lg font-bold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#14B8A6] transition-all group">
+                  &nbsp; &nbsp; &nbsp;
                 <svg className="w-4 h-4 md:w-5 md:h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
@@ -549,6 +582,80 @@ function TalentDashboardContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
               <div className="md:col-span-2 space-y-4 md:space-y-6">
+                
+                {/* ✅ NEW: Account Information */}
+                <div className="bg-white dark:bg-[#111827] rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-200 dark:border-gray-800">
+                  <h3 className="text-base md:text-lg font-bold text-[#111827] dark:text-white mb-4">Account Information</h3>
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Username</p>
+                      <p className="font-semibold text-[#111827] dark:text-white">@{profile.user?.username || 'Not set'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Email Address</p>
+                      <p className="font-semibold text-[#111827] dark:text-white flex items-center gap-2">
+                        <svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        {profile.email || 'Not set'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Password</p>
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-[#111827] dark:text-white font-mono tracking-wider">••••••••</p>
+                        <Link href="/talent/profile">
+                          <Button variant="outline" size="sm" className="text-xs h-8 border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">
+                            Change Password
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ✅ NEW: Basic Information */}
+                <div className="bg-white dark:bg-[#111827] rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-200 dark:border-gray-800">
+                  <h3 className="text-base md:text-lg font-bold text-[#111827] dark:text-white mb-4">Basic Information</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Full Name</p>
+                      <p className="font-semibold text-[#111827] dark:text-white">{profile.fullName || 'Not specified'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Country</p>
+                      <p className="font-semibold text-[#111827] dark:text-white flex items-center gap-2">
+                        {(() => {
+                          // Check both 'country' and 'countryCode' fields in case it was saved to either
+                          const code = profile.country || profile.countryCode;
+                          const countryData = countries.find(c => c.dialCode === code);
+                          
+                          if (countryData) {
+                            return (
+                              <>
+                                <span className="text-xl leading-none">{countryData.flag}</span>
+                                <span>{countryData.name}</span>
+                                <span className="text-[#6B7280] dark:text-gray-400 text-sm font-normal">
+                                  ({countryData.dialCode})
+                                </span>
+                              </>
+                            );
+                          }
+                          // Fallback if no match is found
+                          return code || 'Not specified';
+                        })()}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Phone Number</p>
+                      <p className="font-semibold text-[#111827] dark:text-white">
+                        {profile.countryCode && profile.phone 
+                          ? `${profile.countryCode} ${profile.phone}` 
+                          : 'Not specified'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="bg-white dark:bg-[#111827] rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-200 dark:border-gray-800">
                   <h3 className="text-base md:text-lg font-bold text-[#111827] dark:text-white mb-4">About</h3>
                   <p className="text-sm md:text-base text-[#374151] dark:text-gray-300 whitespace-pre-wrap">
@@ -558,10 +665,14 @@ function TalentDashboardContent() {
 
                 <div className="bg-white dark:bg-[#111827] rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-200 dark:border-gray-800">
                   <h3 className="text-base md:text-lg font-bold text-[#111827] dark:text-white mb-4">Work Preferences</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Experience Level</p>
+                      <p className="font-semibold text-[#111827] dark:text-white capitalize">{profile.experience?.toLowerCase().replace('_', ' ') || 'Not specified'}</p>
+                    </div>
                     <div>
                       <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Expected Rate</p>
-                      <p className="font-semibold text-[#111827] dark:text-white">{profile.hourlyRate || 'Not specified'}</p>
+                      <p className="font-semibold text-[#111827] dark:text-white">{profile.hourlyRate ? `$${profile.hourlyRate}/hr` : 'Not specified'}</p>
                     </div>
                     <div>
                       <p className="text-xs text-[#6B7280] dark:text-gray-400 uppercase tracking-wider">Availability</p>
@@ -579,11 +690,18 @@ function TalentDashboardContent() {
                         LinkedIn Profile
                       </a>
                     ) : <p className="text-sm text-gray-400 italic">No LinkedIn added</p>}
-                    
+
                     {profile.dribbbleUrl ? (
                       <a href={profile.dribbbleUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#0D9488] hover:underline">
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.628 0-12 5.373-12 12s5.372 12 12 12 12-5.373 12-12-5.372-12-12-12zm9.885 11.441c-2.575-.422-4.943-.445-7.103-.073-.244-.563-.497-1.125-.767-1.68 2.31-1 4.165-2.358 5.548-4.082 1.35 1.594 2.197 3.619 2.322 5.835zm-3.842-7.282c-1.205 1.554-2.868 2.783-4.986 3.68-1.016-1.861-2.178-3.676-3.488-5.438.779-.197 1.591-.314 2.431-.314 2.275 0 4.368.779 6.043 2.072zm-10.516-.993c1.331 1.742 2.511 3.538 3.537 5.381-2.43.715-5.331 1.082-8.684 1.105.692-2.835 2.601-5.193 5.147-6.486zm-5.44 8.834l.013-.256c3.849-.005 7.169-.448 9.95-1.322.233.475.456.952.67 1.432-3.38 1.057-6.165 3.222-8.337 6.48-1.432-1.719-2.296-3.927-2.296-6.334zm3.829 7.81c1.969-3.088 4.482-5.098 7.598-6.027.928 2.42 1.609 4.91 2.043 7.46-3.349 1.291-6.953.666-9.641-1.433zm11.586.43c-.438-2.353-1.08-4.653-1.92-6.897 1.876-.265 3.94-.196 6.199.196-.437 2.786-2.028 5.192-4.279 6.701z"/></svg>
-                        Dribbble / Portfolio
+                        Dribbble / Behance
+                      </a>
+                    ) : <p className="text-sm text-gray-400 italic">No Dribbble added</p>}
+
+                    {profile.portfolioUrl ? (
+                      <a href={profile.portfolioUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-[#0D9488] hover:underline">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                        Portfolio / GitHub
                       </a>
                     ) : <p className="text-sm text-gray-400 italic">No Portfolio added</p>}
                   </div>
@@ -613,8 +731,9 @@ function TalentDashboardContent() {
                       profile.projects.map((project: any, idx: number) => (
                         <div key={idx} className="p-3 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
                           <p className="font-semibold text-[#111827] dark:text-white text-sm">{project.title}</p>
+                          {project.description && <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">{project.description}</p>}
                           {project.projectUrl && (
-                            <a href={project.projectUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-[#0D9488] hover:underline">View Project →</a>
+                            <a href={project.projectUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-[#0D9488] hover:underline mt-2 inline-block">View Project →</a>
                           )}
                         </div>
                       ))
@@ -626,7 +745,7 @@ function TalentDashboardContent() {
               </div>
             </div>
           </motion.div>
-        )}
+)}
       </main>
 
       {/* AI Agent - Positioned at exactly 33% from the bottom */}

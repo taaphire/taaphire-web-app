@@ -16,8 +16,8 @@ export function Hero({ audience }: HeroProps) {
       headline: (
         <>
           Hire Verified African Talent Compliantly.{' '}
-          <span className="text-[#0D9488]">We Handle Everything EOR</span>{' '}
-          <span className="text-[#F97316]">for Africa.</span>
+          <span className="text-[#0D9488]">We Handle Everything EOR.</span>{' '}
+          <span className="text-[#F97316]"></span>
         </>
       ),
       subhead:

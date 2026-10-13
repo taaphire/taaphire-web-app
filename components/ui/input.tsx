@@ -10,7 +10,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, helperText, id, ...props }, ref) => {
+  ({ className, label, error, helperText, id, value, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
 
     return (
@@ -25,6 +25,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
         <input
           id={inputId}
+          // ✅ Safely defaults to empty string to prevent "uncontrolled to controlled" warning
+          value={value ?? ''} 
           className={cn(
             'w-full px-4 py-3 bg-navy-950 border rounded-lg text-white placeholder-gray-600',
             'focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition-all duration-200',
