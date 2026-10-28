@@ -1261,15 +1261,110 @@ const fetchPayments = async () => {
 function EmployerProfileTab({ employer }: { employer: any }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Company Profile</h2>
-        <Link href="/employer/profile/edit"><Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">Edit Profile</Button></Link>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Company Profile</h2>
+          <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">Manage your company details and verification status.</p>
+        </div>
+        <Link href="/employer/profile/edit">
+          <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center gap-2 shadow-lg shadow-[#0D9488]/20">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+            Edit Profile
+          </Button>
+        </Link>
       </div>
-      <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 space-y-4">
-        <div><p className="text-sm text-[#6B7280] dark:text-gray-400">Company Name</p><p className="text-lg font-semibold text-[#111827] dark:text-white">{employer.companyName}</p></div>
-        <div><p className="text-sm text-[#6B7280] dark:text-gray-400">Industry</p><p className="text-lg font-semibold text-[#111827] dark:text-white">{employer.industry || 'Not specified'}</p></div>
-        <div><p className="text-sm text-[#6B7280] dark:text-gray-400">Company Size</p><p className="text-lg font-semibold text-[#111827] dark:text-white">{employer.companySize || 'Not specified'}</p></div>
-        <div><p className="text-sm text-[#6B7280] dark:text-gray-400">Country</p><p className="text-lg font-semibold text-[#111827] dark:text-white">{employer.country}</p></div>
+
+      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm">
+        {/* Profile Header Banner */}
+        <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] h-32 relative">
+          <div className="absolute -bottom-10 left-6 sm:left-8">
+            <div className="w-20 h-20 rounded-2xl bg-white dark:bg-[#111827] border-4 border-white dark:border-[#111827] flex items-center justify-center text-3xl font-bold text-[#0D9488] shadow-lg">
+              {employer.companyName?.charAt(0).toUpperCase() || 'C'}
+            </div>
+          </div>
+          <div className="absolute top-4 right-4">
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md ${
+              employer.isVerified 
+                ? 'bg-green-500/20 text-green-100 border border-green-400/30' 
+                : 'bg-yellow-500/20 text-yellow-100 border border-yellow-400/30'
+            }`}>
+              {employer.isVerified ? (
+                <><svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg> Verified</>
+              ) : (
+                <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Pending Verification</>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {/* Profile Body */}
+        <div className="pt-12 pb-8 px-6 sm:px-8">
+          <h3 className="text-2xl font-bold text-[#111827] dark:text-white mb-1">{employer.companyName}</h3>
+          <p className="text-[#6B7280] dark:text-gray-400 mb-8 flex items-center gap-2">
+            {employer.industry || 'Industry not specified'} 
+            <span className="text-gray-300 dark:text-gray-600">•</span> 
+            {employer.companySize || 'Company size not specified'}
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+            {/* Company Details Section */}
+            <div className="space-y-6">
+              <h4 className="text-xs font-bold text-[#6B7280] dark:text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                <svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                Company Details
+              </h4>
+              <div className="space-y-5">
+                <div>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Country / Region</p>
+                  <p className="text-sm font-medium text-[#111827] dark:text-white flex items-center gap-2">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" /></svg>
+                    {employer.country || 'Not specified'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Company Website</p>
+                  {employer.website ? (
+                    <a href={employer.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-[#0D9488] hover:underline flex items-center gap-2">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                      {employer.website}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-gray-400 italic">Not specified</p>
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Tax ID / Registration</p>
+                  <p className="text-sm font-medium text-[#111827] dark:text-white">{employer.taxId || 'Not provided'}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Billing & Contact Section */}
+            <div className="space-y-6">
+              <h4 className="text-xs font-bold text-[#6B7280] dark:text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                <svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                Billing & Contact
+              </h4>
+              <div className="space-y-5">
+                <div>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Billing Email</p>
+                  <p className="text-sm font-medium text-[#111827] dark:text-white flex items-center gap-2">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" /></svg>
+                    {employer.billingEmail || 'Not specified'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Billing Address</p>
+                  <p className="text-sm font-medium text-[#111827] dark:text-white">{employer.billingAddress || 'Not specified'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Payment Method</p>
+                  <p className="text-sm font-medium text-[#111827] dark:text-white capitalize">{employer.paymentMethod ? employer.paymentMethod.replace('_', ' ') : 'None added'}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </motion.div>
   );

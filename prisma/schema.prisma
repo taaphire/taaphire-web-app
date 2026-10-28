@@ -21,6 +21,8 @@ model User {
   verificationToken        String?   @unique
   mfaSecret                String?
   mfaEnabled               Boolean   @default(false)
+  mfaCode                  String?   
+  mfaCodeExpiry            DateTime? 
   createdAt                DateTime  @default(now())
   updatedAt                DateTime  @updatedAt
   lastLoginAt              DateTime?
@@ -30,8 +32,8 @@ model User {
   resetPasswordToken       String?
   twoFactorExpires         DateTime?
   twoFactorToken           String?
-  referralSource           String? // e.g., 'talent_cmrz7trya...' or 'organic'
-  utmData                  Json? // Stores the full UTM object
+  referralSource           String? 
+  utmData                  Json? 
 
   employer      Employer?
   talentProfile TalentProfile?

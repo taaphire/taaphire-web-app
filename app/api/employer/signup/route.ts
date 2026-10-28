@@ -7,55 +7,90 @@ const prisma = new PrismaClient();
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { userId, billingEmail, ...employerData } = body;
+    
+    // ✅ Log the incoming data to help debug
+    console.log('📥 Received signup payload:', { 
+      email: body.email, 
+      username: body.username, 
+      companyName: body.companyName 
+    });
 
-    let finalUserId = userId;
+    const { 
+      email, 
+      username, 
+      password, 
+      companyName, 
+      companySize, 
+      industry, 
+      country, 
+      website, 
+      taxId, 
+      billingEmail 
+    } = body;
 
-    // If no userId is provided, try to find existing user by billingEmail
-    if (!finalUserId && billingEmail) {
-      // First check if user with this email already exists
-      const existingUser = await prisma.user.findUnique({
-        where: { email: billingEmail }
-      });
-
-      if (existingUser) {
-        finalUserId = existingUser.id;
-        console.log('ℹ️ Using existing user for employer:', finalUserId);
-      } else {
-        // Create new user if none exists
-        const mockUsername = `employer_${Date.now()}`;
-        const mockPassword = await hashPassword('TestPassword123!');
-        
-        const newUser = await prisma.user.create({
-          data: {
-            email: billingEmail,
-            username: mockUsername,
-            passwordHash: mockPassword,
-            isVerified: true,
-          }
-        });
-        finalUserId = newUser.id;
-        console.log('✅ Created new user for employer:', finalUserId);
-      }
+    // ✅ Validate required fields
+    if (!email || !username || !password || !companyName || !country) {
+      console.warn('⚠️ Missing required fields in payload');
+      return NextResponse.json({ error: 'Missing required fields. Please check the form.' }, { status: 400 });
     }
 
-    if (!finalUserId) {
-      return NextResponse.json({ error: 'User ID or Billing Email is required' }, { status: 400 });
+    // 1. Check if user already exists by email
+    const existingUser = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    if (existingUser) {
+      console.warn('⚠️ Signup blocked: Email already exists:', email);
+      return NextResponse.json({ 
+        error: 'An account with this email already exists. Please try logging in instead.' 
+      }, { status: 400 });
     }
 
-    // Create employer with valid userId
-    const employer = await prisma.employer.create({
+    // 2. Hash password
+    const passwordHash = await hashPassword(password);
+
+    // 3. Create User with MFA enabled by default for security
+    const newUser = await prisma.user.create({
       data: {
-        userId: finalUserId,
-        billingEmail,
-        ...employerData,
+        email,
+        username,
+        passwordHash,
+        isVerified: true,
+        mfaEnabled: true,
+      }
+    });
+
+    // 4. Create Employer profile
+    await prisma.employer.create({
+      data: {
+        userId: newUser.id,
+        companyName,
+        companySize: companySize || null,
+        industry: industry || null,
+        country,
+        website: website || null,
+        taxId: taxId || null,
+        billingEmail: billingEmail || email,
       },
     });
 
-    console.log('✅ Employer created successfully:', employer.id);
-    return NextResponse.json({ success: true, employer });
-  } catch (error) {
+    console.log('✅ Employer account created successfully for:', email);
+    return NextResponse.json({ 
+      success: true, 
+      message: 'Account created successfully. Please log in to verify your identity.' 
+    });
+    
+  } catch (error: any) {
     console.error('❌ Employer signup error:', error);
-    return NextResponse.json({ error: 'Failed to create employer' }, { status: 500 });
+    
+    // ✅ Catch Prisma unique constraint violations (e.g., username already taken)
+    if (error.code === 'P2002') {
+      const target = error.meta?.target?.[0];
+      return NextResponse.json({ 
+        error: `This ${target} is already taken. Please choose a different one.` 
+      }, { status: 400 });
+    }
+    
+    return NextResponse.json({ error: 'Failed to create employer account' }, { status: 500 });
   }
 }

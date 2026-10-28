@@ -1,25 +1,17 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { cookies } from 'next/headers';
 
 const prisma = new PrismaClient();
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    let userId = searchParams.get('userId');
+    // ✅ 1. Read the employer_auth cookie set during signup/login
+    const cookieStore = await cookies();
+    const userId = cookieStore.get('employer_auth')?.value;
 
-    // MVP Testing Fallback: If no userId is provided, fetch the most recent employer
+    // ✅ 2. If no cookie is present, the user is not authenticated
     if (!userId) {
-      const firstEmployer = await prisma.employer.findFirst({
-        orderBy: { createdAt: 'desc' }
-      });
-      if (firstEmployer) {
-        userId = firstEmployer.userId;
-      }
-    }
-
-    if (!userId) {
-      // Return empty state if no employer exists yet
       return NextResponse.json({ 
         employer: null, 
         roleBriefs: [], 
@@ -27,6 +19,7 @@ export async function GET(request: Request) {
       });
     }
 
+    // ✅ 3. Fetch the specific employer and their related data
     const employer = await prisma.employer.findUnique({
       where: { userId },
       include: {
@@ -38,6 +31,7 @@ export async function GET(request: Request) {
             talent: true,
             roleBrief: true,
           },
+          orderBy: { createdAt: 'desc' },
         },
       },
     });
@@ -48,7 +42,7 @@ export async function GET(request: Request) {
       contracts: employer?.contracts || [],
     });
   } catch (error) {
-    console.error('Dashboard fetch error:', error);
+    console.error('❌ Dashboard fetch error:', error);
     return NextResponse.json({ error: 'Failed to fetch dashboard' }, { status: 500 });
   }
 }
