@@ -34,8 +34,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid email/username or password' }, { status: 401 });
     }
 
-    if (!user.isVerified) {
-      return NextResponse.json({ error: 'Please verify your email before logging in' }, { status: 403 });
+  if (!user.isVerified) {
+      return NextResponse.json({ 
+        error: 'Please verify your email first. Check your inbox for the verification link we sent you.' 
+      }, { status: 403 });
     }
 
     // Generate 6-digit OTP

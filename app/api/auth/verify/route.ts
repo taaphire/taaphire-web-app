@@ -12,7 +12,6 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL('/auth/verification-error', request.url));
     }
 
-    // Find user with this token
     const user = await prisma.user.findUnique({
       where: { verificationToken: token },
     });
@@ -21,7 +20,6 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL('/auth/verification-error', request.url));
     }
 
-    // Update user as verified and clear the token
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -30,8 +28,8 @@ export async function GET(request: Request) {
       },
     });
 
-    // Redirect to login with success message
-    return NextResponse.redirect(new URL('/auth/login?verified=true', request.url));
+    // ✅ Redirect to celebration page instead of login
+    return NextResponse.redirect(new URL('/auth/verification-success', request.url));
   } catch (error) {
     console.error('Verification error:', error);
     return NextResponse.redirect(new URL('/auth/verification-error', request.url));

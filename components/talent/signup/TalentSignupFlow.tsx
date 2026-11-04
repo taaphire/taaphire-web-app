@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CountryCodeSelect } from '@/components/ui/country-code-select';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { Mail } from 'lucide-react'; 
 
 interface SignupData {
   fullName: string;
@@ -29,6 +30,10 @@ export function TalentSignupFlow() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
+  // ✅ New states for success screen
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
   
   const [formData, setFormData] = useState<SignupData>({
     fullName: '',
@@ -69,22 +74,13 @@ export function TalentSignupFlow() {
 
       const data = await response.json();
 
-      // In the handleSubmit function of TalentSignupFlow:
-if (!response.ok) {
-  throw new Error(data.error || 'Failed to create account');
-}
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to create account');
+      }
 
-// ✅ Save email to localStorage before redirecting
-if (typeof window !== 'undefined') {
-  localStorage.setItem('taaphire_user_email', formData.email);
-}
-
-// Redirect to login with success message
-router.push(`/auth/login?message=${encodeURIComponent('Account created! Please check your email to verify your account.')}`);
-
-      // Redirect to login with a success message, or to a dedicated "Check your email" page
-      // Inside handleSubmit, replace the router.push with:
-      router.push(`/auth/login?message=${encodeURIComponent('Account created! Please check your email to verify your account before logging in.')}`);
+      // ✅ Show success screen ONLY. No redirect, no login button.
+      setUserEmail(formData.email);
+      setIsSuccess(true);
       
     } catch (err) {
       console.error('Signup error:', err);
@@ -93,6 +89,48 @@ router.push(`/auth/login?message=${encodeURIComponent('Account created! Please c
       setIsLoading(false);
     }
   };
+
+  // ✅ Success Screen Component (Strictly informational)
+  if (isSuccess) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl p-8 md:p-12 border border-gray-100 dark:border-gray-800 max-w-lg w-full text-center"
+        >
+          <div className="mb-6 flex justify-center">
+            <div className="w-20 h-20 bg-[#0D9488]/10 dark:bg-[#0D9488]/20 rounded-full flex items-center justify-center">
+              <Mail className="w-10 h-10 text-[#0D9488]" />
+            </div>
+          </div>
+          
+          <h2 className="text-3xl font-display font-bold text-[#111827] dark:text-white mb-4">
+            Check Your Email
+          </h2>
+          
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 mb-6">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+              We've sent a verification link to
+            </p>
+            <p className="text-lg font-semibold text-[#0D9488] break-all">
+              {userEmail}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Please check your inbox (and spam folder) and click the verification link to activate your account.
+            </p>
+            <p className="text-sm font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
+              ⚠️ You will not be able to log in until your email is verified.
+            </p>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
 
   const renderStep = () => {
     switch (currentStep) {

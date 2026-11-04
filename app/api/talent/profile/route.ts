@@ -39,7 +39,7 @@ export async function GET(request: Request) {
           select: {
             username: true,
             email: true,
-            isVerified: true // ✅ ADDED THIS LINE
+            isVerified: true
           }
         }
       },
