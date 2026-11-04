@@ -5,6 +5,18 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ==========================================
+  // PROTECT TALENT ROUTES (NEW)
+  // ==========================================
+  if (pathname.startsWith('/talent')) {
+    const talentAuth = request.cookies.get('talent_auth');
+    if (!talentAuth) {
+      const loginUrl = new URL('/auth/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  // ==========================================
   // PROTECT MAIN ADMIN ROUTES
   // ==========================================
   if (pathname.startsWith('/admin')) {
@@ -21,19 +33,16 @@ export function middleware(request: NextRequest) {
   }
 
   // ==========================================
-  // PROTECT EMPLOYER ROUTES (NEW)
+  // PROTECT EMPLOYER ROUTES
   // ==========================================
   if (pathname.startsWith('/employer')) {
-    // Allow public routes like login and signup
     if (pathname === '/employer/login' || pathname === '/employer/signup') {
       return NextResponse.next();
     }
 
-    // Protect all other employer routes (dashboard, roles, contracts, etc.)
     const employerAuth = request.cookies.get('employer_auth');
     if (!employerAuth) {
-      // Redirect to login (adjust '/auth/login' to '/employer/login' if that's your actual route)
-      const loginUrl = new URL('/auth/login', request.url);
+      const loginUrl = new URL('/auth/login', request.url); 
       loginUrl.searchParams.set('redirect', pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -58,6 +67,7 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+// ✅ Added '/talent/:path*' to the matcher
 export const config = {
-  matcher: ['/admin/:path*', '/employer/:path*', '/blog-admin/:path*'], // ✅ Added /employer/:path*
+  matcher: ['/admin/:path*', '/employer/:path*', '/blog-admin/:path*', '/talent/:path*'], 
 };

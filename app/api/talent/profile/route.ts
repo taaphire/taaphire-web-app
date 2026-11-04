@@ -6,7 +6,7 @@ function calculateCompletionPercentage(data: any): number {
   if (data.fullName) score += 10;
   if (data.country) score += 5;
   if (data.portfolioUrl) score += 10;
-  if (data.bio && data.bio.length > 20) score += 15;
+  if (data.bio &&  data.bio.length > 20) score += 15;
   if (data.experience) score += 10;
   if (data.availability) score += 5;
   if (data.hourlyRate) score += 5;
@@ -38,7 +38,8 @@ export async function GET(request: Request) {
         user: {
           select: {
             username: true,
-            email: true
+            email: true,
+            isVerified: true // ✅ ADDED THIS LINE
           }
         }
       },
@@ -48,7 +49,6 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Profile not found' }, { status: 404 });
     }
 
-    // ✅ Simply return the profile. No complex derived calculations needed anymore.
     return NextResponse.json(profile);
   } catch (error) {
     console.error('Error fetching profile:', error);

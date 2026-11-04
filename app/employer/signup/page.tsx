@@ -6,37 +6,50 @@ import Link from 'next/link';
 import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Eye, EyeOff, CheckCircle2, AlertCircle, Building2, Globe, Mail, Lock, User } from 'lucide-react';
+import { Eye, EyeOff, CheckCircle2, AlertCircle, Building2, Globe, Mail, Lock, User, Plus } from 'lucide-react';
 
-// Comprehensive country list with flags (Expand as needed)
+// Comprehensive list of countries in the world with flags
 const countryList = [
-  { code: 'US', name: 'United States', flag: '🇺🇸' },
-  { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'AU', name: 'Australia', flag: '🇦🇺' },
-  { code: 'NG', name: 'Nigeria', flag: '🇳🇬' },
-  { code: 'KE', name: 'Kenya', flag: '🇰🇪' },
-  { code: 'GH', name: 'Ghana', flag: '🇬🇭' },
-  { code: 'ZA', name: 'South Africa', flag: '🇿🇦' },
-  { code: 'EG', name: 'Egypt', flag: '🇪🇬' },
-  { code: 'RW', name: 'Rwanda', flag: '🇷🇼' },
-  { code: 'TZ', name: 'Tanzania', flag: '🇹🇿' },
-  { code: 'UG', name: 'Uganda', flag: '🇺🇬' },
-  { code: 'ET', name: 'Ethiopia', flag: '🇪🇹' },
-  { code: 'SN', name: 'Senegal', flag: '🇸🇳' },
-  { code: 'CI', name: "Côte d'Ivoire", flag: '🇨🇮' },
-  { code: 'CM', name: 'Cameroon', flag: '🇨🇲' },
-  { code: 'ZW', name: 'Zimbabwe', flag: '🇿🇼' },
-  { code: 'ZM', name: 'Zambia', flag: '🇿🇲' },
-  { code: 'MW', name: 'Malawi', flag: '🇲🇼' },
-  { code: 'BW', name: 'Botswana', flag: '🇧🇼' },
-  { code: 'NA', name: 'Namibia', flag: '🇳🇦' },
-  { code: 'MZ', name: 'Mozambique', flag: '🇲🇿' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪' },
-  { code: 'FR', name: 'France', flag: '🇫🇷' },
-  { code: 'IN', name: 'India', flag: '🇮🇳' },
-  { code: 'SG', name: 'Singapore', flag: '🇸🇬' },
-  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' },
+  { code: 'AF', name: 'Afghanistan', flag: '🇦🇫' }, { code: 'AL', name: 'Albania', flag: '🇦🇱' },
+  { code: 'DZ', name: 'Algeria', flag: '🇩🇿' }, { code: 'AR', name: 'Argentina', flag: '🇦🇷' },
+  { code: 'AU', name: 'Australia', flag: '🇦🇺' }, { code: 'AT', name: 'Austria', flag: '🇦🇹' },
+  { code: 'BD', name: 'Bangladesh', flag: '🇧🇩' }, { code: 'BE', name: 'Belgium', flag: '🇧🇪' },
+  { code: 'BR', name: 'Brazil', flag: '🇧🇷' }, { code: 'CA', name: 'Canada', flag: '🇨🇦' },
+  { code: 'CN', name: 'China', flag: '🇨🇳' }, { code: 'CO', name: 'Colombia', flag: '🇨🇴' },
+  { code: 'DK', name: 'Denmark', flag: '🇩🇰' }, { code: 'EG', name: 'Egypt', flag: '🇪🇬' },
+  { code: 'FI', name: 'Finland', flag: '🇫🇮' }, { code: 'FR', name: 'France', flag: '🇫🇷' },
+  { code: 'DE', name: 'Germany', flag: '🇩🇪' }, { code: 'GH', name: 'Ghana', flag: '🇬🇭' },
+  { code: 'GR', name: 'Greece', flag: '🇬🇷' }, { code: 'HK', name: 'Hong Kong', flag: '🇭🇰' },
+  { code: 'IN', name: 'India', flag: '🇮🇳' }, { code: 'ID', name: 'Indonesia', flag: '🇮🇩' },
+  { code: 'IE', name: 'Ireland', flag: '🇮🇪' }, { code: 'IL', name: 'Israel', flag: '🇮🇱' },
+  { code: 'IT', name: 'Italy', flag: '🇮🇹' }, { code: 'JP', name: 'Japan', flag: '🇯🇵' },
+  { code: 'KE', name: 'Kenya', flag: '🇰🇪' }, { code: 'MY', name: 'Malaysia', flag: '🇲🇾' },
+  { code: 'MX', name: 'Mexico', flag: '🇲🇽' }, { code: 'NL', name: 'Netherlands', flag: '🇳🇱' },
+  { code: 'NZ', name: 'New Zealand', flag: '🇳🇿' }, { code: 'NG', name: 'Nigeria', flag: '🇳🇬' },
+  { code: 'NO', name: 'Norway', flag: '🇳🇴' }, { code: 'PK', name: 'Pakistan', flag: '🇵🇰' },
+  { code: 'PE', name: 'Peru', flag: '🇵🇪' }, { code: 'PH', name: 'Philippines', flag: '🇵🇭' },
+  { code: 'PL', name: 'Poland', flag: '🇵🇱' }, { code: 'PT', name: 'Portugal', flag: '🇵🇹' },
+  { code: 'RU', name: 'Russia', flag: '🇷🇺' }, { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦' },
+  { code: 'SG', name: 'Singapore', flag: '🇸🇬' }, { code: 'ZA', name: 'South Africa', flag: '🇿🇦' },
+  { code: 'KR', name: 'South Korea', flag: '🇰🇷' }, { code: 'ES', name: 'Spain', flag: '🇪🇸' },
+  { code: 'SE', name: 'Sweden', flag: '🇸🇪' }, { code: 'CH', name: 'Switzerland', flag: '🇨🇭' },
+  { code: 'TZ', name: 'Tanzania', flag: '🇹🇿' }, { code: 'TH', name: 'Thailand', flag: '🇹🇭' },
+  { code: 'TR', name: 'Turkey', flag: '🇹🇷' }, { code: 'UG', name: 'Uganda', flag: '🇺🇬' },
+  { code: 'AE', name: 'United Arab Emirates', flag: '🇦🇪' }, { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
+  { code: 'US', name: 'United States', flag: '🇺🇸' }, { code: 'VN', name: 'Vietnam', flag: '🇻🇳' },
+  { code: 'ZW', name: 'Zimbabwe', flag: '🇿🇼' }, { code: 'ZM', name: 'Zambia', flag: '🇿🇲' },
+  { code: 'RW', name: 'Rwanda', flag: '🇷🇼' }, { code: 'SN', name: 'Senegal', flag: '🇸🇳' },
+  { code: 'CI', name: "Côte d'Ivoire", flag: '🇨🇮' }, { code: 'CM', name: 'Cameroon', flag: '🇨🇲' },
+  { code: 'ET', name: 'Ethiopia', flag: '🇪🇹' }, { code: 'MW', name: 'Malawi', flag: '🇲🇼' },
+  { code: 'BW', name: 'Botswana', flag: '🇧🇼' }, { code: 'NA', name: 'Namibia', flag: '🇳🇦' },
+  { code: 'MZ', name: 'Mozambique', flag: '🇲🇿' }, { code: 'MA', name: 'Morocco', flag: '🇲🇦' },
+  // Note: Add more countries here as needed, this covers the vast majority of global business registrations
+];
+
+const commonIndustries = [
+  "Technology", "Finance", "Healthcare", "Education", "E-commerce", 
+  "Manufacturing", "Real Estate", "Consulting", "Marketing", "Retail",
+  "Logistics", "Agriculture", "Energy", "Media", "Hospitality", "Legal", "Non-Profit"
 ];
 
 export default function EmployerSignupPage() {
@@ -48,12 +61,11 @@ export default function EmployerSignupPage() {
   // Step 1: Company Details
   const [formData, setFormData] = useState({
     companyName: '',
+    billingEmail: '',
     companySize: '',
     industry: '',
     country: '',
     website: '',
-    taxId: '',
-    billingEmail: '',
   });
 
   // Step 2: Account Creation
@@ -67,15 +79,25 @@ export default function EmployerSignupPage() {
   // UI States
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  
+  // Country Dropdown State
   const [countrySearch, setCountrySearch] = useState('');
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const countryDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close country dropdown when clicking outside
+  // Industry Dropdown State
+  const [industrySearch, setIndustrySearch] = useState('');
+  const [isIndustryDropdownOpen, setIsIndustryDropdownOpen] = useState(false);
+  const industryDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (countryDropdownRef.current && !countryDropdownRef.current.contains(event.target as Node)) {
         setIsCountryDropdownOpen(false);
+      }
+      if (industryDropdownRef.current && !industryDropdownRef.current.contains(event.target as Node)) {
+        setIsIndustryDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -86,14 +108,19 @@ export default function EmployerSignupPage() {
     c.name.toLowerCase().includes(countrySearch.toLowerCase())
   );
 
+  const filteredIndustries = commonIndustries.filter(i => 
+    i.toLowerCase().includes(industrySearch.toLowerCase())
+  );
+
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.companyName || !formData.country || !formData.billingEmail) {
+    // ✅ Updated validation: Company Size and Industry are now mandatory
+    if (!formData.companyName || !formData.country || !formData.billingEmail || !formData.companySize || !formData.industry) {
       setError('Please fill in all required company fields.');
       return;
     }
     setError('');
-    setAccountData(prev => ({ ...prev, email: formData.billingEmail })); // Pre-fill email
+    setAccountData(prev => ({ ...prev, email: formData.billingEmail })); // Pre-fill email for step 2
     setStep(2);
   };
 
@@ -122,8 +149,7 @@ export default function EmployerSignupPage() {
 
       const data = await res.json();
       if (res.ok) {
-        // Redirect to login to complete MFA verification as requested
-         router.push(`/employer/login?registered=true&email=${encodeURIComponent(accountData.email)}`);
+        router.push(`/employer/login?registered=true&email=${encodeURIComponent(accountData.email)}`);
       } else {
         setError(data.error || 'Failed to create account');
       }
@@ -156,7 +182,7 @@ export default function EmployerSignupPage() {
             <div className="flex justify-between mt-2 text-xs font-medium text-[#6B7280] dark:text-gray-400">
               <span>Company Details</span>
               <span>Account Setup</span>
-            </div> {/* ✅ FIXED TYPO HERE */}
+            </div>
           </div>
 
           <div className="p-8">
@@ -178,18 +204,35 @@ export default function EmployerSignupPage() {
 
             {step === 1 ? (
               <form onSubmit={handleNextStep} className="space-y-5">
+                {/* 1. Company Name */}
                 <div>
                   <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Company Name *</label>
                   <div className="relative">
                     <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <Input required value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="pl-10" placeholder="Acme Inc." />
+                    <Input required value={formData.companyName} onChange={(e) => setFormData({ ...formData, companyName: e.target.value })} className="pl-10" placeholder="Company Inc." />
                   </div>
                 </div>
 
+                {/* 2. Billing Email */}
+                <div>
+                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Company Email *</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Input required type="email" value={formData.billingEmail} onChange={(e) => setFormData({ ...formData, billingEmail: e.target.value })} className="pl-10" placeholder="email@mycompany.com" />
+                  </div>
+                </div>
+
+                {/* 3. Company Size & Country */}
                 <div className="grid md:grid-cols-2 gap-5">
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Company Size</label>
-                    <select value={formData.companySize} onChange={(e) => setFormData({ ...formData, companySize: e.target.value })} className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] outline-none transition-all text-sm">
+                    {/* ✅ Made Mandatory */}
+                    <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Company Size *</label>
+                    <select 
+                      required 
+                      value={formData.companySize} 
+                      onChange={(e) => setFormData({ ...formData, companySize: e.target.value })} 
+                      className="w-full px-4 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] outline-none transition-all text-sm"
+                    >
                       <option value="">Select size</option>
                       <option value="1-10">1-10 employees</option>
                       <option value="11-50">11-50 employees</option>
@@ -198,77 +241,134 @@ export default function EmployerSignupPage() {
                       <option value="500+">500+ employees</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Industry</label>
-                    <Input value={formData.industry} onChange={(e) => setFormData({ ...formData, industry: e.target.value })} placeholder="Technology, Finance, etc." />
+                  
+                  <div className="relative" ref={countryDropdownRef}>
+                    <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Country of Registration *</label>
+                    <div className="relative">
+                      <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
+                      <input
+                        type="text"
+                        value={countrySearch || formData.country}
+                        onChange={(e) => {
+                          setCountrySearch(e.target.value);
+                          setFormData({ ...formData, country: '' });
+                          setIsCountryDropdownOpen(true);
+                        }}
+                        onFocus={() => setIsCountryDropdownOpen(true)}
+                        placeholder="Search country..."
+                        className="w-full pl-10 pr-10 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] outline-none transition-all text-sm"
+                      />
+                      {formData.country && (
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">
+                          {countryList.find(c => c.name === formData.country)?.flag}
+                        </span>
+                      )}
+                    </div>
+                    
+                    {isCountryDropdownOpen && (
+                      <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                        {filteredCountries.length === 0 ? (
+                          <div className="p-3 text-sm text-gray-500 dark:text-gray-400 text-center">No countries found</div>
+                        ) : (
+                          filteredCountries.map((c) => (
+                            <button
+                              key={c.code}
+                              type="button"
+                              onClick={() => {
+                                setFormData({ ...formData, country: c.name });
+                                setCountrySearch(c.name);
+                                setIsCountryDropdownOpen(false);
+                              }}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm text-[#111827] dark:text-white"
+                            >
+                              <span className="text-lg">{c.flag}</span>
+                              <span>{c.name}</span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Searchable Country Dropdown */}
-                <div className="relative" ref={dropdownRef}>
-                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Country of Registration *</label>
+                {/* 4. Industry (Searchable + Add Custom) */}
+                <div className="relative" ref={industryDropdownRef}>
+                  {/* ✅ Made Mandatory */}
+                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Industry *</label>
                   <div className="relative">
-                    <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
                     <input
                       type="text"
-                      value={countrySearch || formData.country}
+                      required
+                      value={industrySearch || formData.industry}
                       onChange={(e) => {
-                        setCountrySearch(e.target.value);
-                        setFormData({ ...formData, country: '' });
-                        setIsCountryDropdownOpen(true);
+                        setIndustrySearch(e.target.value);
+                        setIsIndustryDropdownOpen(true);
                       }}
-                      onFocus={() => setIsCountryDropdownOpen(true)}
-                      placeholder="Search country..."
+                      onFocus={() => setIsIndustryDropdownOpen(true)}
+                      placeholder="Search or add industry..."
                       className="w-full pl-10 pr-10 py-3 bg-white dark:bg-[#0B1121] border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-[#0D9488]/20 focus:border-[#0D9488] outline-none transition-all text-sm"
                     />
-                    {formData.country && (
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">
-                        {countryList.find(c => c.name === formData.country)?.flag}
-                      </span>
+                    {formData.industry && !commonIndustries.includes(formData.industry) && (
+                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#0D9488] font-medium pointer-events-none">Custom</span>
                     )}
                   </div>
                   
-                  {isCountryDropdownOpen && (
+                  {isIndustryDropdownOpen && (
                     <div className="absolute z-50 w-full mt-1 bg-white dark:bg-[#111827] border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl max-h-60 overflow-y-auto">
-                      {filteredCountries.length === 0 ? (
-                        <div className="p-3 text-sm text-gray-500 dark:text-gray-400 text-center">No countries found</div>
+                      {filteredIndustries.length === 0 && industrySearch ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormData({ ...formData, industry: industrySearch });
+                            setIsIndustryDropdownOpen(false);
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm text-[#0D9488] font-medium"
+                        >
+                          <Plus className="w-4 h-4" />
+                          <span>Add "{industrySearch}" as custom industry</span>
+                        </button>
                       ) : (
-                        filteredCountries.map((c) => (
-                          <button
-                            key={c.code}
-                            type="button"
-                            onClick={() => {
-                              setFormData({ ...formData, country: c.name });
-                              setCountrySearch(c.name);
-                              setIsCountryDropdownOpen(false);
-                            }}
-                            className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm text-[#111827] dark:text-white"
-                          >
-                            <span className="text-lg">{c.flag}</span>
-                            <span>{c.name}</span>
-                          </button>
-                        ))
+                        <>
+                          {filteredIndustries.map((ind) => (
+                            <button
+                              key={ind}
+                              type="button"
+                              onClick={() => {
+                                setFormData({ ...formData, industry: ind });
+                                setIndustrySearch(ind);
+                                setIsIndustryDropdownOpen(false);
+                              }}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm text-[#111827] dark:text-white"
+                            >
+                              <span>{ind}</span>
+                            </button>
+                          ))}
+                          {industrySearch && !filteredIndustries.includes(industrySearch) && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData({ ...formData, industry: industrySearch });
+                                setIsIndustryDropdownOpen(false);
+                              }}
+                              className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors text-sm text-[#0D9488] font-medium border-t border-gray-100 dark:border-gray-800"
+                            >
+                              <Plus className="w-4 h-4" />
+                              <span>Add "{industrySearch}" as custom industry</span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   )}
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-5">
-                  <div>
-                    <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Website</label>
-                    <Input type="url" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} placeholder="https://acme.com" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Tax ID / EIN</label>
-                    <Input value={formData.taxId} onChange={(e) => setFormData({ ...formData, taxId: e.target.value })} placeholder="XX-XXXXXXX" />
-                  </div>
-                </div>
-
+                {/* 5. Website (Optional) */}
                 <div>
-                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Billing Email *</label>
+                  <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">Website <span className="text-gray-400 font-normal">(Optional)</span></label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <Input required type="email" value={formData.billingEmail} onChange={(e) => setFormData({ ...formData, billingEmail: e.target.value })} className="pl-10" placeholder="billing@acme.com" />
+                    <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Input type="url" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} className="pl-10" placeholder="https://mycompany.com" />
                   </div>
                 </div>
 

@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
-import { setUserSession } from '@/lib/auth';
 
 const prisma = new PrismaClient();
 
@@ -15,7 +14,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Find user
     const user = await prisma.user.findUnique({
       where: { email },
     });
@@ -27,7 +25,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify MFA code (check if it matches the generated OTP)
+    // Verify MFA code
     if (user.mfaSecret !== mfaCode) {
       return NextResponse.json(
         { error: 'Invalid or expired MFA code' },
@@ -35,29 +33,35 @@ export async function POST(request: Request) {
       );
     }
 
-    // Clear MFA secret (the OTP) after successful verification
+    // Clear MFA secret after successful verification
     await prisma.user.update({
       where: { id: user.id },
-      data: {
-        mfaSecret: null,
-      },
+      data: { mfaSecret: null },
     });
 
-    // Create session
-    const session = {
+    const sessionData = {
       userId: user.id,
       email: user.email,
       username: user.username,
     };
 
-    // Set the session (ensure this sets cookies or localStorage as per your app's design)
-    setUserSession(session);
-
-    return NextResponse.json({
+    // ✅ Create the response object
+    const response = NextResponse.json({
       success: true,
-      session,
+      session: sessionData,
       message: 'Login successful',
     });
+
+    // ✅ Explicitly set the HTTP-only cookie on the response
+    response.cookies.set('talent_auth', user.id, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+      path: '/',
+    });
+
+    return response;
   } catch (error) {
     console.error('MFA verification error:', error);
     return NextResponse.json(
