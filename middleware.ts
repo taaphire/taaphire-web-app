@@ -5,9 +5,14 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ==========================================
-  // PROTECT TALENT ROUTES (NEW)
+  // PROTECT TALENT ROUTES
   // ==========================================
   if (pathname.startsWith('/talent')) {
+    // ✅ Allow public routes like signup
+    if (pathname === '/talent/signup') {
+      return NextResponse.next();
+    }
+
     const talentAuth = request.cookies.get('talent_auth');
     if (!talentAuth) {
       const loginUrl = new URL('/auth/login', request.url);
@@ -36,6 +41,7 @@ export function middleware(request: NextRequest) {
   // PROTECT EMPLOYER ROUTES
   // ==========================================
   if (pathname.startsWith('/employer')) {
+    // ✅ Allow public routes like login and signup
     if (pathname === '/employer/login' || pathname === '/employer/signup') {
       return NextResponse.next();
     }
@@ -67,7 +73,6 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// ✅ Added '/talent/:path*' to the matcher
 export const config = {
-  matcher: ['/admin/:path*', '/employer/:path*', '/blog-admin/:path*', '/talent/:path*'], 
+  matcher: ['/admin/:path*', '/employer/:path*', '/blog-admin/:path*', '/talent/:path*'],
 };
