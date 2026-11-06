@@ -3,11 +3,13 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CountryCodeSelect } from '@/components/ui/country-code-select';
 import { ProgressBar } from '@/components/ui/progress-bar';
-import { Mail, Eye, EyeOff } from 'lucide-react'; // ✅ Added Eye and EyeOff
+import { Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
 interface SignupData {
   fullName: string;
@@ -90,41 +92,49 @@ export function TalentSignupFlow() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl p-6 md:p-12 border border-gray-100 dark:border-gray-800 max-w-lg w-full text-center"
-        >
-          <div className="mb-6 flex justify-center">
-            <div className="w-20 h-20 bg-[#0D9488]/10 dark:bg-[#0D9488]/20 rounded-full flex items-center justify-center">
-              <Mail className="w-10 h-10 text-[#0D9488]" />
+      <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
+        <header className="p-4 sm:p-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#6B7280] hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] font-medium transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+            Back to Website
+          </Link>
+        </header>
+        <div className="flex-1 flex items-center justify-center p-4 sm:px-6 lg:px-8 pb-12">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+            className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl p-6 md:p-12 border border-gray-100 dark:border-gray-800 max-w-lg w-full text-center"
+          >
+            <div className="mb-6 flex justify-center">
+              <div className="w-20 h-20 bg-[#0D9488]/10 dark:bg-[#0D9488]/20 rounded-full flex items-center justify-center">
+                <Mail className="w-10 h-10 text-[#0D9488]" />
+              </div>
             </div>
-          </div>
-          
-          <h2 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4">
-            Check Your Email
-          </h2>
-          
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 md:p-6 mb-6">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-              We've sent a verification link to
-            </p>
-            <p className="text-base md:text-lg font-semibold text-[#0D9488] break-all">
-              {userEmail}
-            </p>
-          </div>
+            
+            <h2 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4">
+              Check Your Email
+            </h2>
+            
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 md:p-6 mb-6">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                We've sent a verification link to
+              </p>
+              <p className="text-base md:text-lg font-semibold text-[#0D9488] break-all">
+                {userEmail}
+              </p>
+            </div>
 
-          <div className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Please check your inbox (and spam folder) and click the verification link to activate your account.
-            </p>
-            <p className="text-sm font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-              ⚠️ You will not be able to log in until your email is verified.
-            </p>
-          </div>
-        </motion.div>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Please check your inbox (and spam folder) and click the verification link to activate your account.
+              </p>
+              <p className="text-sm font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
+                ⚠️ You will not be able to log in until your email is verified.
+              </p>
+            </div>
+          </motion.div>
+        </div>
       </div>
     );
   }
@@ -150,38 +160,53 @@ export function TalentSignupFlow() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
-      <div className="w-full max-w-xl">
-        <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFBF1] dark:bg-[#0D9488]/10 border border-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm md:text-base font-medium mb-6">
-            <span className="w-2 h-2 bg-[#0D9488] rounded-full animate-pulse"></span>
-            <span>Early Access · Sign Up Today</span>
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
+      <header className="p-4 sm:p-6">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#6B7280] hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] font-medium transition-colors">
+          <ArrowLeft className="w-4 h-4" />
+          Back to Website
+        </Link>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center p-4 sm:px-6 lg:px-8 pb-12">
+        <div className="w-full max-w-xl animate-enter">
+          <div className="mb-6 sm:mb-8 flex flex-col items-center text-center">
+            <Link href="/" aria-label="TaapHire homepage" className="mb-4 inline-flex items-center transition-transform duration-300 hover:scale-[1.03]">
+              <Image
+                src="/TaapHire-Logo-Dark-BG.png"
+                alt="TaapHire"
+                width={240}
+                height={100}
+                priority
+                className="h-auto w-48 object-contain sm:w-56"
+              />
+            </Link>
+            <h1 className="text-2xl sm:text-4xl font-display font-bold text-[#111827] dark:text-white mb-2">
+              Join TaapHire Talent
+            </h1>
+            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-xl mx-auto px-4">
+              Create your profile and account in two quick steps.
+            </p>
           </div>
-          <h1 className="text-2xl md:text-4xl font-display font-bold text-[#111827] dark:text-white mb-2">
-            Join TaapHire Talent
-          </h1>
-          <p className="text-sm md:text-base text-gray-600 dark:text-gray-400 max-w-xl mx-auto px-4">
-            Create your profile and account in two quick steps.
-          </p>
-        </div>
 
-        <div className="mb-6 md:mb-8 px-2">
-          <ProgressBar currentStep={currentStep} totalSteps={steps.length} steps={steps} />
-        </div>
+          <div className="mb-6 sm:mb-8 px-2">
+            <ProgressBar currentStep={currentStep} totalSteps={steps.length} steps={steps} />
+          </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentStep}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.3 }}
-            className="w-full"
-          >
-            {renderStep()}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              transition={{ duration: 0.3 }}
+              className="w-full"
+            >
+              {renderStep()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </main>
     </div>
   );
 }
@@ -293,8 +318,6 @@ function StepTwoAccount({
   const [emailExists, setEmailExists] = useState(false);
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [usernameExists, setUsernameExists] = useState(false);
-  
-  // ✅ Added show/hide password state
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
@@ -411,7 +434,6 @@ function StepTwoAccount({
           )}
         </div>
 
-        {/* ✅ Password Field with Show/Hide Toggle */}
         <div>
           <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
             Password <span className="text-red-500">*</span>
@@ -439,14 +461,15 @@ function StepTwoAccount({
         </div>
       </div>
 
-      {/* ✅ Mobile Responsive Buttons: Stacked on mobile (Primary on top), Side-by-side on desktop */}
+      {/* Mobile Responsive Buttons: Stacked on mobile (Primary on top), Side-by-side on desktop */}
       <div className="mt-8 md:mt-10 flex flex-col-reverse sm:flex-row justify-between gap-3">
         <Button
           variant="outline"
           onClick={onBack}
-          className="w-full sm:w-auto border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
+          className="w-full sm:w-auto border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center gap-2"
         >
-          Back
+          <ArrowLeft className="w-4 h-4" />
+          Go Back
         </Button>
         <Button
           onClick={onSubmit}
