@@ -57,7 +57,7 @@ export default function SummitPage() {
             <h3 className="text-lg sm:text-xl font-bold text-gray-700 dark:text-gray-200">
                 Having trouble viewing the event widget?{' '}
                 <a 
-                    href="https://lu.ma/evt-iEfRrWxUxAxzy4v" 
+                    href="https://luma.com/482c80ux" 
                     target="_blank" 
                     rel="noopener noreferrer" 
                     className="text-[#0D9488] hover:text-[#0F766E] hover:underline font-extrabold transition-colors"
