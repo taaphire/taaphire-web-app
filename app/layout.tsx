@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import Script from 'next/script'; // ✅ Added Next.js Script component
 import './globals.css';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { Suspense } from 'react';
@@ -44,10 +45,36 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* ✅ 1. Initialize dataLayer and gtag function */}
+        <Script id="google-analytics-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
+
+        {/* ✅ 2. Load the Google Tag Manager script */}
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5TF64SN6"
+          strategy="afterInteractive"
+        />
+      </head>
       <body
         className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
+        {/* ✅ 3. Optional but recommended: GTM NoScript fallback for users with JS disabled */}
+        <noscript>
+          <iframe 
+            src="https://www.googletagmanager.com/ns.html?id=GTM-5TF64SN6"
+            height="0" 
+            width="0" 
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
+
         <Suspense fallback={null}>
           <TrafficTracker />
         </Suspense>
