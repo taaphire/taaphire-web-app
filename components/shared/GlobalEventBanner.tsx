@@ -37,15 +37,16 @@ export function GlobalEventBanner() {
       <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2 sm:py-2.5">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4">
           {/* Premium pulsing badge - smaller on mobile */}
-          <div className="flex items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-sm px-2.5 sm:px-3 py-1 rounded-full border border-white/20">
-            <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-white"></span>
-            </span>
-            <span className="font-bold text-[10px] sm:text-xs tracking-wide uppercase bg-gradient-to-r from-white to-teal-100 bg-clip-text text-transparent whitespace-nowrap">
-              TAAP SUMMIT 2026  | 20, NOV. 2026 | 6PM WAT (8PM EAT)
-            </span>
-          </div>
+          <div className="flex items-center gap-2 sm:gap-2.5 bg-white/20 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/40 shadow-md">
+          <span className="relative flex h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 bg-white shadow-sm"></span>
+          </span>
+
+          <span className="font-extrabold text-[11px] sm:text-sm md:text-base tracking-wide uppercase text-white drop-shadow-md whitespace-nowrap">
+            TAAP SUMMIT 2026 | 20 NOV. 2026 | 6PM WAT (8PM EAT)
+          </span>
+        </div>
 
           {/* Animated text with gradient - smaller on mobile */}
           <p className="text-[10px] sm:text-sm font-semibold text-center bg-gradient-to-r from-white via-teal-100 to-white bg-clip-text text-transparent animate-gradient leading-tight">

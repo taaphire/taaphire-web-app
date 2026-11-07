@@ -47,7 +47,7 @@ export function Navbar({
 
   return (
       <nav
-        className={`fixed top-[44px] sm:top-[52px] left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-[96px] sm:top-[80px] left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
             ? 'bg-white/95 dark:bg-[#0B1121]/95 backdrop-blur-md shadow-sm'
             : 'bg-white dark:bg-[#0B1121]'
@@ -56,14 +56,21 @@ export function Navbar({
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link
+            href="/"
+            className="flex items-center gap-3 shrink-0 relative z-10"
+          >
             <Image
-              src={resolvedTheme === 'dark' ? '/TaapHire-Logo-Dark-BG.png' : '/TaapHire-Logo-Light-BG.png'}
+              src={
+                resolvedTheme === 'dark'
+                  ? '/TaapHire-Logo-Dark-BG.png'
+                  : '/TaapHire-Logo-Light-BG.png'
+              }
               alt="TaapHire - Tap into talent"
               width={180}
               height={100}
-              className="transition-transform group-hover:scale-105"
               priority
+              className="w-[130px] sm:w-[160px] lg:w-[180px] h-auto object-contain"
             />
           </Link>
 
@@ -161,7 +168,9 @@ export function Navbar({
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+            className="lg:hidden relative z-50 flex items-center justify-center w-11 h-11 rounded-lg text-gray-800 dark:text-white bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+aria-expanded={isMobileMenuOpen}
           >
             <svg
               className="w-6 h-6"

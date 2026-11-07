@@ -63,7 +63,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased pt-[108px] sm:pt-[116px]`}
+        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased pt-[120px] sm:pt-[132px]`}
         suppressHydrationWarning
       >
         <GlobalEventBanner />

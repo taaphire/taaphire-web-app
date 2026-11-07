@@ -54,17 +54,17 @@ export default function SummitPage() {
           
           {/* Fallback Link */}
           <div className="text-center mt-8">
-            <p className="text-sm text-[#6B7280] dark:text-gray-400">
-              Having trouble viewing the event widget?{' '}
-              <a 
-                href="https://lu.ma/evt-iEfRrWxUxAxzy4v" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-[#0D9488] hover:underline font-medium"
-              >
-                Click here to register directly on Luma
-              </a>
-            </p>
+            <h3 className="text-lg sm:text-xl font-bold text-gray-700 dark:text-gray-200">
+                Having trouble viewing the event widget?{' '}
+                <a 
+                    href="https://lu.ma/evt-iEfRrWxUxAxzy4v" 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-[#0D9488] hover:text-[#0F766E] hover:underline font-extrabold transition-colors"
+                >
+                    Register directly on Luma
+                </a>
+            </h3>
           </div>
         </div>
       </main>
