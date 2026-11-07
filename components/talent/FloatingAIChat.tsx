@@ -1049,6 +1049,8 @@ You can now ask me to analyze it, extract your skills, improve your CV, identify
               message:
                 userMessage,
 
+              conversationId,
+
               context: {
                 profile,
 

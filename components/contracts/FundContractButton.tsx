@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import posthog from 'posthog-js';
 
 interface FundContractButtonProps {
   contractId: string;
@@ -30,6 +31,12 @@ export function FundContractButton({ contractId, amount, currency, onSuccess }: 
       if (!response.ok) {
         throw new Error(data.error || 'Failed to initialize payment');
       }
+
+      posthog.capture('contract_funding_started', {
+        amount,
+        currency,
+        payment_provider: 'flutterwave',
+      });
 
       // Redirect to Flutterwave payment page
       window.location.href = data.authorizationUrl;

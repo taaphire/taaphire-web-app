@@ -58,7 +58,9 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({ 
       success: true,
-      redirect: '/employer/dashboard'
+      redirect: '/employer/dashboard',
+      userId: user.id,
+      email: user.email,
     });
     
     response.cookies.set('employer_auth', user.id, {

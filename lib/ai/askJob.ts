@@ -2,6 +2,10 @@
 
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { PrismaClient } from "@prisma/client";
+import {
+  captureGeminiGeneration,
+  createAiObservationContext,
+} from "@/lib/posthog-ai";
 
 const prisma = new PrismaClient();
 
@@ -144,12 +148,39 @@ Maximum response length: 250 words.
       model: MODEL,
     });
 
-    const result = await model.generateContent(
-      condensedPrompt
-    );
+    const observation = createAiObservationContext({
+      distinctId: talentId,
+      sessionId: `job-ask-${jobId}-${talentId}`,
+      spanName: "job_question",
+    });
+    const startedAt = Date.now();
+    let answer: string | undefined;
 
-    const answer =
-      result.response.text()?.trim();
+    try {
+      const result = await model.generateContent(
+        condensedPrompt
+      );
+
+      answer = result.response.text()?.trim();
+
+      await captureGeminiGeneration({
+        observation,
+        model: MODEL,
+        prompt: condensedPrompt,
+        output: answer,
+        startedAt,
+        usage: result.response.usageMetadata,
+      });
+    } catch (error) {
+      await captureGeminiGeneration({
+        observation,
+        model: MODEL,
+        prompt: condensedPrompt,
+        startedAt,
+        error,
+      });
+      throw error;
+    }
 
     if (!answer) {
       return fallbackAnswer(

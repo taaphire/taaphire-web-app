@@ -52,11 +52,19 @@ export async function POST(request: Request) {
         </div>`,
       });
 
-      return NextResponse.json({ requiresMfa: true, email: user.email });
+      return NextResponse.json({
+        requiresMfa: true,
+        userId: user.id,
+        email: user.email,
+      });
     }
 
     // No MFA: Log in directly (shouldn't happen since we enable MFA by default)
-    const response = NextResponse.json({ success: true });
+    const response = NextResponse.json({
+      success: true,
+      userId: user.id,
+      email: user.email,
+    });
     response.cookies.set('employer_auth', user.id, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

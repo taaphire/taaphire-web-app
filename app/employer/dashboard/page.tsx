@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { TalentPreviewModal } from '@/components/shared/TalentPreviewModal';
 import { JobPreviewModal } from '@/components/shared/JobPreviewModal';
 import { ShareJobModal } from '@/components/shared/ShareJobModal';
+import posthog from 'posthog-js';
 
 function EmployerDashboardContent() {
   const router = useRouter();
@@ -35,6 +36,9 @@ function EmployerDashboardContent() {
         }
         
         const data = await res.json();
+        if (data.employer?.userId) {
+          posthog.identify(data.employer.userId);
+        }
         setIsAuthenticated(true);
         setEmployer(data.employer);
         setRoleBriefs(data.roleBriefs || []);
@@ -52,6 +56,7 @@ function EmployerDashboardContent() {
   }, [router]);
 
   const handleLogout = () => {
+    posthog.reset();
     if (typeof window !== 'undefined') {
       localStorage.clear();
     }
@@ -279,6 +284,10 @@ function DiscoverTalentTab({ employer }: { employer: any }) {
       });
       if (res.ok) {
         const data = await res.json();
+        posthog.capture('employer_talent_decision_recorded', {
+          decision: action,
+          resulted_in_match: data.isMatch === true,
+        });
         if (data.isMatch) {
           const talent = talents.find(t => t.talent.id === talentId);
           setMatchedTalent(talent?.talent);

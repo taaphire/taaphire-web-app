@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import posthog from 'posthog-js';
 
 export default function CreateRolePage() {
   const router = useRouter();
@@ -36,6 +37,12 @@ export default function CreateRolePage() {
       });
 
       if (res.ok) {
+        posthog.capture('employer_role_created', {
+          employment_type: formData.employmentType,
+          country: formData.country,
+          currency: formData.currency,
+          skill_count: formData.skills.length,
+        });
         router.push('/employer/dashboard?tab=roles');
       }
     } catch (error) {

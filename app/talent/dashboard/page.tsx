@@ -14,6 +14,7 @@ import { SwipeCard } from '@/components/shared/SwipeCard';
 import { ShareProfileButton } from '@/components/talent/ShareProfileButton';
 import { JobPreviewModal } from '@/components/shared/JobPreviewModal'; 
 import FloatingAIChat from '@/components/talent/FloatingAIChat';
+import posthog from 'posthog-js';
 
 interface TalentProfile {
   id: string;
@@ -164,6 +165,7 @@ function TalentDashboardContent() {
   };
 
   const handleLogout = () => {
+    posthog.reset();
     setIsLoggingOut(true);
     if (typeof window !== 'undefined') {
       localStorage.clear();
@@ -861,7 +863,7 @@ function DiscoverTab({ profile }: { profile: any }) {
       });
     }
     try {
-      await fetch('/api/talent/swipe', {
+      const response = await fetch('/api/talent/swipe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -871,6 +873,12 @@ function DiscoverTab({ profile }: { profile: any }) {
           action: direction.toUpperCase(),
         }),
       });
+      if (response.ok) {
+        posthog.capture('talent_job_decision_recorded', {
+          decision: direction,
+          job_source: swipedCard.sourceType,
+        });
+      }
     } catch (error) { console.error('Failed to record swipe:', error); }
     setSwipeCards((prev) => prev.slice(1));
   };

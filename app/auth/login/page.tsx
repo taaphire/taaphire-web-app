@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import posthog from 'posthog-js';
 
 function LoginForm() {
   const router = useRouter();
@@ -45,6 +46,11 @@ function LoginForm() {
         if (typeof window !== 'undefined' && data.session) {
           localStorage.setItem('taaphire_user_email', data.email || identifier);
           localStorage.setItem('taaphire_session', JSON.stringify(data.session));
+          posthog.identify(data.session.userId, {
+            email: data.session.email,
+            username: data.session.username,
+          });
+          posthog.capture('talent_login_completed', { login_method: 'password' });
         }
         router.push('/talent/dashboard');
       }
@@ -76,6 +82,11 @@ function LoginForm() {
       if (typeof window !== 'undefined' && data.session) {
         localStorage.setItem('taaphire_user_email', userEmail);
         localStorage.setItem('taaphire_session', JSON.stringify(data.session));
+        posthog.identify(data.session.userId, {
+          email: data.session.email,
+          username: data.session.username,
+        });
+        posthog.capture('talent_login_completed', { login_method: 'mfa' });
       }
 
       router.push('/talent/dashboard');

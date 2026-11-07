@@ -2,9 +2,21 @@
 
 import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import posthog from 'posthog-js';
+import { getUserSession } from '@/lib/auth';
 
 export function TrafficTracker() {
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const session = getUserSession();
+    if (session) {
+      posthog.identify(session.userId, {
+        email: session.email,
+        username: session.username,
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const utmSource = searchParams.get('utm_source');

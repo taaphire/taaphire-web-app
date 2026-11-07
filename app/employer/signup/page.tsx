@@ -7,6 +7,7 @@ import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Eye, EyeOff, CheckCircle2, AlertCircle, Building2, Globe, Mail, Lock, User, Plus } from 'lucide-react';
+import posthog from 'posthog-js';
 
 // Comprehensive list of countries in the world with flags
 const countryList = [
@@ -149,6 +150,9 @@ export default function EmployerSignupPage() {
 
       const data = await res.json();
       if (res.ok) {
+        posthog.capture('employer_signup_completed', {
+          company_size: formData.companySize,
+        });
         router.push(`/employer/login?registered=true&email=${encodeURIComponent(accountData.email)}`);
       } else {
         setError(data.error || 'Failed to create account');

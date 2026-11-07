@@ -1,4 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import {
+  captureGeminiGeneration,
+  createAiObservationContext,
+} from '@/lib/posthog-ai';
 
 const genAI = new GoogleGenerativeAI(
   process.env.GEMINI_API_KEY || ''
@@ -44,8 +48,35 @@ Return format:
 ["skill1", "skill2", "skill3"]
 `;
 
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const observation = createAiObservationContext({
+      sessionId: null,
+      spanName: 'job_skill_extraction',
+    });
+    const startedAt = Date.now();
+    let text = '';
+
+    try {
+      const result = await model.generateContent(prompt);
+      text = result.response.text();
+
+      await captureGeminiGeneration({
+        observation,
+        model: 'gemini-2.5-flash',
+        prompt,
+        output: text,
+        startedAt,
+        usage: result.response.usageMetadata,
+      });
+    } catch (error) {
+      await captureGeminiGeneration({
+        observation,
+        model: 'gemini-2.5-flash',
+        prompt,
+        startedAt,
+        error,
+      });
+      throw error;
+    }
 
     const jsonMatch = text.match(/\[[\s\S]*\]/);
 

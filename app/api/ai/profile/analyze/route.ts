@@ -43,7 +43,11 @@ export async function POST(request: Request) {
     };
 
     console.log(`🤖 Calling analyzeTalentProfile...`);
-    const analysis = await analyzeTalentProfile(profileData);
+    const analysis = await analyzeTalentProfile(profileData, {
+      distinctId: profile.id,
+      sessionId: null,
+      spanName: 'talent_profile_analysis',
+    });
 
     if (!analysis) {
       console.error('❌ analyzeTalentProfile returned empty response');

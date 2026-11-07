@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   Building2,
 } from 'lucide-react';
+import posthog from 'posthog-js';
 
 function EmployerLoginForm() {
   const [step, setStep] = useState<'credentials' | 'mfa'>('credentials');
@@ -56,6 +57,9 @@ function EmployerLoginForm() {
           setStep('mfa');
           setMfaCode('');
         } else {
+          if (data.userId) {
+            posthog.identify(data.userId, { email: data.email });
+          }
           router.push(redirect);
           router.refresh();
         }
@@ -91,6 +95,9 @@ function EmployerLoginForm() {
       const data = await response.json();
 
       if (response.ok) {
+        if (data.userId) {
+          posthog.identify(data.userId, { email: data.email });
+        }
         window.location.href = redirect;
       } else {
         setError(data.error || 'Invalid or expired code. Please try again.');

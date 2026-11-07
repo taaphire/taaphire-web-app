@@ -68,6 +68,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: true,
+        userId: user.id,
+        email: user.email,
+        username: user.username,
         message: 'Account created successfully. Please check your email to verify your account.',
       },
       { status: 201 }

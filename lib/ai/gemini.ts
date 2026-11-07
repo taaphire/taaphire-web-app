@@ -1,4 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import {
+  captureGeminiGeneration,
+  createAiObservationContext,
+  type AiObservationContext,
+} from "@/lib/posthog-ai";
 
 /**
  * =========================================================
@@ -202,7 +207,8 @@ function isRateLimitError(
  */
 
 async function callGeminiWithFallback(
-  prompt: string
+  prompt: string,
+  observation?: AiObservationContext,
 ): Promise<string> {
   if (!apiKey) {
     throw new Error(
@@ -210,6 +216,9 @@ async function callGeminiWithFallback(
     );
   }
 
+  const aiObservation = createAiObservationContext(
+    observation,
+  );
   let lastError: any = null;
 
   /**
@@ -224,6 +233,8 @@ async function callGeminiWithFallback(
   ];
 
   for (const model of modelsToTry) {
+    const startedAt = Date.now();
+
     try {
       console.log(
         `🤖 Attempting Gemini model: ${model}`
@@ -250,6 +261,16 @@ async function callGeminiWithFallback(
         );
       }
 
+      await captureGeminiGeneration({
+        observation: aiObservation,
+        model,
+        prompt,
+        output: text.trim(),
+        startedAt,
+        usage: response.usageMetadata,
+        maxTokens: generationConfig.maxOutputTokens,
+      });
+
       console.log(
         `✅ Gemini success with model: ${model}`
       );
@@ -262,6 +283,15 @@ async function callGeminiWithFallback(
       return text.trim();
     } catch (error: any) {
       lastError = error;
+
+      await captureGeminiGeneration({
+        observation: aiObservation,
+        model,
+        prompt,
+        startedAt,
+        error,
+        maxTokens: generationConfig.maxOutputTokens,
+      });
 
       const errorMessage =
         getErrorMessage(error);
@@ -396,7 +426,8 @@ TaapHire AI should behave like a combination of:
  */
 
 export async function analyzeTalentProfile(
-  profileData: any
+  profileData: any,
+  observation?: AiObservationContext,
 ) {
   try {
     console.log(
@@ -446,7 +477,7 @@ ${JSON.stringify(
 `;
 
     const text =
-      await callGeminiWithFallback(prompt);
+      await callGeminiWithFallback(prompt, observation);
 
     console.log(
       "✅ Gemini profile analysis received"
@@ -471,7 +502,8 @@ ${JSON.stringify(
 
 export async function careerChat(
   message: string,
-  context: any = {}
+  context: any = {},
+  observation?: AiObservationContext,
 ) {
   console.log(
     "💬 Processing TaapHire AI career chat..."
@@ -583,7 +615,7 @@ Never use excessive emojis. Use at most one or two when they genuinely improve t
    */
 
   const text =
-    await callGeminiWithFallback(prompt);
+    await callGeminiWithFallback(prompt, observation);
 
   console.log(
     "✅ Career chat response generated"
@@ -600,7 +632,8 @@ Never use excessive emojis. Use at most one or two when they genuinely improve t
 
 export async function analyzeResume(
   text: string,
-  profileContext: any = {}
+  profileContext: any = {},
+  observation?: AiObservationContext,
 ) {
   try {
     console.log(
@@ -655,7 +688,8 @@ ${text}
 
     const responseText =
       await callGeminiWithFallback(
-        prompt
+        prompt,
+        observation,
       );
 
     console.log(
@@ -682,7 +716,8 @@ ${text}
  */
 
 export async function improveResume(
-  resumeText: string
+  resumeText: string,
+  observation?: AiObservationContext,
 ) {
   try {
     console.log(
@@ -734,7 +769,8 @@ ${resumeText}
 
     const responseText =
       await callGeminiWithFallback(
-        prompt
+        prompt,
+        observation,
       );
 
     console.log(
@@ -762,7 +798,8 @@ ${resumeText}
 
 export async function analyzeSkillGaps(
   profileData: any,
-  targetRole?: string
+  targetRole?: string,
+  observation?: AiObservationContext,
 ) {
   try {
     console.log(
@@ -813,7 +850,8 @@ Prioritize skills that are genuinely relevant to the target role.
 
     const responseText =
       await callGeminiWithFallback(
-        prompt
+        prompt,
+        observation,
       );
 
     return parseJsonResponse(
@@ -837,7 +875,8 @@ Prioritize skills that are genuinely relevant to the target role.
 
 export async function generateInterviewPrep(
   profileData: any,
-  jobData: any = {}
+  jobData: any = {},
+  observation?: AiObservationContext,
 ) {
   try {
     console.log(
@@ -889,7 +928,8 @@ Do not invent details about the employer.
 
     const responseText =
       await callGeminiWithFallback(
-        prompt
+        prompt,
+        observation,
       );
 
     return parseJsonResponse(
@@ -913,7 +953,8 @@ Do not invent details about the employer.
 
 export async function generateCoverLetter(
   profileData: any,
-  jobData: any
+  jobData: any,
+  observation?: AiObservationContext,
 ) {
   try {
     console.log(
@@ -963,7 +1004,8 @@ Return STRICTLY valid JSON:
 
     const responseText =
       await callGeminiWithFallback(
-        prompt
+        prompt,
+        observation,
       );
 
     return parseJsonResponse(

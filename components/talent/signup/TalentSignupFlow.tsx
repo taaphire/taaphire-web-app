@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { CountryCodeSelect } from '@/components/ui/country-code-select';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import posthog from 'posthog-js';
 
 interface SignupData {
   fullName: string;
@@ -79,6 +80,9 @@ export function TalentSignupFlow() {
         throw new Error(data.error || 'Failed to create account');
       }
 
+      posthog.capture('talent_signup_completed', {
+        verification_required: true,
+      });
       setUserEmail(formData.email);
       setIsSuccess(true);
       
