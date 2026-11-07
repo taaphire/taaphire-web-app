@@ -5,6 +5,7 @@ import './globals.css';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { Suspense } from 'react';
 import { TrafficTracker } from '@/components/shared/TrafficTracker';
+import { GlobalEventBanner } from '@/components/shared/GlobalEventBanner'; 
 
 const inter = Inter({
   subsets: ['latin'],
@@ -62,9 +63,10 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased pt-[108px] sm:pt-[116px]`}
         suppressHydrationWarning
       >
+        <GlobalEventBanner />
         {/* ✅ 3. Optional but recommended: GTM NoScript fallback for users with JS disabled */}
         <noscript>
           <iframe 
