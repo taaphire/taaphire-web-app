@@ -31,7 +31,11 @@ export async function POST(request: Request) {
     };
 
     console.log(`🤖 Calling analyzeResume...`);
-    const analysis = await analyzeResume(extractedText, profileContext);
+    const analysis = await analyzeResume(extractedText, profileContext, {
+      distinctId: profile.id,
+      sessionId: null,
+      spanName: 'resume_analysis',
+    });
 
     if (!analysis) {
       console.error('❌ analyzeResume returned empty response');

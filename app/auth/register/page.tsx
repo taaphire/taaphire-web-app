@@ -7,6 +7,7 @@ import { Logo } from '@/components/shared/Logo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { setUserSession } from '@/lib/auth';
+import posthog from 'posthog-js';
 
 // 1. Extract the form logic into a separate component that uses useSearchParams
 function RegisterForm() {
@@ -48,6 +49,13 @@ function RegisterForm() {
 
       // Auto-login immediately
       setUserSession(data.session);
+      if (data.userId) {
+        posthog.identify(data.userId, {
+          email: data.email,
+          username: data.username,
+        });
+        posthog.capture('talent_registration_completed', { registration_method: 'email_password' });
+      }
       
       // ✅ 3. Clear pending email AND attribution data after successful signup
       if (typeof window !== 'undefined') {

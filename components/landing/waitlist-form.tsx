@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SkillsMultiSelect } from '@/components/ui/skills-multi-select';
 import { CountryCodeSelect } from '@/components/ui/country-code-select';
+import posthog from 'posthog-js';
 
 interface WaitlistFormProps {
   audience: 'talent' | 'hiring';
@@ -207,6 +208,10 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
         throw new Error(data.error || 'Submission failed');
       }
 
+      posthog.capture('waitlist_joined', {
+        audience,
+        skill_count: formData.skills.length,
+      });
       setIsSubmitted(true);
     } catch (error) {
       console.error('Error submitting form:', error);

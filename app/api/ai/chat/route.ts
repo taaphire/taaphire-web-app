@@ -1,9 +1,17 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { SeverityNumber } from "@opentelemetry/api-logs";
 import { PrismaClient } from "@prisma/client";
 import { careerChat } from "@/lib/ai/gemini";
 import { getServerSession } from "@/lib/auth";
+import { posthogLogger, posthogLogProvider } from "@/instrumentation";
 
 const prisma = new PrismaClient();
+
+function flushPostHogLogs() {
+  after(async () => {
+    await posthogLogProvider?.forceFlush().catch(() => {});
+  });
+}
 
 export async function POST(request: Request) {
   try {
@@ -26,6 +34,7 @@ export async function POST(request: Request) {
     const {
       message,
       context = {},
+      conversationId,
     } = body;
 
     if (!message || typeof message !== "string") {
@@ -142,15 +151,43 @@ export async function POST(request: Request) {
       "🔄 Calling TaapHire careerChat..."
     );
 
+    posthogLogger?.emit({
+      body: "ai_chat_request_started",
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        endpoint: "/api/ai/chat",
+        operation: "career_chat",
+      },
+    });
+    flushPostHogLogs();
+
     const response = await careerChat(
       message.trim(),
-      aiContext
+      aiContext,
+      {
+        distinctId: session.userId,
+        sessionId:
+          typeof conversationId === "string" && conversationId
+            ? conversationId
+            : null,
+        spanName: "career_chat",
+      },
     );
 
     if (!response) {
       console.error(
         "❌ careerChat returned empty response"
       );
+
+      posthogLogger?.emit({
+        body: "ai_chat_response_empty",
+        severityNumber: SeverityNumber.ERROR,
+        attributes: {
+          endpoint: "/api/ai/chat",
+          operation: "career_chat",
+        },
+      });
+      flushPostHogLogs();
 
       return NextResponse.json(
         {
@@ -164,11 +201,31 @@ export async function POST(request: Request) {
       "✅ Chat response successful"
     );
 
+    posthogLogger?.emit({
+      body: "ai_chat_response_completed",
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        endpoint: "/api/ai/chat",
+        operation: "career_chat",
+      },
+    });
+    flushPostHogLogs();
+
     return NextResponse.json({
       success: true,
       response,
     });
   } catch (error: any) {
+    posthogLogger?.emit({
+      body: "ai_chat_request_failed",
+      severityNumber: SeverityNumber.ERROR,
+      attributes: {
+        endpoint: "/api/ai/chat",
+        operation: "career_chat",
+      },
+    });
+    flushPostHogLogs();
+
     console.error(
       "❌ Chat API Error:",
       {
