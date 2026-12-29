@@ -1,11 +1,15 @@
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function getResend(): Resend {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error('RESEND_API_KEY is not configured');
+  return new Resend(apiKey);
+}
 
 export async function sendVerificationEmail(email: string, token: string) {
   const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/verify?token=${token}`;
 
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResend().emails.send({
     from: 'TaapHire <noreply@support.taaphire.com>',
     replyTo: 'admin@taaphire.com',
     to: email,
@@ -41,7 +45,7 @@ export async function sendVerificationEmail(email: string, token: string) {
 }
 
 export async function send2FAEmail(email: string, code: string) {
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResend().emails.send({
     from: 'TaapHire <noreply@support.taaphire.com>',
     replyTo: 'admin@taaphire.com',
     to: email,
@@ -98,7 +102,7 @@ export async function sendMatchEmail({
 }) {
   const dashboardUrl = `${process.env.NEXT_PUBLIC_APP_URL}/${matchType === 'talent' ? 'talent' : 'employer'}/dashboard`;
 
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResend().emails.send({
     from: 'TaapHire <noreply@support.taaphire.com>',
     replyTo: 'admin@taaphire.com',
     to: to,

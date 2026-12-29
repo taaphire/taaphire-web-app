@@ -4,323 +4,125 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/shared/navbar';
 import { Footer } from '@/components/shared/footer';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ds';
+import { ShieldCheck, Globe2, Handshake } from 'lucide-react';
 
 export default function AboutPage() {
   const [audience, setAudience] = useState<'talent' | 'hiring'>('hiring');
 
-  const coreValues = [
+  const values = [
     {
-      title: 'Compliance Without Complexity',
-      desc: 'Hiring across borders should not require building a legal and administrative infrastructure in every country. We simplify the employment process so companies can expand with confidence.',
-      icon: (
-        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
-          />
-        </svg>
-      ),
-      accent: '#0D9488',
+      title: 'Compliance without complexity',
+      desc: 'Cross-border hiring should not require a legal entity in every country. We make the employment layer clear and manageable.',
+      icon: ShieldCheck,
     },
     {
-      title: 'Built for Africa',
-      desc: 'Africa is not one market. Each country has its own employment rules, payroll requirements, currencies, and statutory obligations. Our infrastructure is designed around that reality.',
-      icon: (
-        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M3 12h18M12 3v18M5.64 5.64l12.72 12.72M18.36 5.64L5.64 18.36"
-          />
-        </svg>
-      ),
-      accent: '#F97316',
+      title: 'Built for international teams',
+      desc: 'Employment rules, payroll, and obligations differ by market. Our model is designed around that reality, not against it.',
+      icon: Globe2,
     },
     {
-      title: 'People First, Technology Enabled',
-      desc: 'Technology handles the complexity, but employment is ultimately about people. We combine modern infrastructure with responsive support for companies and their employees.',
-      icon: (
-        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M13 10V3L4 14h7v7l9-11h-7z"
-          />
-        </svg>
-      ),
-      accent: '#FBBF24',
+      title: 'People first',
+      desc: 'Technology handles the operations, but employment is about people. We pair solid infrastructure with responsive support.',
+      icon: Handshake,
     },
   ];
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#0B1121]">
+    <main className="min-h-screen bg-surface">
       <Navbar audience={audience} setAudience={setAudience} />
 
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#0D9488]/5 dark:bg-[#0D9488]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-4xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFBF1] dark:bg-[#0D9488]/10 border border-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm font-medium mb-6">
-            <span className="w-2 h-2 bg-[#0D9488] rounded-full animate-pulse"></span>
-            <span>About TaapHire</span>
-          </div>
-
-          <h1 className="text-5xl md:text-6xl font-display font-extrabold text-[#111827] dark:text-white leading-[1.1] mb-6">
-            The employment infrastructure for{' '}
-            <span className="text-[#0D9488]">hiring across Africa</span>
+      <section className="px-6 pb-16 pt-28 sm:pt-32">
+        <div className="mx-auto max-w-4xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">About TaapHire</p>
+          <h1 className="mt-4 text-4xl font-display font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
+            Employment infrastructure for hiring across borders.
           </h1>
-
-          <p className="text-xl text-[#374151] dark:text-gray-400 max-w-3xl mx-auto">
-            TaapHire helps global companies hire and employ African talent
-            without the complexity of establishing local entities. We handle
-            the employment infrastructure so companies can focus on building
-            great teams.
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-ink-muted">
+            TaapHire helps international companies hire and employ talent across borders without the complexity of setting up local entities. We handle the employment layer so teams can focus on building great products and businesses.
           </p>
         </div>
       </section>
 
-      {/* Mission & Vision */}
-      <section className="py-20 px-6 bg-[#F3F4F6] dark:bg-[#111827]/30">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-8">
-
-            {/* Mission */}
-            <div className="bg-white dark:bg-[#0B1121] border border-gray-200 dark:border-gray-800 rounded-2xl p-10 hover:border-[#0D9488]/50 transition-all">
-              <div className="w-14 h-14 bg-[#0D9488] rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-[#0D9488]/20">
-                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-              </div>
-
-              <div className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] uppercase tracking-wider mb-3">
-                Our Mission
-              </div>
-
-              <h3 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4 leading-tight">
-                Making Global Hiring Simple, Trusted, and Compliant Across Africa.
-              </h3>
-
-              <p className="text-[#6B7280] dark:text-gray-400">
-                We help companies access exceptional African professionals
-                while providing the employment infrastructure needed to hire
-                compliantly across borders — from contracts and onboarding to
-                payroll and workforce administration.
-              </p>
-            </div>
-
-            {/* Vision */}
-            <div className="bg-white dark:bg-[#0B1121] border border-gray-200 dark:border-gray-800 rounded-2xl p-10 hover:border-[#F97316]/50 transition-all">
-              <div className="w-14 h-14 bg-[#F97316] rounded-xl flex items-center justify-center mb-6 shadow-lg shadow-[#F97316]/20">
-                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                  />
-                </svg>
-              </div>
-
-              <div className="text-xs font-semibold text-[#F97316] uppercase tracking-wider mb-3">
-                Our Vision
-              </div>
-
-              <h3 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4 leading-tight">
-                Powering the Future of Borderless Work.
-              </h3>
-
-              <p className="text-[#6B7280] dark:text-gray-400">
-                We envision a future where companies anywhere in the world
-                can hire exceptional professionals across Africa without
-                being held back by borders, fragmented employment systems,
-                or the cost of establishing local entities.
-              </p>
-            </div>
-
+      <section className="bg-page px-6 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
+          <div className="rounded-3xl border border-line bg-surface p-8 shadow-sm">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Our mission</p>
+            <h2 className="mt-3 text-2xl font-display font-bold tracking-tight text-ink sm:text-3xl">Make cross-border hiring simple, trusted, and compliant.</h2>
+            <p className="mt-4 text-sm leading-7 text-ink-muted sm:text-base">
+              We connect companies with exceptional professionals across markets and provide the employment infrastructure needed to hire compliantly — from contracts and onboarding to payroll and workforce administration.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-line bg-surface p-8 shadow-sm">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Our vision</p>
+            <h2 className="mt-3 text-2xl font-display font-bold tracking-tight text-ink sm:text-3xl">A world where talent can work anywhere, fairly.</h2>
+            <p className="mt-4 text-sm leading-7 text-ink-muted sm:text-base">
+              We’re building the trusted layer that lets companies employ international talent with confidence, and gives professionals access to cross-border work with proper local support.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Why TaapHire Exists */}
-      <section className="py-20 px-6 bg-white dark:bg-[#0B1121]">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-
-            <div>
-              <div className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] uppercase tracking-wider mb-3">
-                Our Why
-              </div>
-
-              <h2 className="text-3xl md:text-4xl font-display font-bold text-[#111827] dark:text-white mb-6">
-                Why TaapHire Exists
-              </h2>
-
-              <div className="space-y-5 text-[#374151] dark:text-gray-400 text-lg leading-relaxed">
-                <p>
-                  Africa has a growing pool of highly skilled professionals,
-                  and companies around the world are increasingly looking
-                  beyond their traditional hiring markets.
-                </p>
-
-                <p className="text-[#111827] dark:text-white font-semibold">
-                  The challenge is not always finding talent. It is employing
-                  that talent compliantly.
-                </p>
-
-                <p>
-                  Different countries mean different employment laws, payroll
-                  systems, tax requirements, statutory contributions,
-                  contracts, currencies, and administrative processes.
-                </p>
-
-                <p>
-                  TaapHire exists to simplify that complexity. We provide the
-                  employment infrastructure that connects global companies
-                  with African talent while handling the operational
-                  requirements of employing people locally.
-                </p>
-              </div>
-            </div>
-
-            {/* EOR Value Cards */}
-            <div className="bg-[#F3F4F6] dark:bg-[#111827] rounded-2xl p-8 border border-gray-200 dark:border-gray-800">
-              <div className="grid grid-cols-2 gap-6">
-
-                <div className="text-center">
-                  <div className="text-4xl font-display font-bold text-[#0D9488] mb-2">
-                    EOR
-                  </div>
-                  <div className="text-sm text-[#6B7280] dark:text-gray-400">
-                    Employer of Record infrastructure
-                  </div>
+      <section className="px-6 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-3xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">What we stand for</p>
+            <h2 className="mt-4 text-3xl font-display font-bold tracking-tight text-ink sm:text-4xl">Principles that guide how we build.</h2>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {values.map((v) => {
+              const Icon = v.icon;
+              return (
+                <div key={v.title} className="rounded-2xl border border-line bg-page p-6 shadow-sm">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 text-lg font-semibold text-ink">{v.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-ink-muted">{v.desc}</p>
                 </div>
-
-                <div className="text-center">
-                  <div className="text-4xl font-display font-bold text-[#F97316] mb-2">
-                    Africa
-                  </div>
-                  <div className="text-sm text-[#6B7280] dark:text-gray-400">
-                    Built around African markets
-                  </div>
-                </div>
-
-                <div className="text-center">
-                  <div className="text-4xl font-display font-bold text-[#0D9488] mb-2">
-                    Payroll
-                  </div>
-                  <div className="text-sm text-[#6B7280] dark:text-gray-400">
-                    Managed employee payments
-                  </div>
-                </div>
-
-                <div className="text-center">
-                  <div className="text-4xl font-display font-bold text-[#F97316] mb-2">
-                    Compliance
-                  </div>
-                  <div className="text-sm text-[#6B7280] dark:text-gray-400">
-                    Local employment administration
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Core Values */}
-      <section className="py-20 px-6 bg-[#F3F4F6] dark:bg-[#111827]/30">
-        <div className="max-w-6xl mx-auto">
-
-          <div className="text-center mb-16">
-            <div className="text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF] uppercase tracking-wider mb-3">
-              What We Stand For
-            </div>
-
-            <h2 className="text-3xl md:text-4xl font-display font-bold text-[#111827] dark:text-white">
-              Our Core Values
-            </h2>
+      <section className="border-y border-line bg-page px-6 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Why it matters</p>
+            <h2 className="mt-4 text-3xl font-display font-bold tracking-tight text-ink sm:text-4xl">Great talent is everywhere. Hiring should be straightforward.</h2>
+            <p className="mt-4 text-base leading-8 text-ink-muted">
+              Companies want to hire across borders but face fragmented regulations, payroll complexity, and entity setup costs. Talented professionals want international opportunities but need clear contracts and reliable payments. TaapHire brings both sides together with one compliant employment workflow.
+            </p>
           </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {coreValues.map((value, index) => (
-              <div
-                key={value.title}
-                className="bg-white dark:bg-[#0B1121] border border-gray-200 dark:border-gray-800 rounded-2xl p-8 hover:border-[#0D9488]/50 dark:hover:border-[#0D9488]/50 transition-all hover:-translate-y-1 hover:shadow-xl"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div
-                  className="w-14 h-14 rounded-xl flex items-center justify-center mb-6 shadow-lg"
-                  style={{
-                    backgroundColor: value.accent,
-                    boxShadow: `0 10px 25px -5px ${value.accent}40`,
-                  }}
-                >
-                  {value.icon}
-                </div>
-
-                <h3 className="text-xl font-display font-bold text-[#111827] dark:text-white mb-3 leading-tight">
-                  {value.title}
-                </h3>
-
-                <p className="text-[#6B7280] dark:text-gray-400 leading-relaxed">
-                  {value.desc}
-                </p>
+          <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+            {[
+              { value: 'International', label: 'Hiring coverage' },
+              { value: 'Compliant', label: 'Employment structure' },
+              { value: 'One workflow', label: 'Contracts to payroll' },
+              { value: 'Human support', label: 'When it matters' },
+            ].map((s) => (
+              <div key={s.label} className="rounded-2xl border border-line bg-surface p-5">
+                <p className="text-lg font-semibold text-ink">{s.value}</p>
+                <p className="mt-1 text-sm text-ink-muted">{s.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 px-6 bg-white dark:bg-[#0B1121]">
-        <div className="max-w-4xl mx-auto text-center">
-
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-[#111827] dark:text-white mb-6">
-            Ready to build your team in Africa?
-          </h2>
-
-          <p className="text-lg text-[#6B7280] dark:text-gray-400 mb-8 max-w-2xl mx-auto">
-            Tell us who you need to hire and where you want to build your
-            team. TaapHire can help you navigate the employment process
-            without setting up a local entity.
+      <section className="px-6 py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl rounded-3xl border border-line bg-page p-8 text-center shadow-sm sm:p-10">
+          <h2 className="text-3xl font-display font-bold tracking-tight text-ink sm:text-4xl">Build your team across borders.</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-ink-muted">
+            Whether you’re hiring or looking for your next role, TaapHire gives you a clear, compliant way to work across borders.
           </p>
-
-          <div className="flex flex-wrap justify-center gap-4">
-            <Link href="/signup">
-              <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-6 text-base">
-                Start Hiring in Africa →
-              </Button>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link href={audience === 'hiring' ? '/employer/signup' : '/talent/signup'}>
+              <Button>{audience === 'hiring' ? 'Create employer account' : 'Create talent profile'}</Button>
             </Link>
-
-            <Link href="/contact">
-              <Button
-                variant="outline"
-                className="border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800 px-8 py-6 text-base"
-              >
-                Talk to TaapHire
-              </Button>
-            </Link>
+            <Link href="/contact"><Button variant="secondary">Talk to our team</Button></Link>
           </div>
-
         </div>
       </section>
 

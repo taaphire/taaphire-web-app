@@ -1,147 +1,121 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { SwipeCardStack } from './swipe-card-stack';
+import { ArrowRight, CheckCircle2, Globe2, ShieldCheck, Wallet } from 'lucide-react';
+import { Button } from '@/components/ds';
 
 interface HeroProps {
   audience: 'talent' | 'hiring';
 }
 
+const content = {
+  hiring: {
+    eyebrow: 'International Employer of Record',
+    title: 'Hire international talent without setting up a local entity.',
+    body: 'TaapHire helps companies employ, pay, and manage talent across borders through one compliant workflow. You focus on the work. We handle the employment layer.',
+    primary: { href: '/employer/signup', label: 'Hire with TaapHire' },
+    secondary: { href: '/#how-it-works', label: 'See how it works' },
+    points: [
+      'Compliant local employment contracts',
+      'Payroll and statutory handling',
+      'One partner across international markets',
+    ],
+    panelTitle: 'Built for cross-border hiring',
+    panelRows: [
+      { icon: ShieldCheck, label: 'Compliance', value: 'Local employment structure' },
+      { icon: Wallet, label: 'Payroll', value: 'On-time, documented payments' },
+      { icon: Globe2, label: 'Coverage', value: 'International hiring support' },
+    ],
+  },
+  talent: {
+    eyebrow: 'Work with international companies',
+    title: 'Get hired by international teams, with local employment support.',
+    body: 'TaapHire connects professionals to serious international opportunities and supports the employment, payroll, and documentation behind the role.',
+    primary: { href: '/talent/signup', label: 'Create talent profile' },
+    secondary: { href: '/about', label: 'Learn about TaapHire' },
+    points: [
+      'Verified opportunities from international employers',
+      'Clear contracts and payment terms',
+      'Local employment support you can trust',
+    ],
+    panelTitle: 'Built for talent',
+    panelRows: [
+      { icon: ShieldCheck, label: 'Protection', value: 'Formal employment terms' },
+      { icon: Wallet, label: 'Payments', value: 'Reliable payroll process' },
+      { icon: Globe2, label: 'Opportunity', value: 'International teams, local support' },
+    ],
+  },
+} as const;
+
 export function Hero({ audience }: HeroProps) {
-  const content = {
-    talent: {
-      badge: '🌍 Hire the Next Talent. Become an EOR.',
-      headline: (
-        <>
-          Hire Verified African Talent Compliantly.{' '}
-          <span className="text-[#0D9488]">We Handle Everything EOR.</span>{' '}
-          <span className="text-[#F97316]"></span>
-        </>
-      ),
-      subhead:
-        'Connect with verified African professionals while TaapHire supports the local employment, payroll, and compliance infrastructure.',
-      ctaPrimary: 'Find Opportunities →',
-      ctaSecondary: 'How It Works',
-    },
-
-    hiring: {
-      badge: '🌍 Employer of Record for Africa',
-      headline: (
-        <>
-          Hire in Africa.{' '}
-          <span className="text-[#0D9488]">Without setting up</span>{' '}
-          <span className="text-[#F97316]">a local entity.</span>
-        </>
-      ),
-      subhead:
-        'Hire and manage African talent while TaapHire handles employment contracts, payroll, statutory obligations, and local compliance across Africa.',
-      ctaPrimary: 'Start Hiring in Africa →',
-      ctaSecondary: 'How EOR Works',
-    },
-  };
-
-  const current = content[audience];
+  const c = content[audience];
 
   return (
-    <section className="relative pt-24 pb-12 px-6 overflow-hidden bg-white dark:bg-[#0B1121]">
-      {/* Subtle radial accent */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#0D9488]/5 dark:bg-[#0D9488]/10 rounded-full blur-3xl pointer-events-none" />
+    <section className="relative overflow-hidden bg-surface pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,color-mix(in_srgb,var(--ds-brand)_14%,transparent),transparent)]" />
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-8">
+        <div key={audience} className="audience-in relative lg:col-span-7">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-brand">{c.eyebrow}</p>
+          <h1 className="max-w-4xl text-4xl font-display font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
+            {c.title}
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-ink-muted">
+            {c.body}
+          </p>
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-
-          {/* Left — Copy */}
-          <motion.div
-            key={audience}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#CCFBF1] dark:bg-[#0D9488]/10 border border-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-sm font-medium mb-6">
-              <span>{current.badge}</span>
-            </div>
-
-            {/* Headline */}
-            <h1 className="text-5xl lg:text-6xl font-display font-extrabold text-[#111827] dark:text-white leading-[1.1] mb-6">
-              {current.headline}
-            </h1>
-
-            {/* Subhead */}
-            <p className="text-lg text-[#374151] dark:text-gray-400 mb-8 max-w-xl leading-relaxed">
-              {current.subhead}
-            </p>
-
-            {/* CTA */}
-            <div className="flex flex-wrap gap-4 mb-10">
-              <Link href="/signup">
-                <Button
-                  size="lg"
-                  className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 shadow-lg shadow-[#0D9488]/20"
-                >
-                  {current.ctaPrimary}
-                </Button>
-              </Link>
-
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white hover:bg-gray-50 dark:hover:bg-gray-800"
-                onClick={() =>
-                  document
-                    .getElementById('how-it-works')
-                    ?.scrollIntoView({ behavior: 'smooth' })
-                }
-              >
-                {current.ctaSecondary}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link href={c.primary.href}>
+              <Button className="w-full sm:w-auto">
+                {c.primary.label}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
+            </Link>
+            <Link href={c.secondary.href}>
+              <Button variant="secondary" className="w-full sm:w-auto">{c.secondary.label}</Button>
+            </Link>
+          </div>
+
+          <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+            {c.points.map((point) => (
+              <li key={point} className="flex items-start gap-2 text-sm text-ink-muted">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div key={`${audience}-panel`} className="audience-in relative lg:col-span-5">
+          <div className="rounded-3xl border border-line bg-page p-6 shadow-sm sm:p-8">
+            <div className="border-b border-line pb-5">
+              <p className="text-sm font-medium text-ink-muted">TaapHire workspace</p>
+              <p className="mt-1 text-lg font-semibold text-ink">{c.panelTitle}</p>
             </div>
 
-            {/* Trust signals */}
-            <div className="flex flex-wrap items-center gap-6 text-sm text-[#6B7280] dark:text-gray-500">
-              {(
-                audience === 'hiring'
-                  ? [
-                      'Pan-African employment infrastructure',
-                      'Local compliance support',
-                      'Payroll administration',
-                    ]
-                  : [
-                      'Global opportunities',
-                      'Local employment support',
-                      'Reliable payroll',
-                    ]
-              ).map((label) => (
-                <div key={label} className="flex items-center gap-2">
-                  <svg
-                    className="w-5 h-5"
-                    fill="#10B981"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414-1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span>{label}</span>
-                </div>
-              ))}
+            <div className="mt-5 space-y-4">
+              {c.panelRows.map((row) => {
+                const Icon = row.icon;
+                return (
+                  <div key={row.label} className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-4">
+                    <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                      <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-ink">{row.label}</p>
+                      <p className="mt-1 text-sm text-ink-muted">{row.value}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          </motion.div>
 
-          {/* Right — Visual */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="flex justify-center"
-          >
-            <SwipeCardStack audience={audience} />
-          </motion.div>
-
+            <div className="mt-6 rounded-2xl bg-brand px-4 py-4 text-white">
+              <p className="text-sm font-medium text-white/80">Outcome</p>
+              <p className="mt-1 text-base font-semibold">
+                {audience === 'hiring' ? 'Hire faster. Stay compliant. Scale across borders.' : 'Find real roles. Get paid reliably. Work with confidence.'}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

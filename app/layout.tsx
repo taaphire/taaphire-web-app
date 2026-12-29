@@ -5,7 +5,6 @@ import './globals.css';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { Suspense } from 'react';
 import { TrafficTracker } from '@/components/shared/TrafficTracker';
-import { GlobalEventBanner } from '@/components/shared/GlobalEventBanner'; 
 
 const inter = Inter({
   subsets: ['latin'],
@@ -30,8 +29,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'TaapHire | Tap Into Talent',
-  description: "Africa's #1 platform for remote and creative talent.",
-  keywords: ['remote work', 'African talent', 'hiring', 'jobs'],
+  description: "International hiring, employment, and payroll for cross-border teams and talent.",
+  keywords: ['remote work', 'international talent', 'cross-border hiring', 'jobs'],
 };
 
 export const viewport: Viewport = {
@@ -63,10 +62,10 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased pt-[120px] sm:pt-[132px]`}
+        className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
-        <GlobalEventBanner />
+        {/* GlobalEventBanner disabled per request; keep component file for easy re-enable. */}
         {/* ✅ 3. Optional but recommended: GTM NoScript fallback for users with JS disabled */}
         <noscript>
           <iframe 

@@ -197,7 +197,7 @@ function EmployerDashboardContent() {
             <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-2xl p-8 text-white shadow-lg">
               <h2 className="text-2xl font-display font-bold mb-4">Ready to Hire?</h2>
               <p className="text-white/90 mb-6 max-w-2xl">
-                Create a role brief to start matching with verified African talent.
+                Create a role brief to start matching with verified international talent.
               </p>
               <Link href="/employer/roles/new">
                 <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold px-6">

@@ -1,17 +1,28 @@
 'use client';
 
 import { Suspense, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Eye, EyeOff } from 'lucide-react';
+import { Alert, Button, Input } from '@/components/ds';
+import { AuthShell } from '@/components/shared/auth-shell';
+import { api } from '@/lib/api/client';
+import { validateLogin, validateMfa } from '@/lib/contracts/validation';
+import { safeLoginRedirect } from '@/lib/auth-redirect';
+
+type LoginResponse = {
+  requiresMFA?: boolean;
+  requiresMfa?: boolean;
+  requires_mfa?: boolean;
+  email?: string;
+  session?: { userId?: string; email?: string; username?: string };
+};
 
 function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = safeLoginRedirect(searchParams.get('redirect'), '/talent/dashboard', '/talent');
   const [step, setStep] = useState<'credentials' | 'mfa'>('credentials');
-
   const [identifier, setIdentifier] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,37 +30,33 @@ function LoginForm() {
   const [mfaCode, setMfaCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleCredentialsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError('');
-
+    const parsed = validateLogin({ identifier, password });
+    if (!parsed.ok) { setFieldErrors(parsed.errors); return; }
+    setFieldErrors({});
+    setIsLoading(true);
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error);
-      }
-
-      if (data.requiresMFA) {
-        setUserEmail(data.email);
+      const result = await api.auth.login(parsed.data);
+      if (!result.ok) throw new Error(result.error || 'Login failed');
+      const data = result.data as LoginResponse | undefined;
+      const requiresMfa = Boolean(data?.requiresMFA ?? data?.requiresMfa ?? data?.requires_mfa);
+      if (requiresMfa) {
+        setUserEmail(data?.email || (identifier.includes('@') ? identifier.trim().toLowerCase() : ''));
         setStep('mfa');
       } else {
-        if (typeof window !== 'undefined' && data.session) {
-          localStorage.setItem('taaphire_user_email', data.email || identifier);
+        if (data?.session) {
+          if (data.session.email) localStorage.setItem('taaphire_user_email', data.session.email);
           localStorage.setItem('taaphire_session', JSON.stringify(data.session));
         }
-        router.push('/talent/dashboard');
+        router.push(redirectTo);
+        router.refresh();
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Login failed. Please try again.');
+      setError(err instanceof Error ? err.message : 'Invalid email or password');
     } finally {
       setIsLoading(false);
     }
@@ -57,198 +64,82 @@ function LoginForm() {
 
   const handleMFASubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError('');
-
+    const parsed = validateMfa({ email: userEmail, mfaCode });
+    if (!parsed.ok) { setFieldErrors(parsed.errors); return; }
+    setFieldErrors({});
+    setIsLoading(true);
     try {
-      const response = await fetch('/api/auth/mfa-verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: userEmail, mfaCode }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error);
-      }
-
-      if (typeof window !== 'undefined' && data.session) {
-        localStorage.setItem('taaphire_user_email', userEmail);
+      const result = await api.auth.verifyMfa(parsed.data);
+      if (!result.ok) throw new Error(result.error || 'MFA verification failed');
+      const data = result.data as LoginResponse | undefined;
+      if (data?.session?.email) {
+        localStorage.setItem('taaphire_user_email', data.session.email);
         localStorage.setItem('taaphire_session', JSON.stringify(data.session));
       }
-
-      router.push('/talent/dashboard');
+      router.push(redirectTo);
+      router.refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Invalid or expired code. Please try again.');
+      setError(err instanceof Error ? err.message : 'Invalid code');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-md animate-enter">
-      {/* Brand Logo */}
-      <div className="mb-6 flex flex-col items-center text-center">
-        <Link href="/" aria-label="TaapHire homepage" className="mb-4 inline-flex items-center transition-transform duration-300 hover:scale-[1.03]">
-          <Image
-            src="/TaapHire-Logo-Dark-BG.png"
-            alt="TaapHire"
-            width={240}
-            height={100}
-            priority
-            className="h-auto w-48 object-contain sm:w-56"
-          />
-        </Link>
-        <h2 className="text-2xl font-bold text-[#111827] dark:text-white mb-2">
-          Welcome Back
-        </h2>
-        <p className="text-[#6B7280] dark:text-gray-400 text-sm">
-          Log in to access your TaapHire dashboard
+    <AuthShell backHref="/" backLabel="Back to website">
+      <div className="rounded-3xl border border-line bg-page p-6 shadow-sm sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Talent account</p>
+        <h1 className="mt-3 text-3xl font-display font-bold tracking-tight text-ink">
+          {step === 'credentials' ? 'Welcome back' : 'Verify your login'}
+        </h1>
+        <p className="mt-3 text-sm leading-7 text-ink-muted">
+          {step === 'credentials'
+            ? 'Log in to manage your profile, opportunities, and applications.'
+            : `Enter the 6-digit code sent to ${userEmail}.`}
+        </p>
+
+        {error ? <div className="mt-6"><Alert tone="danger" title="Could not sign in">{error}</Alert></div> : null}
+
+        {step === 'credentials' ? (
+          <form onSubmit={handleCredentialsSubmit} className="mt-6 space-y-5">
+            <Input id="identifier" name="identifier" label="Email or username" autoComplete="username" value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="you@example.com" error={fieldErrors.identifier} required />
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-4">
+                <label htmlFor="password" className="block text-sm font-medium text-ink">Password <span className="ml-1 text-danger-ink" aria-hidden="true">*</span></label>
+                <Link href="/auth/forgot-password" className="text-sm font-medium text-brand hover:text-brand-ink">Forgot password?</Link>
+              </div>
+              <div className="relative">
+                <input id="password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" aria-invalid={!!fieldErrors.password} className={`min-h-[44px] w-full rounded-control border bg-surface px-3.5 py-2.5 pr-12 text-sm text-ink placeholder:text-ink-subtle ${fieldErrors.password ? 'border-danger' : 'border-line-strong hover:border-ink-subtle'}`} required />
+                <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              {fieldErrors.password ? <p className="mt-1.5 text-xs text-danger-ink">{fieldErrors.password}</p> : null}
+            </div>
+            <Button type="submit" loading={isLoading} className="w-full">Continue</Button>
+          </form>
+        ) : (
+          <form onSubmit={handleMFASubmit} className="mt-6 space-y-5">
+            <Input id="mfaCode" name="mfaCode" label="Verification code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" error={fieldErrors.mfaCode} className="text-center text-2xl tracking-[0.3em]" required />
+            <Button type="submit" loading={isLoading} className="w-full">Verify and sign in</Button>
+            <button type="button" onClick={() => { setStep('credentials'); setMfaCode(''); setError(''); setFieldErrors({}); }} className="w-full text-sm font-medium text-ink-muted hover:text-ink">Use a different account</button>
+          </form>
+        )}
+
+        <p className="mt-8 text-sm text-ink-muted">
+          New to TaapHire? <Link href="/talent/signup" className="font-medium text-brand hover:text-brand-ink">Create a talent profile</Link>
         </p>
       </div>
-
-      <div className="bg-white dark:bg-[#111827] p-6 sm:p-8 rounded-2xl shadow-xl w-full border border-gray-200 dark:border-gray-800">
-        {step === 'credentials' ? (
-          <>
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
-
-            <form onSubmit={handleCredentialsSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="identifier" className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
-                  Email or Username
-                </label>
-                <Input
-                  id="identifier"
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  required
-                  placeholder="you@example.com or username"
-                  className="w-full"
-                  autoComplete="username"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="••••••••"
-                    className="w-full pr-11"
-                    autoComplete="current-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 flex items-center justify-center w-11 text-gray-500 hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] transition-colors focus-visible:outline-none"
-                  >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                  </button>
-                </div>
-                <div className="flex justify-end mt-2">
-                  <Link href="/auth/forgot-password" className="text-sm text-[#0D9488] hover:underline font-medium">
-                    Forgot password?
-                  </Link>
-                </div>
-              </div>
-
-              <Button type="submit" disabled={isLoading} className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white py-6 font-semibold">
-                {isLoading ? 'Logging in...' : 'Log In'}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-sm text-[#6B7280] dark:text-gray-400">
-                Don't have an account?{' '}
-                <Link href="/signup" className="text-[#0D9488] hover:underline font-medium">
-                  Sign up
-                </Link>
-              </p>
-            </div>
-          </>
-        ) : (
-          <>
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </div>
-            )}
-
-            <form onSubmit={handleMFASubmit} className="space-y-4">
-              <div>
-                <label htmlFor="mfaCode" className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1 text-center">
-                  Enter 6-Digit Code
-                </label>
-                <Input
-                  id="mfaCode"
-                  type="text"
-                  inputMode="numeric"
-                  pattern="\d{6}"
-                  maxLength={6}
-                  value={mfaCode}
-                  onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))}
-                  required
-                  placeholder="000000"
-                  autoComplete="one-time-code"
-                  className="w-full text-center text-3xl tracking-[0.5em] font-mono"
-                />
-              </div>
-
-              <Button type="submit" disabled={isLoading || mfaCode.length !== 6} className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white py-6 font-semibold disabled:opacity-50">
-                {isLoading ? 'Verifying...' : 'Verify & Log In'}
-              </Button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setStep('credentials');
-                  setMfaCode('');
-                  setError('');
-                }}
-                className="w-full text-sm text-[#6B7280] dark:text-gray-400 hover:text-[#0D9488] transition-colors mt-2 flex items-center justify-center gap-1"
-              >
-                <ArrowLeft className="w-3 h-3" /> Back to password login
-              </button>
-            </form>
-          </>
-        )}
-      </div>
-
-      <div className="mt-6 flex justify-center">
-        <Link href="/" className="flex items-center gap-2 text-sm text-[#6B7280] hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] font-medium transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Back to Website
-        </Link>
-      </div>
-    </div>
+      <p className="mt-6 text-center text-sm text-ink-muted">Hiring instead? <Link href="/employer/login" className="font-medium text-brand hover:text-brand-ink">Employer login</Link></p>
+    </AuthShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121] p-4 sm:p-6">
-      <Suspense
-        fallback={
-          <div className="bg-white dark:bg-[#111827] p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 dark:border-gray-800 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]" />
-          </div>
-        }
-      >
-        <LoginForm />
-      </Suspense>
-    </div>
+    <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+      <LoginForm />
+    </Suspense>
   );
 }

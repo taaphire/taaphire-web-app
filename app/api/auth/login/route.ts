@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import { verifyPassword } from '@/lib/auth'; 
 import { send2FAEmail } from '@/lib/email';
+import { issueTalentOtp } from '@/lib/server/talent-otp';
 
 const prisma = new PrismaClient();
 
@@ -40,17 +41,8 @@ export async function POST(request: Request) {
       }, { status: 403 });
     }
 
-    // Generate 6-digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // Save OTP to user temporarily in the mfaSecret field
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        mfaSecret: otp, 
-        lastLoginAt: new Date(),
-      },
-    });
+    // Generate and store a 6-digit OTP with 10-minute expiry and attempt limit
+    const otp = await issueTalentOtp(user.id);
 
     // ✅ Send OTP to the user's actual email (in case they logged in with username)
     await send2FAEmail(user.email, otp);

@@ -1,16 +1,35 @@
-import Link from 'next/link';
+'use client';
 
-export function Logo({ className = "" }: { className?: string }) {
+import Image from 'next/image';
+import { useSyncExternalStore } from 'react';
+import { useTheme } from '@/components/shared/theme-provider';
+import { cn } from '@/components/ds';
+
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
+
+const widthBySize = {
+  sm: 'w-[115px] sm:w-[135px]',
+  md: 'w-[135px] sm:w-[160px]',
+  lg: 'w-[160px] sm:w-[200px]',
+} as const;
+
+export function Logo({ className = '', size = 'md' }: { className?: string; size?: 'sm' | 'md' | 'lg' }) {
+  const { resolvedTheme } = useTheme();
+  // Hydration-safe mount check, matching DS ThemeSwitch.
+  const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const current = mounted ? resolvedTheme : 'dark';
+  const src = current === 'dark' ? '/TaapHire-Logo-Dark-BG.png' : '/TaapHire-Logo-Light-BG.png';
+
   return (
-    <Link href="/" className={`flex items-center gap-2 group ${className}`}>
-      <div className="w-8 h-8 bg-[#0D9488] rounded-lg flex items-center justify-center group-hover:bg-[#0F766E] transition-colors">
-        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      </div>
-      <span className="text-xl font-display font-bold text-[#111827] dark:text-white">
-        Taap<span className="text-[#0D9488]">Hire</span>
-      </span>
-    </Link>
+    <Image
+      src={src}
+      alt="TaapHire"
+      width={759}
+      height={329}
+      priority
+      className={cn('h-auto object-contain', widthBySize[size], className)}
+    />
   );
 }

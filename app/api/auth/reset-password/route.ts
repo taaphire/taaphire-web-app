@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth';
-
-const prisma = new PrismaClient();
 
 export async function POST(request: Request) {
   try {
-    const { token, password } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const token = typeof body?.token === 'string' ? body.token.trim() : '';
+    const password = typeof body?.password === 'string' ? body.password : '';
+    const from = body?.from === 'employer' ? 'employer' : body?.from === 'talent' ? 'talent' : undefined;
 
     if (!token || !password) {
       return NextResponse.json({ error: 'Token and password are required' }, { status: 400 });
@@ -24,6 +25,10 @@ export async function POST(request: Request) {
           gt: new Date(), // Token must not be expired
         },
       },
+      include: {
+        employer: { select: { id: true } },
+        talentProfile: { select: { id: true } },
+      },
     });
 
     if (!user) {
@@ -32,18 +37,35 @@ export async function POST(request: Request) {
 
     // Hash new password
     const passwordHash = await hashPassword(password);
+    const now = new Date();
 
-    // Update user password and clear reset token
-    await prisma.user.update({
-      where: { id: user.id },
+    // Consume token atomically and invalidate any outstanding login codes
+    const updated = await prisma.user.updateMany({
+      where: {
+        id: user.id,
+        resetPasswordToken: token,
+        resetPasswordExpires: { gt: now },
+      },
       data: {
         passwordHash,
         resetPasswordToken: null,
         resetPasswordExpires: null,
+        twoFactorToken: null,
+        twoFactorExpires: null,
+        mfaCode: null,
+        mfaCodeExpiry: null,
+        mfaSecret: null,
       },
     });
 
-    return NextResponse.json({ success: true, message: 'Password reset successful' });
+    if (updated.count !== 1) {
+      return NextResponse.json({ error: 'Invalid or expired reset token' }, { status: 400 });
+    }
+
+    const audience = from ?? (user.employer && !user.talentProfile ? 'employer' : 'talent');
+    const loginUrl = audience === 'employer' ? '/employer/login' : '/auth/login';
+
+    return NextResponse.json({ success: true, message: 'Password reset successful', loginUrl });
   } catch (error) {
     console.error('Reset password error:', error);
     return NextResponse.json({ error: 'Failed to reset password' }, { status: 500 });

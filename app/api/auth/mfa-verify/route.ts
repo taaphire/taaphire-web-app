@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { verifyTalentOtp } from '@/lib/server/talent-otp';
 
 export async function POST(request: Request) {
   try {
@@ -14,45 +12,24 @@ export async function POST(request: Request) {
       );
     }
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (!user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
+    const result = await verifyTalentOtp(String(email), String(mfaCode));
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: result.status });
     }
 
-    // Verify MFA code
-    if (user.mfaSecret !== mfaCode) {
-      return NextResponse.json(
-        { error: 'Invalid or expired MFA code' },
-        { status: 401 }
-      );
-    }
-
-    // Clear MFA secret after successful verification
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { mfaSecret: null },
-    });
-
+    const { user } = result;
     const sessionData = {
       userId: user.id,
       email: user.email,
       username: user.username,
     };
 
-    // ✅ Create the response object
     const response = NextResponse.json({
       success: true,
       session: sessionData,
       message: 'Login successful',
     });
 
-    // ✅ Explicitly set the HTTP-only cookie on the response
     response.cookies.set('talent_auth', user.id, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',

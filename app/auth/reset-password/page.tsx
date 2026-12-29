@@ -1,64 +1,52 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/shared/Logo';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Eye, EyeOff } from 'lucide-react';
+import { Alert, Button } from '@/components/ds';
+import { AuthShell } from '@/components/shared/auth-shell';
 
 function ResetPasswordForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  
+  const fromParam = searchParams.get('from');
+  const isEmployerParam = fromParam === 'employer';
+  const forgotHref = isEmployerParam ? '/auth/forgot-password?from=employer' : '/auth/forgot-password';
+
+  const [resolvedLoginUrl, setResolvedLoginUrl] = useState<string | null>(null);
+  const loginHref = resolvedLoginUrl ?? (isEmployerParam ? '/employer/login' : '/auth/login');
+  const isEmployer = loginHref === '/employer/login';
+  const otherLoginHref = isEmployer ? '/auth/login' : '/employer/login';
+  const otherLoginLabel = isEmployer ? 'Talent login' : 'Employer login';
+
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
-  useEffect(() => {
-    if (!token) {
-      setError('Invalid or missing reset token');
-    }
-  }, [token]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters');
-      return;
-    }
-
+    if (password !== confirmPassword) { setError('Passwords do not match.'); return; }
+    if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
     setIsLoading(true);
-
     try {
       const response = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
+        body: JSON.stringify({ token, password, from: fromParam === 'employer' ? 'employer' : fromParam === 'talent' ? 'talent' : undefined }),
       });
-
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-
+      if (!response.ok) throw new Error(data.error || 'Failed to reset password');
+      if (data?.loginUrl === '/employer/login' || data?.loginUrl === '/auth/login') {
+        setResolvedLoginUrl(data.loginUrl);
+      }
       setSuccess(true);
-      
-      // Redirect to login after 3 seconds
-      setTimeout(() => {
-        router.push('/auth/login?reset=success');
-      }, 3000);
-      
-    } catch (err: any) {
-      setError(err.message || 'Failed to reset password');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to reset password. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -66,123 +54,68 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="bg-white dark:bg-[#111827] p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 dark:border-gray-800 text-center">
-        <h2 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-4">
-          Invalid Reset Link
-        </h2>
-        <p className="text-[#6B7280] dark:text-gray-400 mb-6">
-          This password reset link is invalid or has expired. Please request a new one.
-        </p>
-        <Link href="/auth/forgot-password">
-          <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-6 font-semibold">
-            Request New Link
-          </Button>
-        </Link>
-      </div>
+      <AuthShell backHref={loginHref} backLabel="Back to login">
+        <div className="rounded-3xl border border-line bg-page p-6 shadow-sm sm:p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-danger">
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 9v3m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.67 18h16.66a1 1 0 00.88-1.5l-7.5-13a1 1 0 00-1.74 0z" /></svg>
+          </div>
+          <h1 className="mt-5 text-2xl font-display font-bold text-ink">Invalid reset link</h1>
+          <p className="mt-3 text-sm leading-7 text-ink-muted">This password reset link is missing or invalid. Request a new one to continue.</p>
+          <div className="mt-8 space-y-4">
+            <Link href={forgotHref} className="block"><Button className="w-full">Request new link</Button></Link>
+            <Link href={otherLoginHref} className="block text-sm font-medium text-brand hover:text-brand-ink">{otherLoginLabel}</Link>
+          </div>
+        </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-[#111827] p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 dark:border-gray-800">
-      <h2 className="text-2xl font-bold text-[#111827] dark:text-white mb-2 text-center">
-        Reset Password
-      </h2>
-      <p className="text-[#6B7280] dark:text-gray-400 mb-6 text-center text-sm">
-        Enter your new password below
-      </p>
-      
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
-          <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-        </div>
-      )}
-
-      {success ? (
-        <div className="text-center space-y-4">
-          <div className="p-4 bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-900/50 rounded-lg">
-            <svg className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-            <p className="text-sm text-green-700 dark:text-green-400 font-medium">
-              Password Reset Successful!
-            </p>
-            <p className="text-sm text-green-600 dark:text-green-500 mt-1">
-              Redirecting to login...
-            </p>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
-              New Password
-            </label>
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              placeholder="••••••••"
-              minLength={8}
-              className="w-full"
-            />
-            <p className="text-xs text-[#6B7280] dark:text-gray-400 mt-1">
-              Must be at least 8 characters
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-1">
-              Confirm Password
-            </label>
-            <Input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              placeholder="••••••••"
-              className="w-full"
-            />
-          </div>
-
-          <Button
-            type="submit"
-            disabled={isLoading}
-            className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white py-6 font-semibold disabled:opacity-50"
-          >
-            {isLoading ? 'Resetting...' : 'Reset Password'}
-          </Button>
-
+    <AuthShell backHref={loginHref} backLabel="Back to login">
+      <div className="rounded-3xl border border-line bg-page p-6 shadow-sm sm:p-8">
+        {success ? (
           <div className="text-center">
-            <Link href="/auth/login" className="text-sm text-[#6B7280] dark:text-gray-400 hover:text-[#0D9488] transition-colors">
-              ← Back to login
-            </Link>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-success-soft text-success">
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M5 13l4 4L19 7" /></svg>
+            </div>
+            <h1 className="mt-5 text-2xl font-display font-bold text-ink">Password reset</h1>
+            <p className="mt-3 text-sm leading-7 text-ink-muted">Your password has been updated. You can now sign in with your new password.</p>
+            <div className="mt-8 space-y-4">
+              <Link href={loginHref} className="block"><Button className="w-full">{isEmployer ? 'Go to employer login' : 'Go to talent login'}</Button></Link>
+              <Link href={otherLoginHref} className="block text-sm font-medium text-ink-muted hover:text-brand">Use {otherLoginLabel} instead</Link>
+            </div>
           </div>
-        </form>
-      )}
-    </div>
+        ) : (
+          <>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">{isEmployer ? 'Employer account' : 'Account recovery'}</p>
+            <h1 className="mt-3 text-3xl font-display font-bold tracking-tight text-ink">Create a new password</h1>
+            <p className="mt-3 text-sm leading-7 text-ink-muted">Choose a strong password you haven’t used before.</p>
+
+            {error ? <div className="mt-6"><Alert tone="danger" title="Could not reset password">{error}</Alert></div> : null}
+
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink">New password <span className="ml-1 text-danger-ink" aria-hidden="true">*</span></label>
+                <div className="relative">
+                  <input id="password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" autoComplete="new-password" className="min-h-[44px] w-full rounded-control border border-line-strong bg-surface px-3.5 py-2.5 pr-12 text-sm text-ink placeholder:text-ink-subtle hover:border-ink-subtle" required />
+                  <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-medium text-ink">Confirm password <span className="ml-1 text-danger-ink" aria-hidden="true">*</span></label>
+                <input id="confirmPassword" type={showPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter your password" autoComplete="new-password" className="min-h-[44px] w-full rounded-control border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle hover:border-ink-subtle" required />
+              </div>
+              <Button type="submit" loading={isLoading} className="w-full">Reset password</Button>
+            </form>
+          </>
+        )}
+      </div>
+    </AuthShell>
   );
 }
 
 export default function ResetPasswordPage() {
-  return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-      <div className="p-6 flex items-center justify-between max-w-7xl mx-auto w-full">
-        <Logo />
-        <Link href="/" className="text-sm text-[#6B7280] hover:text-[#0D9488] font-medium transition-colors">
-          ← Back to Website
-        </Link>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center p-4">
-        <Suspense fallback={
-          <div className="bg-white dark:bg-[#111827] p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 dark:border-gray-800 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
-          </div>
-        }>
-          <ResetPasswordForm />
-        </Suspense>
-      </div>
-    </div>
-  );
+  return <Suspense fallback={<div className="min-h-screen bg-surface" />}><ResetPasswordForm /></Suspense>;
 }

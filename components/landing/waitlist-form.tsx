@@ -269,7 +269,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
             <p className="text-lg text-white/80 mb-8 max-w-md mx-auto">
               {audience === 'talent' 
                 ? "Get ready to discover opportunities that match your skills."
-                : "Get ready to discover verified African talent."}
+                : "Get ready to discover verified international talent."}
             </p>
 
             {/* WhatsApp Community CTA - Only for Talent */}
@@ -387,7 +387,7 @@ export function WaitlistForm({ audience }: WaitlistFormProps) {
           <p className="text-lg text-[#6B7280] dark:text-gray-400 max-w-lg mx-auto">
             {audience === 'talent' 
               ? 'Be first to access verified remote opportunities. No fees. No spam. Just your next career move.'
-              : 'Be first to access verified African talent. No recruitment fees. Just your next great hire.'}
+              : 'Be first to access verified international talent. No recruitment fees. Just your next great hire.'}
           </p>
         </div>
 

@@ -3,91 +3,74 @@
 import Link from 'next/link';
 import { Navbar } from '@/components/shared/navbar';
 import { Footer } from '@/components/shared/footer';
+import { Button } from '@/components/ds';
+import { Mail, Phone, MapPin } from 'lucide-react';
 
 export default function ContactPage() {
   return (
-    <>
+    <main className="min-h-screen bg-surface">
       <Navbar />
-      <div className="min-h-screen bg-gray-50 dark:bg-[#0B1121] pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="text-center mb-16">
-            <h1 className="text-4xl md:text-5xl font-bold text-[#111827] dark:text-white mb-6">
-              Get in <span className="text-[#0D9488]">Touch</span>
+
+      <section className="px-6 pb-16 pt-28 sm:pt-32">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Contact</p>
+            <h1 className="mt-4 text-4xl font-display font-bold tracking-tight text-ink sm:text-5xl">
+              Let’s talk about your hiring goals.
             </h1>
-            <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-              Have questions about TaapHire? We're here to help you tap into talent. Reach out to our support team.
+            <p className="mt-5 text-lg leading-8 text-ink-muted">
+              Have a question about hiring, employment, or partnerships? Reach out and our team will point you in the right direction.
             </p>
           </div>
 
-          {/* Contact Cards */}
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
-            {/* Email Card */}
-            <div className="bg-white dark:bg-[#111827] rounded-2xl p-8 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488] dark:hover:border-[#0D9488] transition-all hover:shadow-xl group">
-              <div className="w-16 h-16 bg-[#0D9488]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <svg className="w-8 h-8 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-3">Email Us</h3>
-              <a href="mailto:hello@taaphire.com" className="text-[#0D9488] hover:text-[#0F766E] font-medium text-lg block mb-2">
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-page p-6 shadow-sm">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-5 text-lg font-semibold text-ink">Email us</h2>
+              <a href="mailto:hello@taaphire.com" className="mt-2 inline-block text-sm font-medium text-brand hover:text-brand-ink">
                 hello@taaphire.com
               </a>
-              <p className="text-sm text-gray-500 dark:text-gray-400">We typically respond within 24 hours</p>
+              <p className="mt-2 text-sm leading-7 text-ink-muted">We typically respond within 24 hours.</p>
             </div>
 
-            {/* Phone Card */}
-            <div className="bg-white dark:bg-[#111827] rounded-2xl p-8 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488] dark:hover:border-[#0D9488] transition-all hover:shadow-xl group">
-              <div className="w-16 h-16 bg-[#0D9488]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <svg className="w-8 h-8 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-3">Call Us</h3>
-              <a href="tel:+2347017085741" className="text-[#0D9488] hover:text-[#0F766E] font-medium text-lg block mb-2">
+            <div className="rounded-2xl border border-line bg-page p-6 shadow-sm">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                <Phone className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-5 text-lg font-semibold text-ink">Call us</h2>
+              <a href="tel:+2347017085741" className="mt-2 inline-block text-sm font-medium text-brand hover:text-brand-ink">
                 +234 701 708 5741
               </a>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Mon - Fri, 9:00 AM - 5:00 PM (WAT)</p>
+              <p className="mt-2 text-sm leading-7 text-ink-muted">Mon – Fri, 9:00 AM – 5:00 PM (WAT).</p>
             </div>
 
-            {/* Location Card */}
-            <div className="bg-white dark:bg-[#111827] rounded-2xl p-8 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488] dark:hover:border-[#0D9488] transition-all hover:shadow-xl group">
-              <div className="w-16 h-16 bg-[#0D9488]/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <svg className="w-8 h-8 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-3">Visit Us</h3>
-              <p className="text-gray-600 dark:text-gray-300 mb-2">47 Aba Road,</p>
-              <p className="text-gray-600 dark:text-gray-300">Umuahia, Abia State,<br />Nigeria</p>
+            <div className="rounded-2xl border border-line bg-page p-6 shadow-sm">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-5 text-lg font-semibold text-ink">Visit us</h2>
+              <p className="mt-2 text-sm leading-7 text-ink-muted">
+                47 Aba Road,<br />Umuahia, Abia State,<br />Nigeria
+              </p>
             </div>
           </div>
 
-          {/* Additional Info */}
-          <div className="bg-gradient-to-br from-[#0D9488] to-[#0F766E] rounded-2xl p-8 md:p-12 text-white text-center">
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">Ready to tap into talent?</h2>
-            <p className="text-white/90 mb-8 max-w-2xl mx-auto">
-              Join thousands of African professionals and world-class employers on TaapHire.
+          <div className="mt-14 rounded-3xl border border-line bg-page p-8 text-center shadow-sm sm:p-10">
+            <h2 className="text-2xl font-display font-bold tracking-tight text-ink sm:text-3xl">Ready to build your team?</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-ink-muted sm:text-base">
+              Create an account to get started, or explore how TaapHire supports hiring and employment across borders.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link 
-                href="/signup" 
-                className="bg-white text-[#0D9488] hover:bg-gray-100 px-8 py-3 rounded-lg font-semibold transition-colors"
-              >
-                Get Started Free
-              </Link>
-              <Link 
-                href="/knowledge-base" 
-                className="border-2 border-white text-white hover:bg-white/10 px-8 py-3 rounded-lg font-semibold transition-colors"
-              >
-                Learn More
-              </Link>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link href="/signup"><Button>Get started</Button></Link>
+              <Link href="/knowledge-base"><Button variant="secondary">Learn more</Button></Link>
             </div>
           </div>
         </div>
-      </div>
+      </section>
+
       <Footer />
-    </>
+    </main>
   );
 }

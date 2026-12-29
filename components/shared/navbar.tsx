@@ -1,322 +1,187 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { motion } from 'framer-motion';
-import { useTheme } from '@/components/shared/theme-provider';
-import { Button } from '@/components/ui/button';
+import { usePathname } from 'next/navigation';
+import { Button, ThemeSwitch, cn } from '@/components/ds';
+import { useSlideIndicator } from '@/components/ds/use-slide-indicator';
+import { Logo } from '@/components/shared/Logo';
 
 interface NavbarProps {
   audience?: 'talent' | 'hiring';
   setAudience?: (audience: 'talent' | 'hiring') => void;
 }
 
-export function Navbar({
-  audience = 'talent',
-  setAudience,
-}: NavbarProps) {
+const links = [
+  { href: '/about', label: 'About' },
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/knowledge-base', label: 'Knowledge base' },
+  { href: '/contact', label: 'Contact' },
+];
+
+export function Navbar({ audience = 'hiring', setAudience }: NavbarProps) {
+  // Match Log in destination to the selected audience where the audience toggle is shown.
+  const loginHref = setAudience && audience === 'hiring' ? '/employer/login' : '/auth/login';
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  const desktopAudienceRef = useRef<HTMLDivElement | null>(null);
+  const mobileAudienceRef = useRef<HTMLDivElement | null>(null);
+  const desktopSlide = useSlideIndicator(desktopAudienceRef, audience);
+  const mobileSlide = useSlideIndicator(mobileAudienceRef, audience);
+
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    if (isMobileMenuOpen) setIsMobileMenuOpen(false);
+  }
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 12);
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
-
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToHowItWorks = () => {
-    if (window.location.pathname !== '/') {
-      window.location.href = '/#how-it-works';
-      return;
-    }
-
-    const element = document.getElementById('how-it-works');
-
-    if (element) {
-      element.scrollIntoView({
-        behavior: 'smooth',
-      });
+  const handleHowItWorks = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (pathname === '/') {
+      e.preventDefault();
+      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setIsMobileMenuOpen(false);
     }
   };
 
   return (
-      <nav
-        className={`fixed top-[96px] sm:top-[80px] left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-white/95 dark:bg-[#0B1121]/95 backdrop-blur-md shadow-sm'
-            : 'bg-white dark:bg-[#0B1121]'
-        }`}
-      >
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-3 shrink-0 relative z-10"
-          >
-            <Image
-              src={
-                resolvedTheme === 'dark'
-                  ? '/TaapHire-Logo-Dark-BG.png'
-                  : '/TaapHire-Logo-Light-BG.png'
-              }
-              alt="TaapHire - Tap into talent"
-              width={180}
-              height={100}
-              priority
-              className="w-[130px] sm:w-[160px] lg:w-[180px] h-auto object-contain"
-            />
-          </Link>
+    <nav
+      className={cn(
+        'fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-200',
+        isScrolled || isMobileMenuOpen ? 'border-b border-line bg-surface/95 shadow-sm backdrop-blur' : 'bg-transparent',
+      )}
+    >
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-6 lg:px-8">
+        <Link href="/" aria-label="TaapHire home" className="inline-flex items-center">
+          <Logo size="md" />
+        </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-8">
+        <div className="hidden items-center gap-7 md:flex">
+          {links.map((link) => (
             <Link
-              href="/about"
-              className="text-gray-800 dark:text-gray-200 hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium text-sm"
-            >
-              About
-            </Link>
-
-            <button
-              onClick={scrollToHowItWorks}
-              className="text-gray-600 dark:text-gray-300 hover:text-teal-800 dark:hover:text-teal-400 transition-colors font-medium text-sm"
-            >
-              How it works
-            </button>
-
-            <Link
-              href="/knowledge-base"
-              className="text-gray-600 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium text-sm"
-            >
-              Knowledge Base
-            </Link>
-
-            {/* ✅ ADDED: Contact Link */}
-            <Link
-              href="/contact"
-              className="text-gray-600 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors font-medium text-sm"
-            >
-              Contact
-            </Link>
-
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-              aria-label="Toggle theme"
-            >
-              {resolvedTheme === 'dark' ? (
-                <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clipRule="evenodd" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5 text-gray-700" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                </svg>
+              key={link.href}
+              href={link.href}
+              onClick={link.href === '/#how-it-works' ? handleHowItWorks : undefined}
+              className={cn(
+                'text-sm font-medium transition-colors hover:text-brand',
+                pathname === link.href ? 'text-brand' : 'text-ink-muted',
               )}
-            </button>
-          </div>
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
 
-          {/* Audience Toggle + CTA */}
-          <div className="hidden md:flex items-center gap-4">
-            {setAudience && (
-              <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full p-1">
+        <div className="hidden items-center gap-3 md:flex">
+          {setAudience ? (
+            <div ref={desktopAudienceRef} className="relative inline-flex items-center rounded-full border border-line bg-surface p-1 shadow-sm">
+              {desktopSlide.ready && (
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'pointer-events-none absolute left-0 top-0 rounded-full bg-brand-strong shadow-sm transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+                    !desktopSlide.animate && 'transition-none'
+                  )}
+                  style={{
+                    transform: `translate(${desktopSlide.left}px, ${desktopSlide.top}px)`,
+                    width: `${desktopSlide.width}px`,
+                    height: `${desktopSlide.height}px`,
+                  }}
+                />
+              )}
+              {(['hiring', 'talent'] as const).map((value) => (
                 <button
-                  onClick={() => setAudience('talent')}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                    audience === 'talent'
-                      ? 'bg-teal-500 text-white shadow-md'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                  }`}
+                  key={value}
+                  type="button"
+                  data-slide-item
+                  data-slide-active={audience === value}
+                  onClick={() => setAudience(value)}
+                  className={cn(
+                    'relative z-10 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 ease-out',
+                    audience === value ? cn('text-white', !desktopSlide.ready && 'bg-brand-strong shadow-sm') : 'text-ink-muted hover:text-ink',
+                  )}
+                  aria-pressed={audience === value}
                 >
-                  I'm Hiring
+                  {value === 'hiring' ? 'For companies' : 'For talent'}
                 </button>
-
-                <button
-                  onClick={() => setAudience('hiring')}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                    audience === 'hiring'
-                      ? 'bg-teal-500 text-white shadow-md'
-                      : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                  }`}
-                >
-                  I'm Talent
-                </button>
-              </div>
-            )}
-
-            <div className="hidden md:flex items-center gap-4">
-              <Link href="/auth/login">
-                <Button variant="outline" className="border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10">
-                  Log In
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">
-                  Sign Up
-                </Button>
-              </Link>
+              ))}
             </div>
-          </div>
+          ) : null}
+          <ThemeSwitch />
+          <Link href={loginHref} className="text-sm font-medium text-ink-muted transition-colors hover:text-brand">Log in</Link>
+          <Link href="/signup">
+            <Button className="min-h-[40px] px-4 py-2">Get started</Button>
+          </Link>
+        </div>
 
-          {/* Mobile menu button */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeSwitch />
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden relative z-50 flex items-center justify-center w-11 h-11 rounded-lg text-gray-800 dark:text-white bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-aria-expanded={isMobileMenuOpen}
+            type="button"
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface text-ink"
+            aria-expanded={isMobileMenuOpen}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              {isMobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              )}
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              {isMobileMenuOpen ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" /> : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 7h16M4 12h16M4 17h16" />}
             </svg>
           </button>
         </div>
-
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="md:hidden py-4 border-t border-gray-200 dark:border-gray-700"
-          >
-            <div className="flex flex-col gap-4">
-              <Link
-                href="/about"
-                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                About
-              </Link>
-
-              <button
-                onClick={() => {
-                  scrollToHowItWorks();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-left"
-              >
-                How it works
-              </button>
-
-              <Link
-                href="/knowledge-base"
-                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Knowledge Base
-              </Link>
-
-              {/* ✅ ADDED: Contact Link for Mobile */}
-              <Link
-                href="/contact"
-                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Contact
-              </Link>
-
-              {/* Theme Toggle Mobile */}
-              <button
-                onClick={() => {
-                  toggleTheme();
-                  setIsMobileMenuOpen(false);
-                }}
-                className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors font-medium text-left py-2"
-              >
-                {resolvedTheme === 'dark' ? (
-                  <>
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clipRule="evenodd" />
-                    </svg>
-                    <span>Light Mode</span>
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-                    </svg>
-                    <span>Dark Mode</span>
-                  </>
-                )}
-              </button>
-
-              {setAudience && (
-                <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-full p-1 mt-2">
-                  <button
-                    onClick={() => {
-                      setAudience('talent');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                      audience === 'talent'
-                        ? 'bg-teal-500 text-white'
-                        : 'text-gray-600 dark:text-gray-300'
-                    }`}
-                  >
-                    I'm talent
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setAudience('hiring');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className={`flex-1 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                      audience === 'hiring'
-                        ? 'bg-teal-500 text-white'
-                        : 'text-gray-600 dark:text-gray-300'
-                    }`}
-                  >
-                    I'm hiring
-                  </button>
-                </div>
-              )}
-
-              {/* Log In Button for Mobile */}
-              <Link
-                href="/auth/login"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="border border-teal-500 text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/20 px-6 py-3 rounded-lg font-semibold text-center transition-all"
-              >
-                 Log In
-              </Link>
-
-              <Link
-                href="/signup"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="bg-teal-500 hover:bg-teal-600 text-white px-6 py-3 rounded-lg font-semibold text-center transition-all"
-              >
-                 Sign Up
-              </Link>
-            </div>
-          </motion.div>
-        )}
       </div>
+
+      {isMobileMenuOpen && (
+        <div className="border-t border-line bg-surface px-6 py-4 md:hidden">
+          <div className="flex flex-col gap-4">
+            {setAudience ? (
+              <div ref={mobileAudienceRef} className="relative inline-flex w-full items-center rounded-full border border-line bg-surface p-1 shadow-sm">
+                {mobileSlide.ready && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'pointer-events-none absolute left-0 top-0 rounded-full bg-brand-strong shadow-sm transition-[transform,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+                      !mobileSlide.animate && 'transition-none'
+                    )}
+                    style={{
+                      transform: `translate(${mobileSlide.left}px, ${mobileSlide.top}px)`,
+                      width: `${mobileSlide.width}px`,
+                      height: `${mobileSlide.height}px`,
+                    }}
+                  />
+                )}
+                {(['hiring', 'talent'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    data-slide-item
+                    data-slide-active={audience === value}
+                    onClick={() => setAudience(value)}
+                    className={cn(
+                      'relative z-10 flex-1 rounded-full px-3 py-2 text-sm font-medium transition-colors duration-200 ease-out',
+                      audience === value ? cn('text-white', !mobileSlide.ready && 'bg-brand-strong shadow-sm') : 'text-ink-muted hover:text-ink',
+                    )}
+                    aria-pressed={audience === value}
+                  >
+                    {value === 'hiring' ? 'For companies' : 'For talent'}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} onClick={link.href === '/#how-it-works' ? handleHowItWorks : undefined} className="rounded-md px-2 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink">{link.label}</Link>
+            ))}
+            <Link href={loginHref} className="rounded-md px-2 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink">Log in</Link>
+            <Link href="/signup" className="pt-2"><Button className="w-full">Get started</Button></Link>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

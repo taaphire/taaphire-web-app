@@ -107,12 +107,6 @@ function TalentDashboardContent() {
   const checkAuthAndLoadProfile = async () => {
     const session = getUserSession();
     const storedEmail = typeof window !== 'undefined' ? localStorage.getItem('taaphire_user_email') : null;
-    const pendingEmail = typeof window !== 'undefined' ? localStorage.getItem('taaphire_pending_email') : null;
-
-    if (pendingEmail && !session && !storedEmail) {
-      router.push(`/auth/register?email=${encodeURIComponent(pendingEmail)}`);
-      return;
-    }
 
     const userEmail = session?.email || storedEmail;
 
@@ -492,7 +486,7 @@ function TalentDashboardContent() {
             </div>
 
             <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-xl md:rounded-2xl p-4 md:p-8 text-white shadow-lg">
-              <h2 className="text-lg md:text-2xl font-display font-bold mb-2 md:mb-3">Ready to start your global journey? 🚀</h2>
+              <h2 className="text-lg md:text-2xl font-display font-bold mb-2 md:mb-3">Ready to start your international journey? 🚀</h2>
               <p className="text-white/90 mb-4 md:mb-6 max-w-2xl text-sm md:text-base">
                 Complete your profile verification to unlock access to verified job opportunities, compliant EOR contracts, and multi-currency payouts.
               </p>

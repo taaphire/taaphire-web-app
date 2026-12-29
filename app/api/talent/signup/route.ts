@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // 2. Check for existing user (matches your auth/register logic)
+    // 2. Check for existing user
     const existingUser = await prisma.user.findFirst({
       where: { OR: [{ email }, { username }] },
     });

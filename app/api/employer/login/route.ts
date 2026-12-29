@@ -4,7 +4,12 @@ import bcrypt from 'bcryptjs';
 import { Resend } from 'resend';
 
 const prisma = new PrismaClient();
-const resend = new Resend(process.env.RESEND_API_KEY);
+
+function getResend(): Resend {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error('RESEND_API_KEY is not configured');
+  return new Resend(apiKey);
+}
 
 export async function POST(request: Request) {
   try {
@@ -40,7 +45,7 @@ export async function POST(request: Request) {
         },
       });
 
-      await resend.emails.send({
+      await getResend().emails.send({
         from: 'TaapHire Employer <noreply@support.taaphire.com>',
         to: [user.email],
         subject: 'Your Employer Portal Verification Code',

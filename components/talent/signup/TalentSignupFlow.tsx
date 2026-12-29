@@ -1,15 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Eye, EyeOff, Mail } from 'lucide-react';
+import { Alert, Button, FieldLabel, Input } from '@/components/ds';
+import { AuthShell } from '@/components/shared/auth-shell';
 import { CountryCodeSelect } from '@/components/ui/country-code-select';
-import { ProgressBar } from '@/components/ui/progress-bar';
-import { Mail, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { api } from '@/lib/api/client';
 
 interface SignupData {
   fullName: string;
@@ -21,21 +19,22 @@ interface SignupData {
   password: string;
 }
 
-const steps = [
-  { id: 1, title: 'Profile Basics', description: 'Your professional info' },
-  { id: 2, title: 'Account Setup', description: 'Email, username & password' },
-];
+
+function splitName(fullName: string) {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  const firstName = parts.shift() || '';
+  const lastName = parts.length ? parts.join(' ') : '';
+  return { firstName, lastName };
+}
 
 export function TalentSignupFlow() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSuccess, setIsSuccess] = useState(false);
   const [userEmail, setUserEmail] = useState('');
-  
   const [formData, setFormData] = useState<SignupData>({
     fullName: '',
     countryCode: '+234',
@@ -46,44 +45,57 @@ export function TalentSignupFlow() {
     password: '',
   });
 
-  const updateField = (field: string, value: any) => {
+  const updateField = (field: keyof SignupData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    setFieldErrors((prev) => ({ ...prev, [field]: '' }));
   };
 
   const nextStep = () => {
-    if (currentStep < steps.length) {
-      setCurrentStep(prev => prev + 1);
+    const errors: Record<string, string> = {};
+    if (!formData.fullName.trim()) errors.fullName = 'Full name is required.';
+    else {
+      const { firstName, lastName } = splitName(formData.fullName);
+      if (!firstName || !lastName) errors.fullName = 'Enter your first and last name.';
     }
-  };
-
-  const prevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(prev => prev - 1);
+    if (!formData.phone.trim()) errors.phone = 'Phone number is required.';
+    if (!formData.countryCode.trim()) errors.countryCode = 'Country code is required.';
+    if (!formData.portfolioUrl.trim()) errors.portfolioUrl = 'Portfolio or profile link is required.';
+    else {
+      try { new URL(formData.portfolioUrl); } catch { errors.portfolioUrl = 'Enter a valid URL (including https://).'; }
     }
+    if (Object.keys(errors).length) { setFieldErrors(errors); return; }
+    setFieldErrors({});
+    setCurrentStep(2);
   };
 
   const handleSubmit = async () => {
-    setIsLoading(true);
     setError(null);
+    const errors: Record<string, string> = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) errors.email = 'A valid email is required.';
+    if (formData.username.trim().length < 3) errors.username = 'Username must be at least 3 characters.';
+    if (formData.password.length < 8) errors.password = 'Password must be at least 8 characters.';
+    const { firstName, lastName } = splitName(formData.fullName);
+    if (!firstName || !lastName) errors.fullName = 'Enter your first and last name.';
+    if (!formData.phone.trim()) errors.phone = 'Phone number is required.';
+    if (!formData.portfolioUrl.trim()) errors.portfolioUrl = 'Portfolio or profile link is required.';
+    if (Object.keys(errors).length) { setFieldErrors(errors); return; }
 
+    setIsLoading(true);
     try {
-      const response = await fetch('/api/talent/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+      const result = await api.auth.candidateSignup({
+        email: formData.email.trim().toLowerCase(),
+        username: formData.username.trim(),
+        password: formData.password,
+        firstName,
+        lastName,
+        phone: formData.phone.trim(),
+        countryCode: formData.countryCode.trim(),
+        portfolioURL: formData.portfolioUrl.trim(),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to create account');
-      }
-
-      setUserEmail(formData.email);
+      if (!result.ok) throw new Error(result.error || 'Failed to create account');
+      setUserEmail(formData.email.trim().toLowerCase());
       setIsSuccess(true);
-      
     } catch (err) {
-      console.error('Signup error:', err);
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setIsLoading(false);
@@ -92,402 +104,146 @@ export function TalentSignupFlow() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-        <header className="p-4 sm:p-6">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#6B7280] hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] font-medium transition-colors">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Website
-          </Link>
-        </header>
-        <div className="flex-1 flex items-center justify-center p-4 sm:px-6 lg:px-8 pb-12">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4 }}
-            className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl p-6 md:p-12 border border-gray-100 dark:border-gray-800 max-w-lg w-full text-center"
-          >
-            <div className="mb-6 flex justify-center">
-              <div className="w-20 h-20 bg-[#0D9488]/10 dark:bg-[#0D9488]/20 rounded-full flex items-center justify-center">
-                <Mail className="w-10 h-10 text-[#0D9488]" />
-              </div>
-            </div>
-            
-            <h2 className="text-2xl md:text-3xl font-display font-bold text-[#111827] dark:text-white mb-4">
-              Check Your Email
-            </h2>
-            
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 md:p-6 mb-6">
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                We've sent a verification link to
-              </p>
-              <p className="text-base md:text-lg font-semibold text-[#0D9488] break-all">
-                {userEmail}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Please check your inbox (and spam folder) and click the verification link to activate your account.
-              </p>
-              <p className="text-sm font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-800">
-                ⚠️ You will not be able to log in until your email is verified.
-              </p>
-            </div>
-          </motion.div>
+      <AuthShell backHref="/" backLabel="Back to website">
+        <div className="rounded-3xl border border-line bg-page p-6 shadow-sm sm:p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-brand">
+            <Mail className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h1 className="mt-6 text-3xl font-display font-bold tracking-tight text-ink">Check your email</h1>
+          <p className="mt-3 text-sm leading-7 text-ink-muted">We sent a verification link to</p>
+          <p className="mt-1 text-base font-semibold text-ink break-all">{userEmail}</p>
+          <div className="mt-6 rounded-2xl border border-warning/30 bg-warning/5 p-4 text-left">
+            <p className="text-sm text-ink">Verify your email before signing in. If it doesn’t arrive, check your spam folder.</p>
+          </div>
+          <div className="mt-8 flex flex-col gap-3">
+            <Link href="/auth/login"><Button className="w-full">Go to login</Button></Link>
+            <Link href="/" className="text-sm font-medium text-ink-muted hover:text-brand">Back to website</Link>
+          </div>
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
-  const renderStep = () => {
-    switch (currentStep) {
-      case 1:
-        return <StepOneProfile data={formData} onChange={updateField} onNext={nextStep} />;
-      case 2:
-        return (
-          <StepTwoAccount 
-            data={formData} 
-            onChange={updateField} 
-            onSubmit={handleSubmit} 
-            onBack={prevStep}
-            isLoading={isLoading}
-            error={error}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-      <header className="p-4 sm:p-6">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm text-[#6B7280] hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] font-medium transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-          Back to Website
-        </Link>
-      </header>
+    <AuthShell backHref="/signup" backLabel="Back" maxWidth="max-w-2xl">
+      <div className="rounded-3xl border border-line bg-page p-6 shadow-sm sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Talent profile</p>
+        <h1 className="mt-3 text-3xl font-display font-bold tracking-tight text-ink">Create your account</h1>
+        <p className="mt-3 text-sm leading-7 text-ink-muted">Set up your profile so international employers can evaluate you for real opportunities.</p>
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:px-6 lg:px-8 pb-12">
-        <div className="w-full max-w-xl animate-enter">
-          <div className="mb-6 sm:mb-8 flex flex-col items-center text-center">
-            <Link href="/" aria-label="TaapHire homepage" className="mb-4 inline-flex items-center transition-transform duration-300 hover:scale-[1.03]">
-              <Image
-                src="/TaapHire-Logo-Dark-BG.png"
-                alt="TaapHire"
-                width={240}
-                height={100}
-                priority
-                className="h-auto w-48 object-contain sm:w-56"
-              />
-            </Link>
-            <h1 className="text-2xl sm:text-4xl font-display font-bold text-[#111827] dark:text-white mb-2">
-              Join TaapHire Talent
-            </h1>
-            <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 max-w-xl mx-auto px-4">
-              Create your profile and account in two quick steps.
-            </p>
-          </div>
+        {error ? <div className="mt-6"><Alert tone="danger" title="Could not create account">{error}</Alert></div> : null}
 
-          <div className="mb-6 sm:mb-8 px-2">
-            <ProgressBar currentStep={currentStep} totalSteps={steps.length} steps={steps} />
-          </div>
-
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-              className="w-full"
-            >
-              {renderStep()}
-            </motion.div>
-          </AnimatePresence>
+        <div className="mt-8">
+          {currentStep === 1 ? (
+            <StepOne data={formData} errors={fieldErrors} onChange={updateField} onNext={nextStep} />
+          ) : (
+            <StepTwo data={formData} errors={fieldErrors} onChange={updateField} onBack={() => setCurrentStep(1)} onSubmit={handleSubmit} isLoading={isLoading} />
+          )}
         </div>
-      </main>
-    </div>
+
+        <p className="mt-8 text-sm text-ink-muted">Already have an account? <Link href="/auth/login" className="font-medium text-brand hover:text-brand-ink">Log in</Link></p>
+      </div>
+    </AuthShell>
   );
 }
 
-// --- STEP 1: PROFILE BASICS ---
-function StepOneProfile({ 
-  data, 
-  onChange, 
-  onNext 
-}: { 
-  data: SignupData; 
-  onChange: (field: string, value: any) => void; 
-  onNext: () => void;
-}) {
-  const isValid = data.fullName.trim().length > 0 && data.phone.trim().length > 0 && data.portfolioUrl.trim().length > 0;
-
+function StepOne({ data, errors, onChange, onNext }: { data: SignupData; errors: Record<string, string>; onChange: (f: keyof SignupData, v: string) => void; onNext: () => void; }) {
   return (
-    <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-xl p-6 md:p-8 border border-gray-100 dark:border-gray-800 w-full">
-      <div className="text-center mb-6 md:mb-8">
-        <h2 className="text-xl md:text-2xl font-display font-bold text-[#111827] dark:text-white mb-2">
-          Profile Basics
-        </h2>
-        <p className="text-sm md:text-base text-[#6B7280] dark:text-gray-400">
-          Let's start with your professional details.
-        </p>
-      </div>
-      
-      <div className="space-y-5 md:space-y-6">
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Full Name <span className="text-red-500">*</span>
-          </label>
-          <Input
-            type="text"
-            value={data.fullName}
-            onChange={(e) => onChange('fullName', e.target.value)}
-            placeholder="Amara Okafor"
-            className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Phone Number <span className="text-red-500">*</span>
-          </label>
-          <div className="flex gap-3">
-            <CountryCodeSelect
-              value={data.countryCode}
-              onChange={(code) => onChange('countryCode', code)}
-              className="bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white w-[100px] sm:w-[110px] shrink-0"
-            />
-            <Input
-              type="tel"
-              value={data.phone}
-              onChange={(e) => onChange('phone', e.target.value.replace(/\D/g, ''))}
-              placeholder="8012345678"
-              className="flex-1 bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
-            />
+    <div className="space-y-5">
+      <Input id="fullName" label="Full name" value={data.fullName} onChange={(e) => onChange('fullName', e.target.value)} placeholder="First and last name" error={errors.fullName} required />
+      <div>
+        <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-ink">Phone number <span className="ml-1 text-danger-ink" aria-hidden="true">*</span></label>
+        <div className="flex gap-3">
+          <div className="w-[120px] shrink-0">
+            <CountryCodeSelect value={data.countryCode} onChange={(code) => onChange('countryCode', code)} className="w-full bg-surface border-line text-ink" />
+          </div>
+          <div className="flex-1">
+            <input id="phone" type="tel" value={data.phone} onChange={(e) => onChange('phone', e.target.value.replace(/[^\d+]/g, ''))} placeholder="8012345678" aria-invalid={!!errors.phone} className={`min-h-[44px] w-full rounded-control border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle ${errors.phone ? 'border-danger' : 'border-line-strong hover:border-ink-subtle'}`} required />
           </div>
         </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Portfolio / Projects Link <span className="text-red-500">*</span>
-          </label>
-          <Input
-            type="url"
-            value={data.portfolioUrl}
-            onChange={(e) => onChange('portfolioUrl', e.target.value)}
-            placeholder="https://yourportfolio.com"
-            className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white"
-          />
-          <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400">
-            Link to your GitHub, Behance, personal website, or a document.
-          </p>
-        </div>
+        {errors.phone ? <p className="mt-1.5 text-xs text-danger-ink">{errors.phone}</p> : null}
       </div>
-
-      <div className="mt-8 md:mt-10 flex justify-end">
-        <Button
-          onClick={onNext}
-          disabled={!isValid}
-          className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-5 md:py-6 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
-        >
-          Continue to Account Setup
-        </Button>
+      <Input id="portfolioUrl" label="Portfolio or professional link" type="url" value={data.portfolioUrl} onChange={(e) => onChange('portfolioUrl', e.target.value)} placeholder="https://linkedin.com/in/you" error={errors.portfolioUrl} hint="LinkedIn, GitHub, Behance, or a personal website." required />
+      <div className="flex justify-end pt-2">
+        <Button onClick={onNext}>Continue</Button>
       </div>
     </div>
   );
 }
 
-// --- STEP 2: ACCOUNT CREDENTIALS ---
-function StepTwoAccount({ 
-  data, 
-  onChange, 
-  onSubmit, 
-  onBack,
-  isLoading,
-  error
-}: { 
-  data: SignupData; 
-  onChange: (field: string, value: any) => void; 
-  onSubmit: () => void;
-  onBack: () => void;
-  isLoading: boolean;
-  error: string | null;
-}) {
+function StepTwo({ data, errors, onChange, onBack, onSubmit, isLoading }: { data: SignupData; errors: Record<string, string>; onChange: (f: keyof SignupData, v: string) => void; onBack: () => void; onSubmit: () => void; isLoading: boolean; }) {
+  const [showPassword, setShowPassword] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [emailExists, setEmailExists] = useState(false);
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
   const [usernameExists, setUsernameExists] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    if (!data.email || data.email.length < 5) {
-      setEmailExists(false);
-      return;
-    }
+    if (!data.email || data.email.length < 5) return;
+    let cancelled = false;
     const timer = setTimeout(async () => {
       setIsCheckingEmail(true);
       try {
-        const response = await fetch(`/api/auth/check-email?email=${encodeURIComponent(data.email)}`);
-        const result = await response.json();
-        setEmailExists(result.exists);
-      } catch (error) {
-        console.error('Error checking email:', error);
-      } finally {
-        setIsCheckingEmail(false);
-      }
-    }, 800);
-    return () => clearTimeout(timer);
+        const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(data.email)}`);
+        const result = await res.json();
+        if (!cancelled) setEmailExists(!!result.exists);
+      } catch { /* ignore */ } finally { if (!cancelled) setIsCheckingEmail(false); }
+    }, 700);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [data.email]);
 
   useEffect(() => {
-    if (!data.username || data.username.length < 3) {
-      setUsernameExists(false);
-      return;
-    }
+    if (!data.username || data.username.length < 3) return;
+    let cancelled = false;
     const timer = setTimeout(async () => {
       setIsCheckingUsername(true);
       try {
-        const response = await fetch(`/api/auth/check-username?username=${encodeURIComponent(data.username)}`);
-        const result = await response.json();
-        setUsernameExists(result.exists);
-      } catch (error) {
-        console.error('Error checking username:', error);
-      } finally {
-        setIsCheckingUsername(false);
-      }
-    }, 800);
-    return () => clearTimeout(timer);
+        const res = await fetch(`/api/auth/check-username?username=${encodeURIComponent(data.username)}`);
+        const result = await res.json();
+        if (!cancelled) setUsernameExists(!!result.exists);
+      } catch { /* ignore */ } finally { if (!cancelled) setIsCheckingUsername(false); }
+    }, 700);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [data.username]);
 
-  const isValid = data.email && data.username && data.password && data.password.length >= 6 && !emailExists && !usernameExists;
+  const emailTaken = data.email.length >= 5 && emailExists;
+  const usernameTaken = data.username.length >= 3 && usernameExists;
+  const canSubmit = data.email && data.username && data.password.length >= 8 && !emailTaken && !usernameTaken && !isCheckingEmail && !isCheckingUsername;
 
   return (
-    <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-xl p-6 md:p-8 border border-gray-100 dark:border-gray-800 w-full">
-      <div className="text-center mb-6 md:mb-8">
-        <h2 className="text-xl md:text-2xl font-display font-bold text-[#111827] dark:text-white mb-2">
-          Account Setup
-        </h2>
-        <p className="text-sm md:text-base text-[#6B7280] dark:text-gray-400">
-          Secure your profile with an email and password.
-        </p>
+    <div className="space-y-5">
+      <div>
+        <FieldLabel htmlFor="email" required>Email address</FieldLabel>
+        <div className="relative">
+          <input id="email" type="email" value={data.email} onChange={(e) => onChange('email', e.target.value)} placeholder="you@example.com" aria-invalid={!!errors.email || emailExists} className={`min-h-[44px] w-full rounded-control border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle ${errors.email || emailExists ? 'border-danger' : 'border-line-strong hover:border-ink-subtle'}`} required />
+          {isCheckingEmail ? <div className="absolute right-3 top-1/2 -translate-y-1/2"><div className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" /></div> : null}
+        </div>
+        {emailExists ? <p className="mt-1.5 text-xs text-danger-ink">An account with this email already exists. <Link href="/auth/login" className="underline">Log in instead</Link>.</p> : null}
+        {errors.email ? <p className="mt-1.5 text-xs text-danger-ink">{errors.email}</p> : null}
       </div>
-
-      {error && (
-        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 rounded-lg">
-          <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>
+      <div>
+        <FieldLabel htmlFor="username" required>Username</FieldLabel>
+        <div className="relative">
+          <input id="username" value={data.username} onChange={(e) => onChange('username', e.target.value.replace(/\s+/g, '').toLowerCase())} placeholder="yourname" aria-invalid={!!errors.username || usernameExists} className={`min-h-[44px] w-full rounded-control border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle ${errors.username || usernameExists ? 'border-danger' : 'border-line-strong hover:border-ink-subtle'}`} required />
+          {isCheckingUsername ? <div className="absolute right-3 top-1/2 -translate-y-1/2"><div className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" /></div> : null}
         </div>
-      )}
-      
-      <div className="space-y-5 md:space-y-6">
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Email Address <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <Input
-              type="email"
-              value={data.email}
-              onChange={(e) => onChange('email', e.target.value)}
-              placeholder="you@example.com"
-              className={`w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white ${
-                emailExists ? 'border-red-500 focus:ring-red-500' : ''
-              }`}
-            />
-            {isCheckingEmail && (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <div className="animate-spin h-4 w-4 border-2 border-[#0D9488] border-t-transparent rounded-full"></div>
-              </div>
-            )}
-          </div>
-          {emailExists && (
-            <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-              An account with this email already exists. <a href="/auth/login" className="underline font-semibold">Log in instead</a>.
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Username <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <Input
-              type="text"
-              value={data.username}
-              onChange={(e) => onChange('username', e.target.value.replace(/\s+/g, '').toLowerCase())}
-              placeholder="amara_dev"
-              className={`w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white ${
-                usernameExists ? 'border-red-500 focus:ring-red-500' : ''
-              }`}
-            />
-            {isCheckingUsername && (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <div className="animate-spin h-4 w-4 border-2 border-[#0D9488] border-t-transparent rounded-full"></div>
-              </div>
-            )}
-          </div>
-          {usernameExists && (
-            <p className="mt-2 text-sm text-red-600 dark:text-red-400 font-medium">
-              This username is already taken. Please choose another.
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[#374151] dark:text-gray-300 mb-2">
-            Password <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <Input
-              type={showPassword ? 'text' : 'password'}
-              value={data.password}
-              onChange={(e) => onChange('password', e.target.value)}
-              placeholder="Min. 6 characters"
-              className="w-full bg-white dark:bg-[#0B1121] border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white pr-10"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute inset-y-0 right-0 flex items-center justify-center w-10 text-gray-500 hover:text-[#0D9488] dark:text-gray-400 dark:hover:text-[#0D9488] transition-colors focus-visible:outline-none"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-            >
-              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-            </button>
-          </div>
-          <p className="mt-1 text-xs text-[#6B7280] dark:text-gray-400">
-            A verification link will be sent to your email after signup.
-          </p>
-        </div>
+        {usernameExists ? <p className="mt-1.5 text-xs text-danger-ink">This username is already taken.</p> : null}
+        {errors.username ? <p className="mt-1.5 text-xs text-danger-ink">{errors.username}</p> : null}
       </div>
-
-      {/* Mobile Responsive Buttons: Stacked on mobile (Primary on top), Side-by-side on desktop */}
-      <div className="mt-8 md:mt-10 flex flex-col-reverse sm:flex-row justify-between gap-3">
-        <Button
-          variant="outline"
-          onClick={onBack}
-          className="w-full sm:w-auto border-gray-300 dark:border-gray-700 text-[#111827] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center gap-2"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Go Back
-        </Button>
-        <Button
-          onClick={onSubmit}
-          disabled={isLoading || !isValid}
-          className="w-full sm:w-auto bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-5 md:py-6 text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
-          {isLoading ? (
-            <>
-              <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              Creating Account...
-            </>
-          ) : (
-            'Create Account & Send Verification'
-          )}
-        </Button>
+      <div>
+        <FieldLabel htmlFor="password" required>Password</FieldLabel>
+        <div className="relative">
+          <input id="password" type={showPassword ? 'text' : 'password'} value={data.password} onChange={(e) => onChange('password', e.target.value)} placeholder="At least 8 characters" aria-invalid={!!errors.password} className={`min-h-[44px] w-full rounded-control border bg-surface px-3.5 py-2.5 pr-12 text-sm text-ink placeholder:text-ink-subtle ${errors.password ? 'border-danger' : 'border-line-strong hover:border-ink-subtle'}`} required />
+          <button type="button" onClick={() => setShowPassword((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          </button>
+        </div>
+        <p className="mt-1.5 text-xs text-ink-subtle">Use at least 8 characters.</p>
+        {errors.password ? <p className="mt-1.5 text-xs text-danger-ink">{errors.password}</p> : null}
+      </div>
+      <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-between">
+        <Button variant="secondary" onClick={onBack} type="button">Back</Button>
+        <Button onClick={onSubmit} loading={isLoading} disabled={!canSubmit || isLoading}>Create account</Button>
       </div>
     </div>
   );

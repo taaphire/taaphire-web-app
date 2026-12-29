@@ -90,7 +90,7 @@ export async function askAboutJob(
     const condensedPrompt = `
 You are TaapHire Career Assistant.
 
-Your job is to help an African professional understand whether
+Your job is to help an international professional understand whether
 a job opportunity is relevant to them.
 
 JOB

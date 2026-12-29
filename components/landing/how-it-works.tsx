@@ -1,125 +1,60 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ds';
 
 interface HowItWorksProps {
   audience: 'talent' | 'hiring';
 }
 
+const hiringSteps = [
+  { number: '01', title: 'Define the role', description: 'Tell us who you need, where they will work, and the employment terms you want to offer.' },
+  { number: '02', title: 'Select the right person', description: 'Choose from qualified professionals across markets who match your role, skills, and working style.' },
+  { number: '03', title: 'Confirm the offer', description: 'Align on compensation and start date. TaapHire prepares the compliant local employment setup.' },
+  { number: '04', title: 'We run the employment layer', description: 'TaapHire handles contracts, payroll, and statutory obligations while you manage day-to-day work.' },
+];
+
+const talentSteps = [
+  { number: '01', title: 'Create your profile', description: 'Share your skills, experience, and work preferences so the right companies can evaluate you.' },
+  { number: '02', title: 'Get matched to roles', description: 'Apply to opportunities that fit your profile and career goals.' },
+  { number: '03', title: 'Sign with confidence', description: 'Review clear role and payment terms before you start.' },
+  { number: '04', title: 'Work and get paid', description: 'Focus on doing great work while employment and payroll operations are handled properly.' },
+];
+
 export function HowItWorks({ audience }: HowItWorksProps) {
-  const hiringSteps = [
-    {
-      number: '01',
-      title: 'Tell us who you need',
-      description:
-        'Share the role, skills, location, compensation, and employment requirements for the person you want to hire in Africa.',
-      icon: '🎯',
-    },
-    {
-      number: '02',
-      title: 'Find the right talent',
-      description:
-        'Access qualified African professionals through TaapHire and select the candidate who best fits your team and role.',
-      icon: '👥',
-    },
-    {
-      number: '03',
-      title: 'Make the hire',
-      description:
-        'Agree on the role, compensation, and employment terms. TaapHire prepares the compliant employment arrangement.',
-      icon: '🤝',
-    },
-    {
-      number: '04',
-      title: 'TaapHire handles the rest',
-      description:
-        'We manage employment contracts, payroll, statutory obligations, and local compliance while you manage the employee and their work.',
-      icon: '🛡️',
-    },
-  ];
-
+  const steps = audience === 'hiring' ? hiringSteps : talentSteps;
   return (
-    <section
-      id="how-it-works"
-      className="py-8 px-6 bg-white dark:bg-[#0B1121]"
-    >
-      <div className="max-w-6xl mx-auto">
-
-        {/* Header */}
-        <div className="text-center mb-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <div className="text-[#0D9488] dark:text-[#2DD4BF] text-sm font-semibold uppercase tracking-wider mb-3">
-              How TaapHire Works
-            </div>
-
-            <h2 className="text-4xl md:text-5xl font-display font-bold text-[#111827] dark:text-white mb-4">
-              Hire in Africa. We handle the employment.
-            </h2>
-
-            <p className="text-lg text-[#6B7280] dark:text-gray-400 max-w-3xl mx-auto">
-              Build your African team without setting up local entities.
-              TaapHire manages the employment infrastructure while you focus
-              on managing your people and growing your business.
-            </p>
-          </motion.div>
+    <section id="how-it-works" className="bg-surface py-20 sm:py-24">
+      <div key={audience} className="audience-in mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="max-w-3xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">How it works</p>
+          <h2 className="mt-4 text-3xl font-display font-bold tracking-tight text-ink sm:text-4xl">
+            {audience === 'hiring' ? 'A simple path from offer to onboarded.' : 'A clear path from profile to payday.'}
+          </h2>
+          <p className="mt-4 text-lg leading-8 text-ink-muted">
+            {audience === 'hiring'
+              ? 'TaapHire removes the operational friction of cross-border hiring so your team can move quickly and stay compliant.'
+              : 'TaapHire makes international work feel structured, with clear steps and support from application to payment.'}
+          </p>
         </div>
 
-        {/* Steps */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {hiringSteps.map((step, index) => (
-            <motion.div
-              key={step.number}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="bg-[#F3F4F6] dark:bg-[#111827] rounded-xl border border-gray-200 dark:border-gray-800 p-6 hover:border-[#0D9488]/50 dark:hover:border-[#0D9488]/50 transition-all"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-3xl">
-                  {step.icon}
-                </span>
-
-                <span className="text-4xl font-display font-bold text-[#0D9488]/20 dark:text-[#0D9488]/30">
-                  {step.number}
-                </span>
+        <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {steps.map((step) => (
+            <div key={step.number} className="rounded-2xl border border-line bg-page p-6">
+              <div className="flex items-center justify-between gap-4">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand/10 text-sm font-semibold text-brand">{step.number}</span>
               </div>
-
-              <h3 className="text-xl font-display font-bold text-[#111827] dark:text-white mb-3">
-                {step.title}
-              </h3>
-
-              <p className="text-[#6B7280] dark:text-gray-400 text-sm leading-relaxed">
-                {step.description}
-              </p>
-            </motion.div>
+              <h3 className="mt-5 text-lg font-semibold text-ink">{step.title}</h3>
+              <p className="mt-2 text-sm leading-7 text-ink-muted">{step.description}</p>
+            </div>
           ))}
         </div>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          viewport={{ once: true }}
-          className="text-center mt-12"
-        >
-          <Link href="/signup">
-            <Button
-              className="bg-[#0D9488] hover:bg-[#0F766E] text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg shadow-[#0D9488]/20"
-            >
-              Start Hiring in Africa →
-            </Button>
+        <div className="mt-10">
+          <Link href={audience === 'hiring' ? '/employer/signup' : '/talent/signup'}>
+            <Button>{audience === 'hiring' ? 'Start hiring' : 'Create your profile'}</Button>
           </Link>
-        </motion.div>
-
+        </div>
       </div>
     </section>
   );

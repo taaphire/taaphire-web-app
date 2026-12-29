@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ==========================================
@@ -16,7 +16,7 @@ export function middleware(request: NextRequest) {
     const talentAuth = request.cookies.get('talent_auth');
     if (!talentAuth) {
       const loginUrl = new URL('/auth/login', request.url);
-      loginUrl.searchParams.set('redirect', pathname);
+      loginUrl.searchParams.set('redirect', `${pathname}${request.nextUrl.search}`);
       return NextResponse.redirect(loginUrl);
     }
   }
@@ -41,15 +41,19 @@ export function middleware(request: NextRequest) {
   // PROTECT EMPLOYER ROUTES
   // ==========================================
   if (pathname.startsWith('/employer')) {
-    // ✅ Allow public routes like login and signup
-    if (pathname === '/employer/login' || pathname === '/employer/signup') {
+    // ✅ Allow public routes like login and all signup steps
+    if (
+      pathname === '/employer/login' ||
+      pathname === '/employer/signup' ||
+      pathname.startsWith('/employer/signup/')
+    ) {
       return NextResponse.next();
     }
 
     const employerAuth = request.cookies.get('employer_auth');
     if (!employerAuth) {
-      const loginUrl = new URL('/auth/login', request.url); 
-      loginUrl.searchParams.set('redirect', pathname);
+      const loginUrl = new URL('/employer/login', request.url);
+      loginUrl.searchParams.set('redirect', `${pathname}${request.nextUrl.search}`);
       return NextResponse.redirect(loginUrl);
     }
   }
