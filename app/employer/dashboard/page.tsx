@@ -4,9 +4,43 @@ import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Logo } from '@/components/shared/Logo';
-import { Button } from '@/components/ui/button';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  FourDotLoader,
+  ProgressBar,
+  Reveal,
+  ThemeSwitch,
+  cn,
+} from '@/components/ds';
+import {
+  DashboardLoading,
+  SlidingTabs,
+  controlClass,
+  labelClass,
+  statusTone,
+  surfaceClass,
+} from '@/components/dashboard/ui';
+import {
+  Briefcase,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  Edit3,
+  FileText,
+  Globe,
+  Heart,
+  Link2,
+  MessageSquare,
+  Plus,
+  Share2,
+  Users,
+  X,
+} from 'lucide-react';
 import { TalentPreviewModal } from '@/components/shared/TalentPreviewModal';
 import { JobPreviewModal } from '@/components/shared/JobPreviewModal';
 import { ShareJobModal } from '@/components/shared/ShareJobModal';
@@ -60,8 +94,8 @@ function EmployerDashboardContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-page">
+        <FourDotLoader label="Loading dashboard" />
       </div>
     );
   }
@@ -69,11 +103,8 @@ function EmployerDashboardContent() {
   // ✅ Show loading state while redirecting unauthenticated users
   if (isAuthenticated === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488] mx-auto mb-4"></div>
-          <p className="text-[#6B7280] dark:text-gray-400">Redirecting to login...</p>
-        </div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-page">
+        <FourDotLoader label="Redirecting to login..." />
       </div>
     );
   }
@@ -81,11 +112,11 @@ function EmployerDashboardContent() {
   // ✅ If authenticated but no profile exists yet
   if (!employer) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-        <div className="text-center">
-          <p className="text-[#6B7280] dark:text-gray-400 mb-4">No employer profile found.</p>
+      <div className="min-h-screen flex items-center justify-center bg-page px-4">
+        <div className={cn(surfaceClass, 'p-8 text-center max-w-md w-full')}>
+          <p className="text-ink-muted mb-5">No employer profile found.</p>
           <Link href="/employer/signup">
-            <Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">Create Company Profile</Button>
+            <Button>Create Company Profile</Button>
           </Link>
         </div>
       </div>
@@ -93,38 +124,32 @@ function EmployerDashboardContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
+    <div className="min-h-screen bg-page text-ink transition-colors duration-200">
       {/* Header */}
-      <header className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 md:gap-6">
-              <Link href="/" className="flex items-center group" aria-label="TaapHire home">
-                <Image
-                  src="/TaapHire-Logo-Dark-BG.png"
-                  alt="TaapHire"
-                  width={180}
-                  height={100}
-                  priority
-                  className="w-36 h-auto object-contain sm:w-44"
-                />
+      <header className="bg-surface border-b border-line sticky top-0 z-30 transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 md:py-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-4 md:gap-6 min-w-0">
+              <Link href="/" className="flex items-center group shrink-0" aria-label="TaapHire home">
+                <Logo size="sm" />
               </Link>
 
-              <Link href="/" className="hidden md:flex items-center gap-2 text-lg font-bold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#14B8A6] transition-all group">
-                <svg className="w-5 h-5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <Link href="/" className="hidden md:flex items-center gap-2 text-sm font-semibold text-brand-ink hover:text-brand-deep transition-colors group">
+                <svg className="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
                 Back to Website
               </Link>
             </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm font-semibold text-[#111827] dark:text-white hidden sm:block">{employer?.companyName}</span>
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="text-sm font-semibold text-ink hidden xl:block truncate max-w-[180px]">{employer?.companyName}</span>
+              <ThemeSwitch />
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-red-50 dark:hover:bg-red-900/30 text-[#111827] dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-all duration-300 font-medium text-sm"
+                className="inline-flex min-h-[44px] items-center gap-2 px-3 py-2 rounded-control border border-line bg-surface text-ink-muted hover:bg-danger-soft hover:text-danger-ink hover:border-danger-line transition-colors duration-200 font-medium text-sm"
                 title="Sign out"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
                 <span className="hidden sm:inline">Sign Out</span>
@@ -135,10 +160,13 @@ function EmployerDashboardContent() {
       </header>
 
       {/* Navigation Tabs */}
-      <div className="bg-white dark:bg-[#111827] border-b border-gray-200 dark:border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex gap-4 md:gap-6 overflow-x-auto no-scrollbar">
-            {[
+      <div className="bg-surface border-b border-line">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <SlidingTabs
+            label="Employer dashboard sections"
+            value={activeTab}
+            onChange={setActiveTab}
+            items={[
               { id: 'overview', label: 'Overview' },
               { id: 'discover', label: 'Discover Talent' },
               { id: 'matches', label: 'Matches' },
@@ -148,20 +176,8 @@ function EmployerDashboardContent() {
               { id: 'contracts', label: 'Contracts' },
               { id: 'payments', label: 'Payments' },
               { id: 'profile', label: 'Profile' }
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`py-4 px-2 border-b-2 font-medium text-sm capitalize whitespace-nowrap transition-colors ${
-                  activeTab === tab.id
-                    ? 'border-[#0D9488] text-[#0D9488]'
-                    : 'border-transparent text-[#6B7280] dark:text-gray-400 hover:text-[#111827] dark:hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+            ]}
+          />
         </div>
       </div>
 
@@ -169,67 +185,88 @@ function EmployerDashboardContent() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-                <p className="text-sm text-[#6B7280] dark:text-gray-400">Active Roles</p>
-                <p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">
-                  {roleBriefs.filter((r: any) => r.status === 'PUBLISHED').length}
-                </p>
-              </div>
-              <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-                <p className="text-sm text-[#6B7280] dark:text-gray-400">Active Contracts</p>
-                <p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">
-                  {contracts.filter((c: any) => c.status === 'ACTIVE').length}
-                </p>
-              </div>
-              <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-                <p className="text-sm text-[#6B7280] dark:text-gray-400">Pending Invoices</p>
-                <p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">0</p>
-              </div>
-              <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-                <p className="text-sm text-[#6B7280] dark:text-gray-400">Countries</p>
-                <p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">
-                  {new Set(contracts.map((c: any) => c.talent?.country).filter(Boolean)).size}
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] rounded-2xl p-8 text-white shadow-lg">
-              <h2 className="text-2xl font-display font-bold mb-4">Ready to Hire?</h2>
-              <p className="text-white/90 mb-6 max-w-2xl">
-                Create a role brief to start matching with verified international talent.
-              </p>
-              <Link href="/employer/roles/new">
-                <Button className="bg-white text-[#0D9488] hover:bg-gray-100 font-semibold px-6">
-                  Create New Role
-                </Button>
-              </Link>
-            </div>
-
-            <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-              <h3 className="text-lg font-bold text-[#111827] dark:text-white mb-4">Recent Roles</h3>
-              {roleBriefs.length === 0 ? (
-                <p className="text-[#6B7280] dark:text-gray-400">No roles created yet. <Link href="/employer/roles/new" className="text-[#0D9488] hover:underline">Create your first role</Link>.</p>
-              ) : (
-                <div className="space-y-3">
-                  {roleBriefs.slice(0, 3).map((role: any) => (
-                    <div key={role.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              {[
+                {
+                  label: 'Active Roles',
+                  icon: Briefcase,
+                  value: roleBriefs.filter((r: any) => r.status === 'PUBLISHED').length,
+                },
+                {
+                  label: 'Active Contracts',
+                  icon: FileText,
+                  value: contracts.filter((c: any) => c.status === 'ACTIVE').length,
+                },
+                { label: 'Pending Invoices', icon: CreditCard, value: 0 },
+                {
+                  label: 'Countries',
+                  icon: Globe,
+                  value: new Set(contracts.map((c: any) => c.talent?.country).filter(Boolean)).size,
+                },
+              ].map((stat, index) => {
+                const Icon = stat.icon;
+                return (
+                  <Reveal key={stat.label} delay={index * 60} className="h-full">
+                    <div className={cn(surfaceClass, 'h-full p-6 flex items-start justify-between gap-3 transition-shadow duration-200 hover:shadow-md')}>
                       <div>
-                        <p className="font-medium text-[#111827] dark:text-white">{role.title}</p>
-                        <p className="text-sm text-[#6B7280] dark:text-gray-400">{role.country} • {role.employmentType}</p>
+                        <p className="text-sm font-medium text-ink-muted">{stat.label}</p>
+                        <p className="text-3xl font-display font-bold text-ink mt-2 tabular-nums">{stat.value}</p>
                       </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        role.status === 'PUBLISHED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' :
-                        role.status === 'DRAFT' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' :
-                        'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                      }`}>
-                        {role.status}
-                      </span>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-brand-soft text-brand-ink">
+                        <Icon className="h-5 w-5" />
+                      </div>
                     </div>
-                  ))}
-                </div>
-              )}
+                  </Reveal>
+                );
+              })}
             </div>
+
+            <Reveal delay={120}>
+              <div className="bg-gradient-to-r from-brand-strong to-brand-deep rounded-surface p-6 sm:p-8 text-white shadow-lg">
+                <h2 className="text-2xl font-display font-bold mb-3">Ready to Hire?</h2>
+                <p className="text-white/90 mb-6 max-w-2xl text-sm sm:text-base">
+                  Create a role brief to start matching with verified international talent.
+                </p>
+                <Link href="/employer/roles/new">
+                  <Button variant="secondary" className="px-6">
+                    <Plus className="w-4 h-4" />
+                    Create New Role
+                  </Button>
+                </Link>
+              </div>
+            </Reveal>
+
+            <Reveal delay={180}>
+              <div className={cn(surfaceClass, 'p-6')}>
+                <h3 className="text-lg font-display font-semibold text-ink mb-4">Recent Roles</h3>
+                {roleBriefs.length === 0 ? (
+                  <EmptyState
+                    icon={<Briefcase className="h-5 w-5" />}
+                    title="No roles created yet"
+                    description="Create your first role to start matching with verified international talent."
+                    action={
+                      <Link href="/employer/roles/new">
+                        <Button variant="secondary" className="min-h-[40px] px-4">Create your first role</Button>
+                      </Link>
+                    }
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {roleBriefs.slice(0, 3).map((role: any) => (
+                      <div key={role.id} className="flex flex-wrap items-center justify-between gap-3 p-4 bg-surface-subtle border border-line rounded-panel transition-colors hover:border-brand-line">
+                        <div>
+                          <p className="font-medium text-ink">{role.title}</p>
+                          <p className="text-sm text-ink-muted">{role.country} • {role.employmentType}</p>
+                        </div>
+                        <Badge tone={role.status === 'PUBLISHED' ? 'success' : role.status === 'DRAFT' ? 'neutral' : 'primary'}>
+                          {role.status}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Reveal>
           </div>
         )}
 
@@ -291,44 +328,44 @@ function DiscoverTalentTab({ employer }: { employer: any }) {
   };
 
   const handleViewTalent = (talent: any) => { setSelectedTalent(talent); setIsModalOpen(true); };
-  const getMatchScoreColor = (score: number) => score >= 85 ? 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' : score >= 70 ? 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800' : 'text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700';
+  const getMatchScoreColor = (score: number) => score >= 85 ? 'text-brand-ink bg-brand-soft border-brand-line' : score >= 70 ? 'text-ink bg-surface-subtle border-line' : 'text-ink-muted bg-surface-subtle border-line';
 
-  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div></div>;
+  if (loading) return <DashboardLoading label="Loading interested talent" />;
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
-      <div><h2 className="text-2xl font-bold text-[#111827] dark:text-white">Interested Talent</h2><p className="text-sm text-[#6B7280] dark:text-gray-400">Talents who have swiped right on your roles. Swipe right on them to create a match!</p></div>
+      <div><h2 className="text-2xl font-display font-bold text-ink">Interested Talent</h2><p className="text-sm text-ink-muted mt-1">Talents who have swiped right on your roles. Swipe right on them to create a match!</p></div>
       {talents.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700"><p className="text-[#6B7280] dark:text-gray-400">No interested talent yet. Share your roles to get more visibility!</p></div>
+        <EmptyState icon={<Users className="h-5 w-5" />} title="No interested talent yet" description="No interested talent yet. Share your roles to get more visibility!" />
       ) : (
         <div className="grid gap-4">
           {talents.map((item: any) => (
-            <div key={item.swipeId} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488] transition-all shadow-sm hover:shadow-md">
-              <div className="flex items-start gap-6">
-                <div className="flex-shrink-0">{item.talent.profilePhoto ? <img src={item.talent.profilePhoto} alt={item.talent.fullName} className="w-20 h-20 rounded-full object-cover border-2 border-[#0D9488]" /> : <div className="w-20 h-20 rounded-full bg-[#0D9488] flex items-center justify-center text-white font-bold text-2xl">{item.talent.fullName.charAt(0)}</div>}</div>
-                <div className="flex-1">
-                  <div className="flex items-start justify-between mb-3">
+            <div key={item.swipeId} className={cn(surfaceClass, 'p-5 sm:p-6 transition-[border-color,box-shadow] duration-200 hover:border-brand-line hover:shadow-md')}>
+              <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
+                <div className="flex-shrink-0">{item.talent.profilePhoto ? <img src={item.talent.profilePhoto} alt={item.talent.fullName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-brand-line" /> : <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-brand-soft text-brand-ink border border-brand-line flex items-center justify-center font-display font-bold text-2xl">{item.talent.fullName.charAt(0)}</div>}</div>
+                <div className="flex-1 min-w-0 w-full">
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                     <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <button onClick={() => handleViewTalent(item.talent)} className="text-xl font-bold text-[#111827] dark:text-white hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:underline flex items-center gap-2 group text-left transition-colors">{item.talent.fullName}<svg className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
-                        {item.isVerified && <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs rounded-full font-semibold flex items-center gap-1"><svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>Verified</span>}
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <button onClick={() => handleViewTalent(item.talent)} className="text-lg sm:text-xl font-display font-semibold text-ink hover:text-brand-ink hover:underline flex items-center gap-2 group text-left transition-colors">{item.talent.fullName}<svg className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
+                        {item.isVerified && <Badge tone="success" className="gap-1"><CheckCircle2 className="w-3 h-3" />Verified</Badge>}
                       </div>
-                      <p className="text-sm text-[#6B7280] dark:text-gray-400">Interested in: <span className="font-medium text-[#0D9488]">{item.jobTitle}</span></p>
-                      <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">{item.talent.availability && `${item.talent.availability} · `}{item.talent.hourlyRate && `${item.talent.hourlyRate}`}</p>
+                      <p className="text-sm text-ink-muted">Interested in: <span className="font-medium text-brand-ink">{item.jobTitle}</span></p>
+                      <p className="text-xs text-ink-subtle mt-1">{item.talent.availability && `${item.talent.availability} · `}{item.talent.hourlyRate && `${item.talent.hourlyRate}`}</p>
                     </div>
-                    <div className={`px-4 py-2 rounded-xl font-bold border ${getMatchScoreColor(item.scores.overallMatch)}`}><div className="text-2xl leading-none">{item.scores.overallMatch}%</div><div className="text-xs font-medium mt-1">Match Score</div></div>
+                    <div className={`px-4 py-2 rounded-control font-bold border ${getMatchScoreColor(item.scores.overallMatch)}`}><div className="text-2xl leading-none font-display tabular-nums">{item.scores.overallMatch}%</div><div className="text-xs font-medium mt-1">Match Score</div></div>
                   </div>
-                  {item.talent.bio && <p className="text-sm text-[#374151] dark:text-gray-300 mb-3 line-clamp-2">{item.talent.bio}</p>}
-                  <div className="mb-3">
-                    <div className="flex items-center justify-between mb-2"><span className="text-xs font-medium text-[#6B7280] dark:text-gray-400">Skills Match ({item.scores.skillsMatch}%)</span></div>
-                    <div className="flex flex-wrap gap-1">
-                      {item.talent.matchedSkills.slice(0, 5).map((skill: string, idx: number) => (<span key={idx} className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs rounded-md font-medium">{skill}</span>))}
-                      {item.talent.skills.length > 5 && <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs rounded-md">+{item.talent.skills.length - 5} more</span>}
+                  {item.talent.bio && <p className="text-sm text-ink-muted mb-3 line-clamp-2">{item.talent.bio}</p>}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-between mb-2"><span className="text-xs font-medium text-ink-muted">Skills Match ({item.scores.skillsMatch}%)</span></div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.talent.matchedSkills.slice(0, 5).map((skill: string, idx: number) => (<Badge key={idx} tone="primary">{skill}</Badge>))}
+                      {item.talent.skills.length > 5 && <Badge tone="neutral">+{item.talent.skills.length - 5} more</Badge>}
                     </div>
                   </div>
-                  <div className="flex gap-3">
-                    <Button onClick={() => handleSwipeOnTalent(item.talent.id, item.roleBriefId, 'LEFT')} variant="outline" className="border-gray-300 dark:border-gray-700 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400"><svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>Pass</Button>
-                    <Button onClick={() => handleSwipeOnTalent(item.talent.id, item.roleBriefId, 'RIGHT')} className="bg-[#0D9488] hover:bg-[#0F766E] text-white flex-1"><svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>Review & Match</Button>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button onClick={() => handleSwipeOnTalent(item.talent.id, item.roleBriefId, 'LEFT')} variant="secondary" className="hover:border-danger-line hover:text-danger-ink hover:bg-danger-soft"><X className="w-4 h-4" />Pass</Button>
+                    <Button onClick={() => handleSwipeOnTalent(item.talent.id, item.roleBriefId, 'RIGHT')} className="flex-1"><Heart className="w-4 h-4" />Review & Match</Button>
                   </div>
                 </div>
               </div>
@@ -338,14 +375,16 @@ function DiscoverTalentTab({ employer }: { employer: any }) {
       )}
       <TalentPreviewModal talent={selectedTalent} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onMatch={selectedTalent ? () => handleSwipeOnTalent(selectedTalent.id, selectedTalent.roleBriefId, 'RIGHT') : undefined} />
       {showMatchModal && matchedTalent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl max-w-md w-full p-8 text-center border border-[#0D9488]/30">
-            <div className="text-6xl mb-4">🎉</div>
-            <h3 className="text-2xl font-bold text-[#111827] dark:text-white mb-2">It's a Match!</h3>
-            <p className="text-[#6B7280] dark:text-gray-400 mb-6">You and <span className="font-semibold text-[#0D9488]">{matchedTalent.fullName}</span> are interested in each other for <span className="font-semibold">{matchedJob.title}</span>.</p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-[overlay-in_200ms_ease-out]">
+          <div className={cn(surfaceClass, 'rounded-surface shadow-2xl max-w-md w-full p-8 text-center border-brand-line animate-[dialog-in_300ms_var(--ease-out-soft)]')}>
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand-ink border border-brand-line">
+              <Heart className="h-8 w-8" />
+            </div>
+            <h3 className="text-2xl font-display font-bold text-ink mb-2">It&apos;s a Match!</h3>
+            <p className="text-ink-muted mb-6 text-sm leading-6">You and <span className="font-semibold text-brand-ink">{matchedTalent.fullName}</span> are interested in each other for <span className="font-semibold text-ink">{matchedJob.title}</span>.</p>
             <div className="flex flex-col gap-3">
-              <Link href={`/employer/messages?matchId=${matchedJob.id}&talentId=${matchedTalent.id}`}><Button className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white"><svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>Start Chatting Now</Button></Link>
-              <Button variant="outline" onClick={() => setShowMatchModal(false)} className="w-full border-gray-300 dark:border-gray-700">Close</Button>
+              <Link href={`/employer/messages?matchId=${matchedJob.id}&talentId=${matchedTalent.id}`}><Button className="w-full"><MessageSquare className="w-4 h-4" />Start Chatting Now</Button></Link>
+              <Button variant="secondary" onClick={() => setShowMatchModal(false)} className="w-full">Close</Button>
             </div>
           </div>
         </div>
@@ -396,33 +435,33 @@ function EmployerMatchesTab({ employer }: { employer: any }) {
     } catch (error) { console.error('Failed to schedule interview:', error); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div></div>;
+  if (loading) return <DashboardLoading label="Loading matches" />;
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
-      <div><h2 className="text-2xl font-bold text-[#111827] dark:text-white">Your Matches</h2><p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">You and the talent have both swiped right. Start a conversation or schedule an interview!</p></div>
+      <div><h2 className="text-2xl font-display font-bold text-ink">Your Matches</h2><p className="text-sm text-ink-muted mt-1">You and the talent have both swiped right. Start a conversation or schedule an interview!</p></div>
       {matches.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700"><div className="text-5xl mb-4">🎯</div><h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No matches yet</h3><p className="text-[#6B7280] dark:text-gray-400">Keep swiping on the Discover tab to find your perfect candidate!</p></div>
+        <EmptyState icon={<Heart className="h-5 w-5" />} title="No matches yet" description="Keep swiping on the Discover tab to find your perfect candidate!" />
       ) : (
         <div className="grid gap-4">
           {matches.map((match: any) => (
-            <div key={match.id} className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-[#0D9488]/50 transition-all shadow-sm">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <button onClick={() => handleViewTalent(match.talent)} className="font-semibold text-lg text-[#111827] dark:text-white hover:text-[#0D9488] dark:hover:text-[#2DD4BF] hover:underline text-left transition-colors flex items-center gap-2 group">{match.talent?.fullName || 'Talent'}<svg className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
-                  <button onClick={() => { setSelectedJob(match.roleBrief); setIsJobModalOpen(true); }} className="text-sm text-[#6B7280] dark:text-gray-400 mt-1 hover:text-[#0D9488] hover:underline flex items-center gap-1">Matched for: <span className="font-medium text-[#0D9488]">{match.roleBrief?.title || 'Untitled Role'}</span><svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
-                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">Matched {new Date(match.createdAt).toLocaleDateString()}</p>
+            <div key={match.id} className={cn(surfaceClass, 'p-5 sm:p-6 transition-[border-color] duration-200 hover:border-brand-line')}>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="flex-1 min-w-0">
+                  <button onClick={() => handleViewTalent(match.talent)} className="font-display font-semibold text-lg text-ink hover:text-brand-ink hover:underline text-left transition-colors flex items-center gap-2 group">{match.talent?.fullName || 'Talent'}<svg className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
+                  <button onClick={() => { setSelectedJob(match.roleBrief); setIsJobModalOpen(true); }} className="text-sm text-ink-muted mt-1 hover:text-brand-ink hover:underline flex items-center gap-1 text-left">Matched for: <span className="font-medium text-brand-ink">{match.roleBrief?.title || 'Untitled Role'}</span><svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
+                  <p className="text-xs text-ink-subtle mt-1">Matched {new Date(match.createdAt).toLocaleDateString()}</p>
                   <div className="flex flex-wrap gap-2 mt-3">
-                    {match.talent?.skills?.slice(0, 3).map((skill: string, idx: number) => (<span key={idx} className="px-2 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-xs rounded-full font-medium">{skill}</span>))}
-                    {match.talent?.hourlyRate && <span className="px-2 py-1 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 text-xs rounded-full font-medium">{match.talent.hourlyRate}</span>}
+                    {match.talent?.skills?.slice(0, 3).map((skill: string, idx: number) => (<Badge key={idx} tone="primary">{skill}</Badge>))}
+                    {match.talent?.hourlyRate && <Badge tone="neutral">{match.talent.hourlyRate}</Badge>}
                   </div>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Link href={`/employer/messages?matchId=${match.id}`}><Button variant="outline" className="w-full border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10 whitespace-nowrap"><svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>Message</Button></Link>
+                <div className="flex flex-col gap-2 w-full sm:w-auto">
+                  <Link href={`/employer/messages?matchId=${match.id}`}><Button variant="secondary" className="w-full whitespace-nowrap"><MessageSquare className="w-4 h-4" />Message</Button></Link>
                   {interviewStatuses[match.id] ? (
-                    <Link href="/employer/interviews"><Button variant="outline" className="w-full border-blue-300 text-blue-600 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/20 whitespace-nowrap"><svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>Interview Stage</Button></Link>
+                    <Link href="/employer/interviews"><Button variant="secondary" className="w-full whitespace-nowrap"><Calendar className="w-4 h-4" />Interview Stage</Button></Link>
                   ) : (
-                    <Button onClick={() => { setSelectedMatch(match); setIsScheduleModalOpen(true); }} className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white whitespace-nowrap"><svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>Schedule Interview</Button>
+                    <Button onClick={() => { setSelectedMatch(match); setIsScheduleModalOpen(true); }} className="w-full whitespace-nowrap"><Calendar className="w-4 h-4" />Schedule Interview</Button>
                   )}
                 </div>
               </div>
@@ -433,18 +472,18 @@ function EmployerMatchesTab({ employer }: { employer: any }) {
       <TalentPreviewModal talent={selectedTalent} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <JobPreviewModal job={selectedJob} isOpen={isJobModalOpen} onClose={() => setIsJobModalOpen(false)} />
       {isScheduleModalOpen && selectedMatch && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#111827] rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto border border-gray-200 dark:border-gray-800">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-800"><h3 className="text-xl font-bold text-[#111827] dark:text-white">Schedule Interview</h3><p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">with {selectedMatch.talent.fullName} for {selectedMatch.roleBrief.title}</p></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-[overlay-in_200ms_ease-out]">
+          <div className={cn(surfaceClass, 'rounded-surface shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto animate-[dialog-in_300ms_var(--ease-out-soft)]')}>
+            <div className="p-6 border-b border-line"><h3 className="text-xl font-display font-semibold text-ink">Schedule Interview</h3><p className="text-sm text-ink-muted mt-1">with {selectedMatch.talent.fullName} for {selectedMatch.roleBrief.title}</p></div>
             <form onSubmit={handleScheduleInterview} className="p-6 space-y-4">
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Date</label><input type="date" name="date" required className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white" /></div>
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Time</label><input type="time" name="time" required className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white" /></div>
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Timezone</label><select name="timezone" required className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white"><option value="Africa/Nairobi">EAT (Nairobi)</option><option value="Africa/Lagos">WAT (Lagos)</option><option value="Europe/London">GMT (London)</option><option value="America/New_York">EST (New York)</option></select></div>
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Duration (minutes)</label><select name="duration" required className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></div>
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Interview Type</label><select name="type" required className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white"><option value="GOOGLE_MEET">Google Meet</option><option value="ZOOM">Zoom</option><option value="MICROSOFT_TEAMS">Microsoft Teams</option><option value="PHONE">Phone Call</option></select></div>
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Meeting Link</label><input type="url" name="meetingLink" placeholder="https://..." className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white" /></div>
-              <div><label className="block text-sm font-medium text-[#111827] dark:text-white mb-1">Notes & Preparation</label><textarea name="notes" rows={3} className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] text-[#111827] dark:text-white" placeholder="What should the candidate prepare?" /></div>
-              <div className="flex gap-3 pt-4"><Button type="button" variant="outline" onClick={() => setIsScheduleModalOpen(false)} className="flex-1 border-gray-300 dark:border-gray-700">Cancel</Button><Button type="submit" className="flex-1 bg-[#0D9488] hover:bg-[#0F766E] text-white">Schedule Interview</Button></div>
+              <div><label className={labelClass}>Date</label><input type="date" name="date" required className={controlClass} /></div>
+              <div><label className={labelClass}>Time</label><input type="time" name="time" required className={controlClass} /></div>
+              <div><label className={labelClass}>Timezone</label><select name="timezone" required className={controlClass}><option value="Africa/Nairobi">EAT (Nairobi)</option><option value="Africa/Lagos">WAT (Lagos)</option><option value="Europe/London">GMT (London)</option><option value="America/New_York">EST (New York)</option></select></div>
+              <div><label className={labelClass}>Duration (minutes)</label><select name="duration" required className={controlClass}><option value="30">30 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option></select></div>
+              <div><label className={labelClass}>Interview Type</label><select name="type" required className={controlClass}><option value="GOOGLE_MEET">Google Meet</option><option value="ZOOM">Zoom</option><option value="MICROSOFT_TEAMS">Microsoft Teams</option><option value="PHONE">Phone Call</option></select></div>
+              <div><label className={labelClass}>Meeting Link</label><input type="url" name="meetingLink" placeholder="https://..." className={controlClass} /></div>
+              <div><label className={labelClass}>Notes & Preparation</label><textarea name="notes" rows={3} className={controlClass} placeholder="What should the candidate prepare?" /></div>
+              <div className="flex gap-3 pt-4"><Button type="button" variant="secondary" onClick={() => setIsScheduleModalOpen(false)} className="flex-1">Cancel</Button><Button type="submit" className="flex-1">Schedule Interview</Button></div>
             </form>
           </div>
         </div>
@@ -489,38 +528,38 @@ function EmployerInterviewsTab({ employer }: { employer: any }) {
   };
   const handleViewJob = (job: any) => { setSelectedJob(job); setIsJobModalOpen(true); };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div></div>;
+  if (loading) return <DashboardLoading label="Loading interviews" />;
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
-      <div><h2 className="text-2xl font-bold text-[#111827] dark:text-white">Interviews</h2><p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">Manage upcoming and past interviews with candidates.</p></div>
+      <div><h2 className="text-2xl font-display font-bold text-ink">Interviews</h2><p className="text-sm text-ink-muted mt-1">Manage upcoming and past interviews with candidates.</p></div>
       {interviews.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700"><div className="text-5xl mb-4">📅</div><h3 className="text-lg font-semibold text-[#111827] dark:text-white mb-2">No interviews scheduled</h3><p className="text-[#6B7280] dark:text-gray-400">Schedule an interview from your Matches tab to get started.</p></div>
+        <EmptyState icon={<Calendar className="h-5 w-5" />} title="No interviews scheduled" description="Schedule an interview from your Matches tab to get started." />
       ) : (
         <div className="grid gap-4">
           {interviews.map((interview: any) => (
-            <div key={interview.id} className="bg-white dark:bg-[#111827] p-6 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-[#0D9488]/50 transition-all shadow-sm">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <button onClick={() => handleViewJob(interview.roleBrief)} className="text-lg font-semibold text-[#0D9488] hover:underline flex items-center gap-2 mb-2">{interview.roleBrief?.title || 'Interview'}<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
-                  <p className="text-sm text-[#6B7280] dark:text-gray-400 mb-3">with {interview.match?.talent?.fullName || 'Candidate'}</p>
+            <div key={interview.id} className={cn(surfaceClass, 'p-5 sm:p-6 transition-[border-color] duration-200 hover:border-brand-line')}>
+              <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                <div className="flex-1 min-w-0 w-full">
+                  <button onClick={() => handleViewJob(interview.roleBrief)} className="text-lg font-display font-semibold text-brand-ink hover:underline flex items-center gap-2 mb-2 text-left">{interview.roleBrief?.title || 'Interview'}<svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg></button>
+                  <p className="text-sm text-ink-muted mb-3">with {interview.match?.talent?.fullName || 'Candidate'}</p>
                   <div className="space-y-2 mb-4">
-                    <div className="flex items-center gap-2 text-sm text-[#111827] dark:text-white"><svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg><span>{new Date(interview.date).toLocaleDateString()} at {interview.time} ({interview.timezone})</span></div>
-                    <div className="flex items-center gap-2 text-sm text-[#111827] dark:text-white"><svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><span>{interview.duration} minutes</span></div>
-                    {interview.meetingLink && (<div className="flex items-center gap-2 text-sm"><svg className="w-5 h-5 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg><a href={interview.meetingLink} target="_blank" rel="noopener noreferrer" className="text-[#0D9488] hover:underline">Join Meeting</a></div>)}
+                    <div className="flex items-center gap-2 text-sm text-ink"><Calendar className="w-4 h-4 text-brand-ink shrink-0" /><span>{new Date(interview.date).toLocaleDateString()} at {interview.time} ({interview.timezone})</span></div>
+                    <div className="flex items-center gap-2 text-sm text-ink"><Clock className="w-4 h-4 text-brand-ink shrink-0" /><span>{interview.duration} minutes</span></div>
+                    {interview.meetingLink && (<div className="flex items-center gap-2 text-sm"><Link2 className="w-4 h-4 text-brand-ink shrink-0" /><a href={interview.meetingLink} target="_blank" rel="noopener noreferrer" className="text-brand-ink hover:underline">Join Meeting</a></div>)}
                   </div>
                   {editingNotesId === interview.id ? (
-                    <div className="mb-4"><textarea value={notesText} onChange={(e) => setNotesText(e.target.value)} placeholder="Add notes (visible to talent)..." className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#111827] mb-2" rows={3} /><div className="flex gap-2"><Button size="sm" onClick={() => handleSaveNotes(interview.id)} className="bg-[#0D9488]">Save Notes</Button><Button size="sm" variant="outline" onClick={() => { setEditingNotesId(null); setNotesText(''); }}>Cancel</Button></div></div>
+                    <div className="mb-4"><textarea value={notesText} onChange={(e) => setNotesText(e.target.value)} placeholder="Add notes (visible to talent)..." className={cn(controlClass, 'mb-2')} rows={3} /><div className="flex gap-2"><Button className="min-h-[36px] px-3 py-1.5 text-xs" onClick={() => handleSaveNotes(interview.id)}>Save Notes</Button><Button className="min-h-[36px] px-3 py-1.5 text-xs" variant="secondary" onClick={() => { setEditingNotesId(null); setNotesText(''); }}>Cancel</Button></div></div>
                   ) : interview.notes && (
-                    <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-900/50"><p className="text-sm font-medium text-blue-800 dark:text-blue-400 flex items-center gap-2"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>Interview Notes:</p><p className="text-sm text-blue-700 dark:text-blue-300 mt-1 whitespace-pre-wrap">{interview.notes}</p></div>
+                    <div className="mb-4 p-4 bg-brand-soft rounded-panel border border-brand-line"><p className="text-sm font-medium text-brand-ink flex items-center gap-2">Interview Notes:</p><p className="text-sm text-brand-ink/90 mt-1 whitespace-pre-wrap">{interview.notes}</p></div>
                   )}
                 </div>
-                <div className="flex flex-col items-end gap-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${interview.status === 'SCHEDULED' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' : interview.status === 'CONFIRMED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : interview.status === 'COMPLETED' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' : interview.status === 'NOT_SELECTED' ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'}`}>{interview.status.replace('_', ' ')}</span>
-                  <div className="flex flex-col gap-2 w-40">
-                    {(interview.status === 'SCHEDULED' || interview.status === 'CONFIRMED') && (<Button size="sm" variant="outline" onClick={() => { setNotesText(interview.notes || ''); setEditingNotesId(interview.id); }} className="border-[#0D9488] text-[#0D9488]">Add Notes</Button>)}
-                    {interview.status === 'COMPLETED' && (<Link href={`/employer/contracts/new?interviewId=${interview.id}&talentId=${interview.match.talent.id}&roleBriefId=${interview.roleBrief.id}`}><Button size="sm" className="w-full bg-[#0D9488] hover:bg-[#0F766E] text-white">Hire & Contract</Button></Link>)}
-                    {interview.status === 'COMPLETED' && (<Button size="sm" variant="outline" onClick={() => handleNotSelected(interview)} className="w-full border-red-300 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20">Not Selected</Button>)}
+                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start w-full sm:w-auto gap-3">
+                  <Badge tone={statusTone(interview.status)}>{interview.status.replace('_', ' ')}</Badge>
+                  <div className="flex flex-col gap-2 w-full sm:w-40">
+                    {(interview.status === 'SCHEDULED' || interview.status === 'CONFIRMED') && (<Button className="min-h-[36px] px-3 py-1.5 text-xs" variant="secondary" onClick={() => { setNotesText(interview.notes || ''); setEditingNotesId(interview.id); }}>Add Notes</Button>)}
+                    {interview.status === 'COMPLETED' && (<Link href={`/employer/contracts/new?interviewId=${interview.id}&talentId=${interview.match.talent.id}&roleBriefId=${interview.roleBrief.id}`}><Button className="min-h-[36px] px-3 py-1.5 text-xs w-full">Hire & Contract</Button></Link>)}
+                    {interview.status === 'COMPLETED' && (<Button className="min-h-[36px] px-3 py-1.5 text-xs w-full border-danger-line text-danger-ink hover:bg-danger-soft" variant="secondary" onClick={() => handleNotSelected(interview)}>Not Selected</Button>)}
                   </div>
                 </div>
               </div>
@@ -536,10 +575,12 @@ function EmployerInterviewsTab({ employer }: { employer: any }) {
 function EmployerMessagesTab({ employer }: { employer: any }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-      <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
-        <h3 className="text-xl font-bold text-[#111827] dark:text-white mb-2">Messages</h3>
-        <p className="text-[#6B7280] dark:text-gray-400">Real-time chat interface with matched candidates will be rendered here.</p>
-      </div>
+      <EmptyState
+        icon={<MessageSquare className="h-5 w-5" />}
+        title="Messages"
+        description="Real-time chat interface with matched candidates will be rendered here."
+        className="py-16"
+      />
     </motion.div>
   );
 }
@@ -548,35 +589,42 @@ function EmployerRolesTab({ employer, roleBriefs }: { employer: any; roleBriefs:
   const [shareJob, setShareJob] = useState<any>(null);
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Role Briefs</h2>
-        <Link href="/employer/roles/new"><Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">+ Create Role</Button></Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-display font-bold text-ink">Role Briefs</h2>
+        <Link href="/employer/roles/new"><Button><Plus className="w-4 h-4" />Create Role</Button></Link>
       </div>
       {roleBriefs.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
-          <p className="text-[#6B7280] dark:text-gray-400 mb-4">No roles created yet</p>
-          <Link href="/employer/roles/new"><Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white">Create Your First Role</Button></Link>
-        </div>
+        <EmptyState
+          icon={<Briefcase className="h-5 w-5" />}
+          title="No roles created yet"
+          description="Create your first role brief to start matching with verified international talent."
+          action={<Link href="/employer/roles/new"><Button>Create Your First Role</Button></Link>}
+        />
       ) : (
         <div className="grid gap-4">
-          {roleBriefs.map((role: any) => (
-            <div key={role.id} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold text-[#111827] dark:text-white">{role.title}</h3>
-                  <p className="text-[#6B7280] dark:text-gray-400 mt-1">{role.country} • {role.employmentType}</p>
-                  <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-2 line-clamp-2">{role.description}</p>
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    {role.skills.map((skill: string, idx: number) => (<span key={idx} className="px-2 py-1 bg-[#CCFBF1] dark:bg-[#0D9488]/20 text-[#0F766E] dark:text-[#2DD4BF] text-xs rounded-full">{skill}</span>))}
+          {roleBriefs.map((role: any, idx: number) => (
+            <Reveal key={role.id} delay={Math.min(idx, 3) * 60}>
+              <div className={cn(surfaceClass, 'p-5 sm:p-6 transition-[border-color] duration-200 hover:border-brand-line')}>
+                <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-display font-semibold text-ink">{role.title}</h3>
+                      <Badge tone={statusTone(role.status)}>{role.status}</Badge>
+                    </div>
+                    <p className="text-sm text-ink-muted mt-1">{role.country} • {role.employmentType}</p>
+                    <p className="text-sm text-ink-muted mt-2 line-clamp-2">{role.description}</p>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {role.skills.map((skill: string, idx: number) => (<Badge key={idx} tone="primary">{skill}</Badge>))}
+                    </div>
+                  </div>
+                  <div className="sm:text-right flex sm:flex-col flex-wrap items-center sm:items-end gap-2 sm:gap-1 w-full sm:w-auto pt-3 sm:pt-0 border-t border-line sm:border-0">
+                    <p className="text-lg font-display font-bold text-ink tabular-nums">${Number(role.salaryMin).toLocaleString()} - ${Number(role.salaryMax).toLocaleString()}</p>
+                    <p className="text-sm text-ink-subtle mr-auto sm:mr-0">{role.currency}</p>
+                    <Button variant="ghost" onClick={() => setShareJob(role)} className="min-h-[36px] px-3 py-1.5 text-xs text-brand-ink hover:text-brand-deep sm:mt-2"><Share2 className="w-4 h-4" />Share</Button>
                   </div>
                 </div>
-                <div className="text-right flex flex-col items-end gap-2">
-                  <p className="text-lg font-bold text-[#111827] dark:text-white">${Number(role.salaryMin).toLocaleString()} - ${Number(role.salaryMax).toLocaleString()}</p>
-                  <p className="text-sm text-[#6B7280] dark:text-gray-400">{role.currency}</p>
-                  <Button size="sm" variant="ghost" onClick={() => setShareJob(role)} className="text-[#0D9488] hover:bg-[#0D9488]/10 mt-2"><svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>Share</Button>
-                </div>
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       )}
@@ -620,22 +668,24 @@ function EmployerContractsTab({ employer }: { employer: any }) {
     }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div></div>;
+  if (loading) return <DashboardLoading label="Loading contracts" />;
 
   const filteredContracts = activeFilter === 'ALL' ? contracts : contracts.filter(c => c.status === activeFilter || (activeFilter === 'PENDING' && (c.status === 'PENDING_ACCEPTANCE' || c.status === 'CHANGES_REQUESTED')));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold text-[#111827] dark:text-white">Employment Contracts</h2>
-        <div className="flex gap-2 border-b border-gray-200 dark:border-gray-800 pb-1">
-          {[{ id: 'ALL', label: 'All' }, { id: 'PENDING', label: 'Pending' }, { id: 'ACTIVE', label: 'Active' }, { id: 'COMPLETED', label: 'Completed' }].map(tab => (
-            <button key={tab.id} onClick={() => setActiveFilter(tab.id)} className={`pb-2 px-3 text-sm font-medium border-b-2 transition-colors ${activeFilter === tab.id ? 'border-[#0D9488] text-[#0D9488]' : 'border-transparent text-[#6B7280] dark:text-gray-400 hover:text-[#111827] dark:hover:text-white'}`}>{tab.label}</button>
-          ))}
-        </div>
+        <h2 className="text-2xl font-display font-bold text-ink">Employment Contracts</h2>
+        <SlidingTabs
+          label="Contract status filter"
+          variant="solid"
+          value={activeFilter}
+          onChange={setActiveFilter}
+          items={[{ id: 'ALL', label: 'All' }, { id: 'PENDING', label: 'Pending' }, { id: 'ACTIVE', label: 'Active' }, { id: 'COMPLETED', label: 'Completed' }]}
+        />
       </div>
       {filteredContracts.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-[#111827] rounded-2xl border border-dashed border-gray-300 dark:border-gray-700"><p className="text-[#6B7280] dark:text-gray-400">No contracts found in this category.</p></div>
+        <EmptyState icon={<FileText className="h-5 w-5" />} title="No contracts found" description="No contracts found in this category." />
       ) : (
         <div className="grid gap-4">
           {filteredContracts.map((contract: any) => {
@@ -645,35 +695,34 @@ function EmployerContractsTab({ employer }: { employer: any }) {
             const totalValue = contract.totalValue || contract.deliverables?.reduce((sum: number, d: any) => sum + (d.paymentAmount || 0), 0) || 0;
             const isFunded = contract.fundingStatus === 'FUNDED';
             return (
-              <div key={contract.id} className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800 hover:border-[#0D9488]/50 transition-all">
+              <div key={contract.id} className={cn(surfaceClass, 'p-5 sm:p-6 transition-[border-color] duration-200 hover:border-brand-line')}>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className={`px-2 py-1 text-xs font-bold rounded-full ${contract.status === 'ACTIVE' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : contract.status === 'PENDING_ACCEPTANCE' || contract.status === 'CHANGES_REQUESTED' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' : contract.status === 'COMPLETED' ? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'}`}>{contract.status.replace('_', ' ')}</span>
-                      <span className={`px-2 py-1 text-xs font-bold rounded-full ${isFunded ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : contract.fundingStatus === 'FUNDING_PENDING' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400'}`}>{contract.fundingStatus?.replace('_', ' ') || 'UNFUNDED'}</span>
-                      <span className="text-xs text-[#6B7280] dark:text-gray-500">{new Date(contract.createdAt).toLocaleDateString()}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <Badge tone={statusTone(contract.status)}>{contract.status.replace('_', ' ')}</Badge>
+                      <Badge tone={isFunded ? 'success' : contract.fundingStatus === 'FUNDING_PENDING' ? 'warning' : 'neutral'}>{contract.fundingStatus?.replace('_', ' ') || 'UNFUNDED'}</Badge>
+                      <span className="text-xs text-ink-subtle">{new Date(contract.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#111827] dark:text-white">{contract.roleBrief?.title || 'Contract'}</h3>
-                    <p className="text-[#6B7280] dark:text-gray-400">{contract.talent?.fullName || 'Talent Name'}</p>
-                    <p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">Start: {new Date(contract.startDate).toLocaleDateString()}</p>
+                    <h3 className="text-lg font-display font-semibold text-ink">{contract.roleBrief?.title || 'Contract'}</h3>
+                    <p className="text-ink-muted text-sm">{contract.talent?.fullName || 'Talent Name'}</p>
+                    <p className="text-sm text-ink-muted mt-1">Start: {new Date(contract.startDate).toLocaleDateString()}</p>
                     <div className="mt-2 flex items-center gap-4">
-                      <div className="text-sm"><span className="text-[#6B7280] dark:text-gray-400">Value: </span><span className="font-bold text-[#111827] dark:text-white">${totalValue.toLocaleString()} {contract.currency}</span></div>
+                      <div className="text-sm"><span className="text-ink-muted">Value: </span><span className="font-bold text-ink tabular-nums">${totalValue.toLocaleString()} {contract.currency}</span></div>
                     </div>
                     {contract.status === 'ACTIVE' && (
                       <div className="mt-4 w-full max-w-xs">
-                        <div className="flex justify-between text-xs font-medium text-[#6B7280] dark:text-gray-400 mb-1"><span>Progress</span><span>{progress}% ({approved}/{total} Deliverables)</span></div>
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2"><div className="bg-[#0D9488] h-2 rounded-full transition-all duration-500" style={{ width: `${progress}%` }} /></div>
+                        <ProgressBar value={progress} label={`Progress (${approved}/${total} Deliverables)`} />
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-col gap-2 w-full md:min-w-[160px] relative">
-                    {fundingError && fundingId === contract.id && (<div className="absolute -top-10 left-0 right-0 bg-red-500 text-white text-xs py-2 px-3 rounded-lg shadow-lg animate-pulse z-10 text-center">{fundingError}</div>)}
+                  <div className="flex flex-col gap-2 w-full md:w-auto md:min-w-[200px] relative">
+                    {fundingError && fundingId === contract.id && (<div className="absolute -top-10 left-0 right-0 bg-danger-soft text-danger-ink border border-danger-line text-xs py-2 px-3 rounded-control shadow-lg z-10 text-center">{fundingError}</div>)}
                     {!isFunded && contract.status !== 'DRAFT' && (
-                      <Button onClick={() => handleFundContract(contract.id, totalValue)} disabled={fundingId === contract.id} className={`w-full transition-all ${fundingId === contract.id ? 'bg-gray-400 cursor-not-allowed' : 'bg-[#0D9488] hover:bg-[#0F766E] text-white'}`}>
-                        {fundingId === contract.id ? (<span className="flex items-center justify-center gap-2"><svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...</span>) : (`Fund Contract ($${totalValue})`)}
+                      <Button onClick={() => handleFundContract(contract.id, totalValue)} disabled={fundingId === contract.id} loading={fundingId === contract.id} className="w-full">
+                        {fundingId === contract.id ? 'Processing...' : `Fund Contract ($${totalValue})`}
                       </Button>
                     )}
-                    <Button onClick={() => router.push(`/employer/contracts/${contract.id}`)} variant="outline" className="border-[#0D9488] text-[#0D9488] hover:bg-[#0D9488]/10 w-full">Manage Contract</Button>
+                    <Button onClick={() => router.push(`/employer/contracts/${contract.id}`)} variant="secondary" className="w-full">Manage Contract</Button>
                   </div>
                 </div>
               </div>
@@ -745,53 +794,66 @@ useEffect(() => {
   }
 }, [employer?.id]);
 
-  if (loading) return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div></div>;
+  if (loading) return <DashboardLoading label="Loading payments" />;
 
   const safeStats = { totalSpent: stats.totalSpent || 0, activeContracts: stats.activeContracts || 0, pendingPayments: stats.pendingPayments || 0, completedPayments: stats.completedPayments || 0 };
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
-      <div><h2 className="text-2xl font-bold text-[#111827] dark:text-white">Payments & Billing</h2><p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">Track your contract funding and payment history</p></div>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800"><p className="text-sm text-[#6B7280] dark:text-gray-400">Total Spent</p><p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">${safeStats.totalSpent.toLocaleString()}</p></div>
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800"><p className="text-sm text-[#6B7280] dark:text-gray-400">Active Contracts</p><p className="text-3xl font-bold text-[#111827] dark:text-white mt-2">{safeStats.activeContracts}</p></div>
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800"><p className="text-sm text-[#6B7280] dark:text-gray-400">Pending Payments</p><p className="text-3xl font-bold text-yellow-600 mt-2">{safeStats.pendingPayments}</p></div>
-        <div className="bg-white dark:bg-[#111827] rounded-2xl p-6 border border-gray-200 dark:border-gray-800"><p className="text-sm text-[#6B7280] dark:text-gray-400">Completed</p><p className="text-3xl font-bold text-green-600 mt-2">{safeStats.completedPayments}</p></div>
-      </div>
-      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-800"><h3 className="text-lg font-bold text-[#111827] dark:text-white">Payment History</h3></div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-50 dark:bg-gray-900/50 text-[#6B7280] dark:text-gray-400">
-              <tr><th className="px-6 py-4 font-medium">Date</th><th className="px-6 py-4 font-medium">Contract</th><th className="px-6 py-4 font-medium">Amount</th><th className="px-6 py-4 font-medium">Status</th><th className="px-6 py-4 font-medium">Provider</th></tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
-              {payments.length === 0 ? (<tr><td colSpan={5} className="px-6 py-12 text-center text-[#6B7280] dark:text-gray-400">No payments yet. Fund your first contract to get started.</td></tr>) : (
-                payments.map((payment: any) => (
-                  <tr key={payment.id} className="hover:bg-gray-50 dark:hover:bg-gray-900/30">
-                    <td className="px-6 py-4 text-[#111827] dark:text-white">{new Date(payment.createdAt).toLocaleDateString()}</td>
-                    <td className="px-6 py-4 text-[#111827] dark:text-white">{payment.contract?.title || 'Contract'}</td>
-                    <td className="px-6 py-4 font-semibold text-[#111827] dark:text-white">${payment.amount ? payment.amount.toLocaleString() : '0'} {payment.currency || 'USD'}</td>
-                    <td className="px-6 py-4"><span className={`px-2 py-1 text-xs font-bold rounded-full ${payment.status === 'COMPLETED' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : payment.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>{payment.status}</span></td>
-                    <td className="px-6 py-4 text-[#6B7280] dark:text-gray-400">{payment.provider || 'N/A'}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden mt-8">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-800"><h3 className="text-lg font-bold text-[#111827] dark:text-white">Recent Talent Payouts</h3></div>
-        <div className="divide-y divide-gray-200 dark:divide-gray-800">
-          {payouts.length > 0 ? (payouts.slice(0, 5).map((payout: any) => (
-            <div key={payout.id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-900/50">
-              <div><p className="font-medium text-[#111827] dark:text-white">{payout.contract?.roleBrief?.title || 'Contract Payout'}</p><p className="text-sm text-gray-500">{payout.contract?.talent?.fullName || 'Talent'} • {new Date(payout.createdAt).toLocaleDateString()}</p></div>
-              <div className="text-right"><p className="font-bold text-[#111827] dark:text-white">-{payout.currency} {payout.amount.toLocaleString()}</p><span className={`text-xs px-2 py-1 rounded-full ${payout.status === 'COMPLETED' ? 'bg-green-100 text-green-700' : payout.status === 'PROCESSING' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700'}`}>{payout.status}</span></div>
+      <div><h2 className="text-2xl font-display font-bold text-ink">Payments &amp; Billing</h2><p className="text-sm text-ink-muted mt-1">Track your contract funding and payment history</p></div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: 'Total Spent', value: `$${safeStats.totalSpent.toLocaleString()}`, tone: 'text-ink' },
+          { label: 'Active Contracts', value: safeStats.activeContracts, tone: 'text-ink' },
+          { label: 'Pending Payments', value: safeStats.pendingPayments, tone: 'text-warning-ink' },
+          { label: 'Completed', value: safeStats.completedPayments, tone: 'text-success-ink' },
+        ].map((card, index) => (
+          <Reveal key={card.label} delay={index * 60} className="h-full">
+            <div className={cn(surfaceClass, 'h-full p-6')}>
+              <p className="text-sm font-medium text-ink-muted">{card.label}</p>
+              <p className={`text-3xl font-display font-bold mt-2 tabular-nums ${card.tone}`}>{card.value}</p>
             </div>
-          ))) : (<div className="p-6 text-center text-[#6B7280] dark:text-gray-400">No payouts have been released yet.</div>)}
-        </div>
+          </Reveal>
+        ))}
       </div>
+      <Reveal delay={120}>
+        <div className={cn(surfaceClass, 'overflow-hidden')}>
+          <div className="p-6 border-b border-line"><h3 className="text-lg font-display font-semibold text-ink">Payment History</h3></div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface-subtle text-ink-subtle">
+                <tr><th className="px-6 py-4 font-medium">Date</th><th className="px-6 py-4 font-medium">Contract</th><th className="px-6 py-4 font-medium">Amount</th><th className="px-6 py-4 font-medium">Status</th><th className="px-6 py-4 font-medium">Provider</th></tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {payments.length === 0 ? (<tr><td colSpan={5} className="px-6 py-12 text-center text-ink-muted">No payments yet. Fund your first contract to get started.</td></tr>) : (
+                  payments.map((payment: any) => (
+                    <tr key={payment.id} className="hover:bg-surface-subtle transition-colors">
+                      <td className="px-6 py-4 text-ink">{new Date(payment.createdAt).toLocaleDateString()}</td>
+                      <td className="px-6 py-4 text-ink">{payment.contract?.title || 'Contract'}</td>
+                      <td className="px-6 py-4 font-semibold text-ink tabular-nums">${payment.amount ? payment.amount.toLocaleString() : '0'} {payment.currency || 'USD'}</td>
+                      <td className="px-6 py-4"><Badge tone={statusTone(payment.status)}>{payment.status}</Badge></td>
+                      <td className="px-6 py-4 text-ink-muted">{payment.provider || 'N/A'}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </Reveal>
+      <Reveal delay={180}>
+        <div className={cn(surfaceClass, 'overflow-hidden')}>
+          <div className="p-6 border-b border-line"><h3 className="text-lg font-display font-semibold text-ink">Recent Talent Payouts</h3></div>
+          <div className="divide-y divide-line">
+            {payouts.length > 0 ? (payouts.slice(0, 5).map((payout: any) => (
+              <div key={payout.id} className="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 hover:bg-surface-subtle transition-colors">
+                <div><p className="font-medium text-ink">{payout.contract?.roleBrief?.title || 'Contract Payout'}</p><p className="text-sm text-ink-subtle">{payout.contract?.talent?.fullName || 'Talent'} • {new Date(payout.createdAt).toLocaleDateString()}</p></div>
+                <div className="text-right flex items-center gap-3"><p className="font-bold text-ink tabular-nums">-{payout.currency} {payout.amount.toLocaleString()}</p><Badge tone={statusTone(payout.status)}>{payout.status}</Badge></div>
+              </div>
+            ))) : (<div className="p-6 text-center text-ink-muted">No payouts have been released yet.</div>)}
+          </div>
+        </div>
+      </Reveal>
     </motion.div>
   );
 }
@@ -800,41 +862,43 @@ function EmployerProfileTab({ employer }: { employer: any }) {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div><h2 className="text-2xl font-bold text-[#111827] dark:text-white">Company Profile</h2><p className="text-sm text-[#6B7280] dark:text-gray-400 mt-1">Manage your company details and verification status.</p></div>
-        <Link href="/employer/profile/edit"><Button className="bg-[#0D9488] hover:bg-[#0F766E] text-white flex items-center gap-2 shadow-lg shadow-[#0D9488]/20"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>Edit Profile</Button></Link>
+        <div><h2 className="text-2xl font-display font-bold text-ink">Company Profile</h2><p className="text-sm text-ink-muted mt-1">Manage your company details and verification status.</p></div>
+        <Link href="/employer/profile/edit"><Button><Edit3 className="w-4 h-4" />Edit Profile</Button></Link>
       </div>
-      <div className="bg-white dark:bg-[#111827] rounded-2xl border border-gray-200 dark:border-gray-800 overflow-hidden shadow-sm">
-        <div className="bg-gradient-to-r from-[#0D9488] to-[#0F766E] h-32 relative">
-          <div className="absolute -bottom-10 left-6 sm:left-8"><div className="w-20 h-20 rounded-2xl bg-white dark:bg-[#111827] border-4 border-white dark:border-[#111827] flex items-center justify-center text-3xl font-bold text-[#0D9488] shadow-lg">{employer.companyName?.charAt(0).toUpperCase() || 'C'}</div></div>
-          <div className="absolute top-4 right-4">
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md ${employer.isVerified ? 'bg-green-500/20 text-green-100 border border-green-400/30' : 'bg-yellow-500/20 text-yellow-100 border border-yellow-400/30'}`}>
-              {employer.isVerified ? (<><svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg> Verified</>) : (<><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> Pending Verification</>)}
-            </span>
-          </div>
-        </div>
-        <div className="pt-12 pb-8 px-6 sm:px-8">
-          <h3 className="text-2xl font-bold text-[#111827] dark:text-white mb-1">{employer.companyName}</h3>
-          <p className="text-[#6B7280] dark:text-gray-400 mb-8 flex items-center gap-2">{employer.industry || 'Industry not specified'} <span className="text-gray-300 dark:text-gray-600">•</span> {employer.companySize || 'Company size not specified'}</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-            <div className="space-y-6">
-              <h4 className="text-xs font-bold text-[#6B7280] dark:text-gray-500 uppercase tracking-wider flex items-center gap-2"><svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>Company Details</h4>
-              <div className="space-y-5">
-                <div><p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Country / Region</p><p className="text-sm font-medium text-[#111827] dark:text-white flex items-center gap-2"><svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" /></svg>{employer.country || 'Not specified'}</p></div>
-                <div><p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Company Website</p>{employer.website ? (<a href={employer.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-[#0D9488] hover:underline flex items-center gap-2"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>{employer.website}</a>) : (<p className="text-sm text-gray-400 italic">Not specified</p>)}</div>
-                <div><p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Tax ID / Registration</p><p className="text-sm font-medium text-[#111827] dark:text-white">{employer.taxId || 'Not provided'}</p></div>
-              </div>
-            </div>
-            <div className="space-y-6">
-              <h4 className="text-xs font-bold text-[#6B7280] dark:text-gray-500 uppercase tracking-wider flex items-center gap-2"><svg className="w-4 h-4 text-[#0D9488]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>Billing & Contact</h4>
-              <div className="space-y-5">
-                <div><p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Billing Email</p><p className="text-sm font-medium text-[#111827] dark:text-white flex items-center gap-2"><svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" /></svg>{employer.billingEmail || 'Not specified'}</p></div>
-                <div><p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Billing Address</p><p className="text-sm font-medium text-[#111827] dark:text-white">{employer.billingAddress || 'Not specified'}</p></div>
-                <div><p className="text-xs text-[#6B7280] dark:text-gray-500 mb-1">Payment Method</p><p className="text-sm font-medium text-[#111827] dark:text-white capitalize">{employer.paymentMethod ? employer.paymentMethod.replace('_', ' ') : 'None added'}</p></div>
-              </div>
+      <Reveal>
+        <div className={cn(surfaceClass, 'overflow-hidden')}>
+          <div className="bg-gradient-to-r from-brand-strong to-brand-deep h-32 relative">
+            <div className="absolute -bottom-10 left-6 sm:left-8"><div className="w-20 h-20 rounded-panel bg-surface border-4 border-surface flex items-center justify-center text-3xl font-display font-bold text-brand-ink shadow-lg">{employer.companyName?.charAt(0).toUpperCase() || 'C'}</div></div>
+            <div className="absolute top-4 right-4">
+              <Badge tone={employer.isVerified ? 'success' : 'warning'} className="gap-1.5 shadow-sm">
+                {employer.isVerified ? (<><CheckCircle2 className="w-3.5 h-3.5" /> Verified</>) : (<><Clock className="w-3.5 h-3.5" /> Pending Verification</>)}
+              </Badge>
             </div>
           </div>
+          <div className="pt-12 pb-8 px-6 sm:px-8">
+            <h3 className="text-2xl font-display font-bold text-ink mb-1">{employer.companyName}</h3>
+            <p className="text-ink-muted mb-8 flex items-center gap-2 text-sm">{employer.industry || 'Industry not specified'} <span className="text-ink-subtle">•</span> {employer.companySize || 'Company size not specified'}</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+              <div className="space-y-6">
+                <h4 className="text-xs font-semibold text-ink-subtle uppercase tracking-[0.06em] flex items-center gap-2"><Building2 className="w-4 h-4 text-brand-ink" />Company Details</h4>
+                <div className="space-y-5">
+                  <div><p className="text-xs text-ink-subtle mb-1">Country / Region</p><p className="text-sm font-medium text-ink flex items-center gap-2"><Globe className="w-4 h-4 text-ink-subtle" />{employer.country || 'Not specified'}</p></div>
+                  <div><p className="text-xs text-ink-subtle mb-1">Company Website</p>{employer.website ? (<a href={employer.website} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-brand-ink hover:underline flex items-center gap-2"><Link2 className="w-4 h-4" />{employer.website}</a>) : (<p className="text-sm text-ink-subtle italic">Not specified</p>)}</div>
+                  <div><p className="text-xs text-ink-subtle mb-1">Tax ID / Registration</p><p className="text-sm font-medium text-ink">{employer.taxId || 'Not provided'}</p></div>
+                </div>
+              </div>
+              <div className="space-y-6">
+                <h4 className="text-xs font-semibold text-ink-subtle uppercase tracking-[0.06em] flex items-center gap-2"><CreditCard className="w-4 h-4 text-brand-ink" />Billing &amp; Contact</h4>
+                <div className="space-y-5">
+                  <div><p className="text-xs text-ink-subtle mb-1">Billing Email</p><p className="text-sm font-medium text-ink">{employer.billingEmail || 'Not specified'}</p></div>
+                  <div><p className="text-xs text-ink-subtle mb-1">Billing Address</p><p className="text-sm font-medium text-ink">{employer.billingAddress || 'Not specified'}</p></div>
+                  <div><p className="text-xs text-ink-subtle mb-1">Payment Method</p><p className="text-sm font-medium text-ink capitalize">{employer.paymentMethod ? employer.paymentMethod.replace('_', ' ') : 'None added'}</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </motion.div>
   );
 }
@@ -842,8 +906,8 @@ function EmployerProfileTab({ employer }: { employer: any }) {
 export default function EmployerDashboard() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#CCFBF1] dark:from-[#111827] dark:to-[#0B1121]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D9488]"></div>
+      <div className="min-h-screen flex items-center justify-center bg-page">
+        <FourDotLoader label="Loading dashboard" />
       </div>
     }>
       <EmployerDashboardContent />
